@@ -1,0 +1,156 @@
+import { Injectable } from '@nestjs/common';
+import { IdentityService } from '../identity/application/identity.service';
+import { SupabaseRestClient } from '../common/supabase/supabase-rest.client';
+
+type ProfileRow = {
+  id: string;
+  display_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  created_at: string;
+};
+
+type AuditRow = {
+  id: string;
+  actor_user_id: string | null;
+  action: string;
+  resource_type: string | null;
+  resource_id: string | null;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+};
+
+@Injectable()
+export class PlatformAdminService {
+  constructor(
+    private readonly identity: IdentityService,
+    private readonly db: SupabaseRestClient,
+  ) {}
+
+  private async authorize(token: string) {
+    return this.identity.requireGlobalAdmin(token);
+  }
+
+  private limit(value: unknown, fallback: number, maximum: number) {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.min(Math.max(Math.floor(parsed), 1), maximum);
+  }
+
+  private dateKey(value: string) {
+    return new Date(value).toISOString().slice(0, 10);
+  }
+
+  async overview(token: string) {
+    await this.authorize(token);
+    const now = new Date();
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const fourteenDaysAgo = new Date(now.getTime() - 13 * 24 * 60 * 60 * 1000);
+    const [
+      totalUsers,
+      newUsers30d,
+      activeOrganizations,
+      activeMemberships,
+      usageEvents30d,
+      pendingVerifications,
+      registrations,
+      recentRegistrations,
+      recentActivity,
+    ] = await Promise.all([
+      this.db.count('profiles', token),
+      this.db.count('profiles', token, '&created_at=gte.' + encodeURIComponent(thirtyDaysAgo)),
+      this.db.count('organizations', token, '&is_active=eq.true&archived_at=is.null'),
+      this.db.count('organization_memberships', token, '&status=eq.ACTIVE'),
+      this.db.count('zion_analytics_events', token, '&occurred_at=gte.' + encodeURIComponent(thirtyDaysAgo)),
+      this.db.count('account_verification_requests', token, '&status=eq.pending'),
+      this.db.get<Array<{ created_at: string }>>(
+        'profiles',
+        token,
+        '?select=created_at&created_at=gte.' + encodeURIComponent(fourteenDaysAgo.toISOString()) + '&order=created_at.asc&limit=5000',
+      ),
+      this.db.get<ProfileRow[]>(
+        'profiles',
+        token,
+        '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=8',
+      ),
+      this.db.get<AuditRow[]>(
+        'audit_logs',
+        token,
+        '?select=id,actor_user_id,action,resource_type,resource_id,metadata,created_at&order=created_at.desc&limit=8',
+      ),
+    ]);
+
+    const byDay = new Map<string, number>();
+    for (let offset = 0; offset < 14; offset += 1) {
+      const day = new Date(fourteenDaysAgo);
+      day.setDate(day.getDate() + offset);
+      byDay.set(this.dateKey(day.toISOString()), 0);
+    }
+    for (const row of registrations) {
+      const key = this.dateKey(row.created_at);
+      if (byDay.has(key)) byDay.set(key, (byDay.get(key) ?? 0) + 1);
+    }
+
+    return {
+      generated_at: now.toISOString(),
+      source: 'live_database',
+      metrics: {
+        total_users: totalUsers,
+        new_users_30d: newUsers30d,
+        active_organizations: activeOrganizations,
+        active_memberships: activeMemberships,
+        usage_events_30d: usageEvents30d,
+        pending_verifications: pendingVerifications,
+      },
+      registrations_by_day: Array.from(byDay, ([date, count]) => ({ date, count })),
+      recent_registrations: recentRegistrations.map((row) => ({
+        id: row.id,
+        display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
+        created_at: row.created_at,
+      })),
+      recent_activity: recentActivity,
+      telemetry: {
+        online_presence: 'not_instrumented',
+        subscriptions: 'not_configured',
+        note: 'O painel não apresenta utilizadores online nem subscrições até existirem fontes de dados próprias para essas métricas.',
+      },
+    };
+  }
+
+  async users(token: string, limit?: string) {
+    await this.authorize(token);
+    const size = this.limit(limit, 50, 200);
+    const rows = await this.db.get<ProfileRow[]>(
+      'profiles',
+      token,
+      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
+    );
+    return {
+      total_returned: rows.length,
+      users: rows.map((row) => ({
+        id: row.id,
+        display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
+        created_at: row.created_at,
+      })),
+    };
+  }
+
+  async organizations(token: string) {
+    await this.authorize(token);
+    return this.db.get<Array<Record<string, unknown>>>(
+      'organizations',
+      token,
+      '?select=id,name,slug,organization_type,parent_id,is_active,created_at,archived_at&order=created_at.desc&limit=200',
+    );
+  }
+
+  async activity(token: string, limit?: string) {
+    await this.authorize(token);
+    const size = this.limit(limit, 50, 200);
+    return this.db.get<AuditRow[]>(
+      'audit_logs',
+      token,
+      '?select=id,actor_user_id,action,resource_type,resource_id,metadata,created_at&order=created_at.desc&limit=' + size,
+    );
+  }
+}

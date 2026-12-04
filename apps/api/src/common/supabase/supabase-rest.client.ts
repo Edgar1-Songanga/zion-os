@@ -29,20 +29,39 @@ export class SupabaseRestClient {
     }
     return {
       apikey: env.supabasePublishableKey,
-      Authorization: `Bearer ${accessToken}`,
+      Authorization: 'Bearer ' + accessToken,
       'Content-Type': 'application/json',
       ...extra,
     };
   }
 
   async get<T>(table: string, accessToken: string, query = ''): Promise<T> {
-    return this.request<T>(`GET ${table}`, `${env.supabaseUrl}/rest/v1/${table}${query}`, {
+    return this.request<T>('GET ' + table, env.supabaseUrl + '/rest/v1/' + table + query, {
       headers: this.headers(accessToken),
     });
   }
 
+  async count(table: string, accessToken: string, filters = ''): Promise<number> {
+    const url = env.supabaseUrl + '/rest/v1/' + table + '?select=id' + filters + '&limit=1';
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: this.headers(accessToken, { Prefer: 'count=exact' }),
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      await this.parse<never>(response, 'COUNT ' + table);
+      throw new ServiceUnavailableException('Não foi possível contar os registos administrativos.');
+    }
+    const contentRange = response.headers.get('content-range') ?? '';
+    const total = contentRange.split('/').pop();
+    if (!total || total === '*' || !/^\d+$/.test(total)) {
+      throw new ServiceUnavailableException('A base de dados não devolveu uma contagem exacta.');
+    }
+    return Number(total);
+  }
+
   async post<T>(table: string, accessToken: string, body: unknown, query = ''): Promise<T> {
-    return this.request<T>(`POST ${table}`, `${env.supabaseUrl}/rest/v1/${table}${query}`, {
+    return this.request<T>('POST ' + table, env.supabaseUrl + '/rest/v1/' + table + query, {
       method: 'POST',
       headers: this.headers(accessToken, { Prefer: 'return=representation' }),
       body: JSON.stringify(body),
@@ -50,7 +69,7 @@ export class SupabaseRestClient {
   }
 
   async rpc<T>(fn: string, accessToken: string, body: Record<string, unknown>): Promise<T> {
-    return this.request<T>(`RPC ${fn}`, `${env.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    return this.request<T>('RPC ' + fn, env.supabaseUrl + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: this.headers(accessToken),
       body: JSON.stringify(body),
@@ -58,7 +77,7 @@ export class SupabaseRestClient {
   }
 
   async upsert<T>(table: string, accessToken: string, body: unknown, query = ''): Promise<T> {
-    return this.request<T>(`UPSERT ${table}`, `${env.supabaseUrl}/rest/v1/${table}${query}`, {
+    return this.request<T>('UPSERT ' + table, env.supabaseUrl + '/rest/v1/' + table + query, {
       method: 'POST',
       headers: this.headers(accessToken, {
         Prefer: 'return=representation,resolution=merge-duplicates',
@@ -68,7 +87,7 @@ export class SupabaseRestClient {
   }
 
   async patch<T>(table: string, accessToken: string, body: unknown, query: string): Promise<T> {
-    return this.request<T>(`PATCH ${table}`, `${env.supabaseUrl}/rest/v1/${table}${query}`, {
+    return this.request<T>('PATCH ' + table, env.supabaseUrl + '/rest/v1/' + table + query, {
       method: 'PATCH',
       headers: this.headers(accessToken, { Prefer: 'return=representation' }),
       body: JSON.stringify(body),
@@ -76,7 +95,7 @@ export class SupabaseRestClient {
   }
 
   async delete<T>(table: string, accessToken: string, query: string): Promise<T> {
-    return this.request<T>(`DELETE ${table}`, `${env.supabaseUrl}/rest/v1/${table}${query}`, {
+    return this.request<T>('DELETE ' + table, env.supabaseUrl + '/rest/v1/' + table + query, {
       method: 'DELETE',
       headers: this.headers(accessToken, { Prefer: 'return=representation' }),
     });
@@ -86,7 +105,7 @@ export class SupabaseRestClient {
     const encodedPath = objectPath.split('/').map((segment) => encodeURIComponent(segment)).join('/');
     const payload = await this.request<{ signedURL?: string }>(
       'POST storage signed URL',
-      `${env.supabaseUrl}/storage/v1/object/sign/${encodeURIComponent(bucket)}/${encodedPath}`,
+      env.supabaseUrl + '/storage/v1/object/sign/' + encodeURIComponent(bucket) + '/' + encodedPath,
       {
         method: 'POST',
         headers: this.headers(accessToken),
@@ -98,12 +117,12 @@ export class SupabaseRestClient {
     }
     let signedPath = payload.signedURL;
     if (!signedPath.startsWith('/storage/v1/')) {
-      signedPath = `/storage/v1/${signedPath.startsWith('/') ? signedPath.slice(1) : signedPath}`;
+      signedPath = '/storage/v1/' + (signedPath.startsWith('/') ? signedPath.slice(1) : signedPath);
     }
     const baseUrl = env.supabaseUrl.endsWith('/') ? env.supabaseUrl.slice(0, -1) : env.supabaseUrl;
     return payload.signedURL.startsWith('http')
       ? payload.signedURL
-      : new URL(signedPath, `${baseUrl}/`).toString();
+      : new URL(signedPath, baseUrl + '/').toString();
   }
 
   private async request<T>(operation: string, url: string, init: RequestInit): Promise<T> {
@@ -142,8 +161,6 @@ export class SupabaseRestClient {
         : response.status >= 500 ? 'supabase_upstream'
         : 'database_rejection';
 
-      // Never log SQL values, bearer tokens, or user-supplied error text.
-      // Operation + status + PostgreSQL/PostgREST code classify common production failures.
       console.error(JSON.stringify({
         event: 'zion_supabase_rest_failure',
         operation,
