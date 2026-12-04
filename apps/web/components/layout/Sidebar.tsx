@@ -151,7 +151,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
       ...(isStewardshipManager ? [{ name: "Mordomia Cristã", path: "/stewardship" }] : []),
     ] },
     { title: "Administração", items: [
-      ...(globalAdmin ? [{ name: "Administração Global", path: "/admin" }, { name: "Verificação de contas", path: "/admin/verification" }] : []),
+      ...(globalAdmin ? [{ name: "Administração Global", path: "/admin" }, { name: "Utilizadores da plataforma", path: "/admin/users" }, { name: "Verificação de contas", path: "/admin/verification" }] : []),
       ...(isOrganizationManager ? [{ name: "Administração da Igreja", path: "/church-administration" }] : []),
       ...(isMinistryManager ? [{ name: "Ministérios e departamentos", path: "/ministry" }] : []),
       ...(isStewardshipManager ? [{ name: "Mordomia Cristã", path: "/stewardship" }] : []),

@@ -10,6 +10,8 @@ type ProfileRow = {
   created_at: string;
 };
 
+type IdentityStatusRow = { user_id: string; verification_status: string; verification_type: string | null; is_founder: boolean };
+
 type AuditRow = {
   id: string;
   actor_user_id: string | null;
@@ -120,18 +122,32 @@ export class PlatformAdminService {
   async users(token: string, limit?: string) {
     await this.authorize(token);
     const size = this.limit(limit, 50, 200);
-    const rows = await this.db.get<ProfileRow[]>(
-      'profiles',
-      token,
-      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
-    );
+    const [rows, identityRows] = await Promise.all([
+      this.db.get<ProfileRow[]>(
+        'profiles',
+        token,
+        '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
+      ),
+      this.db.get<IdentityStatusRow[]>(
+        'account_identity_status',
+        token,
+        '?select=user_id,verification_status,verification_type,is_founder&limit=' + size,
+      ),
+    ]);
+    const identityByUser = new Map(identityRows.map((row) => [row.user_id, row]));
     return {
       total_returned: rows.length,
-      users: rows.map((row) => ({
-        id: row.id,
-        display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
-        created_at: row.created_at,
-      })),
+      users: rows.map((row) => {
+        const status = identityByUser.get(row.id);
+        return {
+          id: row.id,
+          display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
+          created_at: row.created_at,
+          verification_status: status?.verification_status ?? 'not_verified',
+          verification_type: status?.verification_type ?? null,
+          is_founder: status?.is_founder ?? false,
+        };
+      }),
     };
   }
 

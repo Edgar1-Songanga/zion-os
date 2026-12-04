@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { resaRequest } from "@/lib/resa/api";
 
@@ -10,11 +11,13 @@ const types=[{value:"publishing",label:"Suspender publicações"},{value:"intera
 
 export default function AccountSanctionsAdminPage(){
  const [rows,setRows]=useState<Sanction[]>([]),[appeals,setAppeals]=useState<Appeal[]>([]);
+ const searchParams = useSearchParams();
  const [target,setTarget]=useState(""),[kind,setKind]=useState<Sanction["restriction_type"]>("publishing"),[reason,setReason]=useState(""),[expires,setExpires]=useState("");
  const [notes,setNotes]=useState<Record<string,string>>({}),[revokeNotes,setRevokeNotes]=useState<Record<string,string>>({});
  const [status,setStatus]=useState("open"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const load=useCallback(async()=>{setError("");try{const [s,a]=await Promise.all([resaRequest<Sanction[]>("/v1/resa/moderation/account-sanctions?limit=100"),resaRequest<Appeal[]>("/v1/resa/moderation/account-sanction-appeals?status="+status+"&limit=100")]);setRows(s);setAppeals(a);}catch(e){setError(e instanceof Error?e.message:"Não foi possível carregar a área de sanções.");}},[status]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{const userId=searchParams.get("userId");if(userId)setTarget(userId);},[searchParams]);
  async function create(){setBusy(true);setError("");setNotice("");try{await resaRequest("/v1/resa/moderation/account-sanctions",{method:"POST",body:JSON.stringify({target_user_id:target.trim(),restriction_type:kind,reason,expires_at:expires?new Date(expires).toISOString():null})});setTarget("");setReason("");setExpires("");setNotice("Restrição registada e aplicada pelo servidor.");await load();}catch(e){setError(e instanceof Error?e.message:"Não foi possível aplicar a restrição.");}finally{setBusy(false);}}
  async function revoke(id:string){const note=(revokeNotes[id]??"").trim();if(note.length<10){setError("A revogação exige uma fundamentação com pelo menos 10 caracteres.");return;}setBusy(true);setError("");try{await resaRequest("/v1/resa/moderation/account-sanctions/"+encodeURIComponent(id)+"/revoke",{method:"PATCH",body:JSON.stringify({note})});setNotice("Restrição revogada.");await load();}catch(e){setError(e instanceof Error?e.message:"Não foi possível revogar.");}finally{setBusy(false);}}
  async function decide(id:string,next:"reviewing"|"upheld"|"overturned"){const note=(notes[id]??"").trim();if(next!=="reviewing"&&note.length<10){setError("A decisão final exige fundamentação.");return;}setBusy(true);setError("");try{await resaRequest("/v1/resa/moderation/account-sanction-appeals/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status:next,decision_note:note})});setNotice("Recurso atualizado por revisão independente.");await load();}catch(e){setError(e instanceof Error?e.message:"Não foi possível decidir o recurso.");}finally{setBusy(false);}}

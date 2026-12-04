@@ -130,6 +130,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
               <h2 className="mt-2 text-lg font-semibold text-white">Operações administrativas</h2>
               <div className="mt-5 grid gap-2">
                 {[
+                  ["Gestão de utilizadores", "/admin/users", "Consultar perfis, registos e estado de verificação"],
                   ["Verificação de contas", "/admin/verification", "Rever pedidos e autorizações"],
                   ["Moderação e sanções", "/admin/moderation", "Analisar denúncias e medidas"],
                   ["Instituições", "/admin/institutions", "Gerir a estrutura institucional"],

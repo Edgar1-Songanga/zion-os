@@ -45,4 +45,33 @@ describe('PlatformAdminService', () => {
     expect(result.recent_registrations[0].display_name).toBe('Member');
     expect(result.telemetry.online_presence).toBe('not_instrumented');
   });
+
+  it('returns user profiles with server-managed verification status', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
+    db.get
+      .mockResolvedValueOnce([{
+        id: 'user-1',
+        display_name: 'Member One',
+        first_name: null,
+        last_name: null,
+        created_at: '2026-12-01T10:00:00.000Z',
+      }])
+      .mockResolvedValueOnce([{
+        user_id: 'user-1',
+        verification_status: 'verified',
+        verification_type: 'pastor',
+        is_founder: false,
+      }]);
+
+    const result = await service.users('admin-token', '20');
+    expect(result.total_returned).toBe(1);
+    expect(result.users[0]).toMatchObject({
+      id: 'user-1',
+      display_name: 'Member One',
+      verification_status: 'verified',
+      verification_type: 'pastor',
+      is_founder: false,
+    });
+  });
+
 });
