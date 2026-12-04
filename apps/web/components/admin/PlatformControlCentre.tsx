@@ -114,12 +114,13 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
         {error ? <div role="alert" className="rounded-2xl border border-amber-300/20 bg-amber-300/[.07] p-4 text-sm leading-6 text-amber-100">{error}</div> : null}
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <MetricCard label="Contas registadas" value={metrics ? number(metrics.total_users) : "—"} note={metrics ? "+" + number(metrics.new_users_30d) + " nos últimos 30 dias" : "A aguardar ligação aos dados"} accent />
+          <MetricCard label="Perfis registados" value={metrics ? number(metrics.total_users) : "—"} note={metrics ? "+" + number(metrics.new_users_30d) + " novos perfis nos últimos 30 dias" : "A aguardar ligação aos dados"} accent />
           <MetricCard label="Instituições activas" value={metrics ? number(metrics.active_organizations) : "—"} note="Organizações não arquivadas" />
           <MetricCard label="Membros institucionais" value={metrics ? number(metrics.active_memberships) : "—"} note="Adesões com estado activo" />
           <MetricCard label="Eventos de utilização" value={metrics ? number(metrics.usage_events_30d) : "—"} note="Eventos registados nos últimos 30 dias" />
           <MetricCard label="Verificações pendentes" value={metrics ? number(metrics.pending_verifications) : "—"} note="Pedidos à espera de revisão" accent />
           <MetricCard label="Presença em tempo real" value="Não instrumentada" note="Não apresentar utilizadores online sem telemetria de sessões." />
+          <MetricCard label="Subscrições" value="Não configurado" note="O modelo de planos e subscrições ainda não existe na base de dados." />
         </section>
 
         {overview ? (

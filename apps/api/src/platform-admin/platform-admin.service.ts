@@ -122,18 +122,19 @@ export class PlatformAdminService {
   async users(token: string, limit?: string) {
     await this.authorize(token);
     const size = this.limit(limit, 50, 200);
-    const [rows, identityRows] = await Promise.all([
-      this.db.get<ProfileRow[]>(
-        'profiles',
-        token,
-        '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
-      ),
-      this.db.get<IdentityStatusRow[]>(
-        'account_identity_status',
-        token,
-        '?select=user_id,verification_status,verification_type,is_founder&limit=' + size,
-      ),
-    ]);
+    const rows = await this.db.get<ProfileRow[]>(
+      'profiles',
+      token,
+      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
+    );
+    const userIds = rows.map((row) => row.id);
+    const identityRows = userIds.length
+      ? await this.db.get<IdentityStatusRow[]>(
+          'account_identity_status',
+          token,
+          '?select=user_id,verification_status,verification_type,is_founder&user_id=in.(' + userIds.join(',') + ')',
+        )
+      : [];
     const identityByUser = new Map(identityRows.map((row) => [row.user_id, row]));
     return {
       total_returned: rows.length,
