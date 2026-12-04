@@ -163,7 +163,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
               <div className="mt-4 divide-y divide-white/[.07]">
                 {overview.recent_activity.length ? overview.recent_activity.map((event) => (
                   <div key={event.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replaceAll("_", " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || "Operação"} · {event.actor_user_id ? shortId(event.actor_user_id) : "Sistema"}</p></div>
+                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || "Operação"} · {event.actor_user_id ? shortId(event.actor_user_id) : "Sistema"}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(event.created_at)}</time>
                   </div>
                 )) : <p className="py-6 text-sm text-slate-500">Ainda não existem operações no registo de auditoria.</p>}
