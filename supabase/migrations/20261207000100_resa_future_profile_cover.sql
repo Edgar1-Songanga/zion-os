@@ -53,7 +53,73 @@ to authenticated
 with check (
   bucket_id = 'resa-profile-covers'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and storage.filename(name) ~ '^cover-[0-9a-f-]{36}-[0-9]{13}[.](jpg|jpeg|png|webp)$'
+  and storage.filename(name) ~ '^cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}[.](jpg|jpeg|png|webp)
+);
+
+drop policy if exists resa_profile_covers_visible_read on storage.objects;
+create policy resa_profile_covers_visible_read
+on storage.objects
+for select
+to authenticated
+using (
+  bucket_id = 'resa-profile-covers'
+  and case
+    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then private.resa_can_view_profile_cover(((storage.foldername(name))[1])::uuid)
+    else false
+  end
+);
+
+drop policy if exists resa_profile_covers_owner_delete on storage.objects;
+create policy resa_profile_covers_owner_delete
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'resa-profile-covers'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+create or replace function private.resa_profile_cover_path_internal(p_user_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private, pg_temp
+as $function$
+  select case
+    when p.id = auth.uid()
+      or private.resa_profile_visibility_allowed(
+        auth.uid(),
+        p.id,
+        coalesce(p.privacy->>'profile_visibility', 'friends')
+      )
+    then p.cover_path
+    else null
+  end
+  from public.profiles p
+  where p.id = p_user_id
+    and auth.uid() is not null;
+$function$;
+
+revoke all on function private.resa_profile_cover_path_internal(uuid) from public, anon;
+grant execute on function private.resa_profile_cover_path_internal(uuid) to authenticated;
+
+create or replace function public.resa_profile_cover_path(p_user_id uuid)
+returns text
+language sql
+stable
+security invoker
+set search_path = pg_catalog, public, private, pg_temp
+as $function$
+  select private.resa_profile_cover_path_internal(p_user_id);
+$function$;
+
+revoke all on function public.resa_profile_cover_path(uuid) from public, anon;
+grant execute on function public.resa_profile_cover_path(uuid) to authenticated;
+
+commit;
+
 );
 
 drop policy if exists resa_profile_covers_visible_read on storage.objects;
