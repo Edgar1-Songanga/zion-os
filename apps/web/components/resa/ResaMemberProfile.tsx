@@ -40,7 +40,7 @@ type Result = {
 type ProfileTab = "posts" | "photos" | "videos" | "about";
 
 function initialsFor(name: string) {
-  return name.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 }
 
 export default function ResaMemberProfile({ userId }: { userId: string }) {
