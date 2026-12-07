@@ -78,6 +78,15 @@ describe('ProfileService private profile covers', () => {
     expect(signSpy).not.toHaveBeenCalled();
   });
 
+  it('does not persist a cover path when Storage cannot verify the uploaded object', async () => {
+    signSpy.mockRejectedValue(new Error('Storage object is not available'));
+
+    await expect(service.update('session-token', { cover_path: COVER_PATH }))
+      .rejects.toThrow('Storage object is not available');
+
+    expect(patchSpy).not.toHaveBeenCalled();
+  });
+
   it('does not issue a signed URL when a member has no cover', async () => {
     getSpy.mockResolvedValue([{
       id: USER_ID,
