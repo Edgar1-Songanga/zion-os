@@ -759,14 +759,30 @@ export class ResaSocialService {
     ]);
     profile.viewer_has_blocked = blocks.length > 0;
     profile.viewer_has_muted = mutes.length > 0;
-    const [contents, followersCount, followingCount, publicationsCount] = profile.private_locked
-      ? [[], 0, 0, 0] as [any[], number, number, number]
-      : await Promise.all([
-          this.db.get<any[]>('resa_contents', token, `?select=id,author_id,type,title,body,created_at,edited_at,media_type,media_url,language&moderation_status=eq.active&type=neq.story&author_id=eq.${encodeURIComponent(id)}&visibility=in.(public,followers,community,organization)&order=created_at.desc&limit=20`),
-          this.db.count('resa_follows', token, `&followed_id=eq.${encodeURIComponent(id)}`, 'followed_id'),
-          this.db.count('resa_follows', token, `&follower_id=eq.${encodeURIComponent(id)}`, 'follower_id'),
-          this.db.count('resa_contents', token, `&author_id=eq.${encodeURIComponent(id)}&moderation_status=eq.active&type=neq.story&visibility=in.(public,followers,community,organization)`),
-        ]);
+    let contents: any[] = [];
+    let followersCount = 0;
+    let followingCount = 0;
+    let publicationsCount = 0;
+    let engagementStats = { reaction_count: 0, comment_count: 0, share_count: 0 };
+    if (!profile.private_locked) {
+      const [contentRows, followerTotal, followingTotal, publicationTotal, engagementRows] = await Promise.all([
+        this.db.get<any[]>('resa_contents', token, `?select=id,author_id,type,title,body,created_at,edited_at,media_type,media_url,language&moderation_status=eq.active&type=neq.story&author_id=eq.${encodeURIComponent(id)}&visibility=in.(public,followers,community,organization)&order=created_at.desc&limit=20`),
+        this.db.count('resa_follows', token, `&followed_id=eq.${encodeURIComponent(id)}`, 'followed_id'),
+        this.db.count('resa_follows', token, `&follower_id=eq.${encodeURIComponent(id)}`, 'follower_id'),
+        this.db.count('resa_contents', token, `&author_id=eq.${encodeURIComponent(id)}&moderation_status=eq.active&type=neq.story&visibility=in.(public,followers,community,organization)`),
+        this.db.rpc<any[]>('resa_profile_engagement_stats', token, { p_user_id: id }),
+      ]);
+      contents = contentRows;
+      followersCount = followerTotal;
+      followingCount = followingTotal;
+      publicationsCount = publicationTotal;
+      const totals = engagementRows?.[0];
+      engagementStats = {
+        reaction_count: Number(totals?.reaction_count ?? 0),
+        comment_count: Number(totals?.comment_count ?? 0),
+        share_count: Number(totals?.share_count ?? 0),
+      };
+    }
     return {
       profile,
       contents,
@@ -774,6 +790,9 @@ export class ResaSocialService {
         followers_count: followersCount,
         following_count: followingCount,
         publications_count: publicationsCount,
+        reactions_count: engagementStats.reaction_count,
+        comments_count: engagementStats.comment_count,
+        shares_count: engagementStats.share_count,
       },
     };
   }
