@@ -744,6 +744,8 @@ export class ResaSocialService {
     const rows = await this.db.rpc<any[]>('resa_public_profile', token, { p_user_id: id });
     const profile = rows?.[0];
     if (!profile) throw new NotFoundException('Profile not found');
+    const coverUrl = await this.db.rpc<string | null>('resa_profile_cover_url', token, { p_user_id: id });
+    profile.cover_url = coverUrl ?? null;
     const [blocks, mutes] = actor.id === id ? [[], []] : await Promise.all([
       this.db.get<any[]>('resa_user_blocks', token, `?select=blocked_id&blocker_id=eq.${actor.id}&blocked_id=eq.${id}&limit=1`),
       this.db.get<any[]>('resa_user_mutes', token, `?select=muted_id&muter_id=eq.${actor.id}&muted_id=eq.${id}&limit=1`),
