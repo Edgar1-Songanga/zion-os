@@ -754,8 +754,8 @@ export class ResaSocialService {
       ? [[], 0, 0, 0] as [any[], number, number, number]
       : await Promise.all([
           this.db.get<any[]>('resa_contents', token, `?select=id,author_id,type,title,body,created_at,edited_at,media_type,media_url,language&moderation_status=eq.active&type=neq.story&author_id=eq.${encodeURIComponent(id)}&visibility=in.(public,followers,community,organization)&order=created_at.desc&limit=20`),
-          this.db.count('resa_follows', token, `&followed_id=eq.${encodeURIComponent(id)}`),
-          this.db.count('resa_follows', token, `&follower_id=eq.${encodeURIComponent(id)}`),
+          this.db.count('resa_follows', token, `&followed_id=eq.${encodeURIComponent(id)}`, 'followed_id'),
+          this.db.count('resa_follows', token, `&follower_id=eq.${encodeURIComponent(id)}`, 'follower_id'),
           this.db.count('resa_contents', token, `&author_id=eq.${encodeURIComponent(id)}&moderation_status=eq.active&type=neq.story&visibility=in.(public,followers,community,organization)`),
         ]);
     return {
