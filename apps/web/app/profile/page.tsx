@@ -13,6 +13,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  cover_url: string | null;
   bio: string | null;
   country_code: string | null;
   locale: string;
@@ -20,7 +21,7 @@ type Profile = {
 };
 
 const emptyProfile: Profile = {
-  id: "", display_name: "", first_name: "", last_name: "", avatar_url: "",
+  id: "", display_name: "", first_name: "", last_name: "", avatar_url: "", cover_url: "",
   bio: "", country_code: "", locale: "pt", timezone: "UTC",
 };
 
@@ -34,7 +35,10 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState("");
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -94,24 +98,59 @@ export default function ProfilePage() {
     setAvatarFile(file);
   }
 
+  useEffect(() => {
+    if (!coverFile) { setCoverPreview(""); return; }
+    const previewUrl = URL.createObjectURL(coverFile);
+    setCoverPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [coverFile]);
+
+  function selectCover(file?: File) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("A capa deve estar em formato JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError("A imagem de capa ultrapassa o limite de 8 MB.");
+      return;
+    }
+    setError("");
+    setSaved(false);
+    setCoverFile(file);
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setSaved(false); setError("");
     try {
       let avatarUrl = profile.avatar_url?.trim() || null;
-      if (avatarFile) {
+      let coverUrl = profile.cover_url?.trim() || null;
+      if (avatarFile || coverFile) {
         const supabase = createClient();
         const { data: userData, error: userError } = await supabase.auth.getUser();
         if (userError || !userData.user) throw new Error("A sessão RESA não está disponível.");
 
-        const extension = avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
-        const path = `${userData.user.id}/avatar-${crypto.randomUUID()}.${extension}`;
-        const upload = await supabase.storage.from("resa-media").upload(path, avatarFile, {
-          contentType: avatarFile.type,
-          upsert: false,
-        });
-        if (upload.error) throw new Error(upload.error.message);
-        avatarUrl = supabase.storage.from("resa-media").getPublicUrl(path).data.publicUrl;
+        if (avatarFile) {
+          const extension = avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
+          const avatarPath = `${userData.user.id}/avatar-${crypto.randomUUID()}.${extension}`;
+          const upload = await supabase.storage.from("resa-media").upload(avatarPath, avatarFile, {
+            contentType: avatarFile.type,
+            upsert: false,
+          });
+          if (upload.error) throw new Error(upload.error.message);
+          avatarUrl = supabase.storage.from("resa-media").getPublicUrl(avatarPath).data.publicUrl;
+        }
+        if (coverFile) {
+          const extension = coverFile.name.split(".").pop()?.toLowerCase() || "jpg";
+          const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()} .${extension}`.replace(" ", "");
+          const upload = await supabase.storage.from("resa-media").upload(coverPath, coverFile, {
+            contentType: coverFile.type,
+            upsert: false,
+          });
+          if (upload.error) throw new Error(upload.error.message);
+          coverUrl = supabase.storage.from("resa-media").getPublicUrl(coverPath).data.publicUrl;
+        }
       }
 
       const updated = await resaRequest<Profile>("/v1/identity/profile", {
@@ -121,6 +160,7 @@ export default function ProfilePage() {
           first_name: profile.first_name?.trim() || null,
           last_name: profile.last_name?.trim() || null,
           avatar_url: avatarUrl,
+          cover_url: coverUrl,
           bio: profile.bio?.trim() || null,
           country_code: profile.country_code?.trim().toUpperCase() || null,
           locale: profile.locale,
@@ -129,6 +169,7 @@ export default function ProfilePage() {
       });
       setProfile((current) => ({ ...current, ...updated }));
       setAvatarFile(null);
+      setCoverFile(null);
       setSaved(true);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Não foi possível guardar o perfil.");
@@ -176,6 +217,17 @@ export default function ProfilePage() {
             <label className="space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">País (código ISO)</span><input value={profile.country_code ?? ""} onChange={(e) => update("country_code", e.target.value)} placeholder="AO" maxLength={2} className="w-full rounded-xl border border-[var(--zion-border)] bg-white px-4 py-3 uppercase outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" autoComplete="country" /></label>
             <label className="space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Fuso horário</span><input value={profile.timezone ?? ""} onChange={(e) => update("timezone", e.target.value)} placeholder="Africa/Luanda" className="w-full rounded-xl border border-[var(--zion-border)] bg-white px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
             <div className="space-y-3 sm:col-span-2">
+              <div className="overflow-hidden rounded-2xl border border-[var(--zion-border)] bg-[var(--zion-light)]">
+                <div className="relative h-36 bg-[linear-gradient(115deg,#07142c,#102b55_52%,#1b4771)] sm:h-48">
+                  {(coverPreview || profile.cover_url) && <img src={coverPreview || profile.cover_url || ""} alt="Pré-visualização da capa" className="h-full w-full object-cover" />}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-4 pb-3 pt-8 text-xs font-semibold text-white">Capa do perfil RESA</div>
+                </div>
+                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[var(--zion-dark)]">Imagem de capa</p><p className="mt-1 text-xs text-[var(--zion-muted)]">Imagem panorâmica JPG, PNG ou WebP até 8 MB.</p></div>
+                  <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => selectCover(e.target.files?.[0])} />
+                  <button type="button" onClick={() => coverInputRef.current?.click()} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{coverFile ? "Escolher outra capa" : profile.cover_url ? "Alterar capa" : "Adicionar capa"}</button>
+                </div>
+              </div>
               <div className="flex flex-col gap-3 rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4 sm:flex-row sm:items-center">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xl font-bold text-[var(--zion-primary)] ring-1 ring-[var(--zion-border)]">
                   {(avatarPreview || profile.avatar_url) ? <img src={avatarPreview || profile.avatar_url || ""} alt="" className="h-full w-full object-cover" /> : (initials || "Z")}
