@@ -1256,6 +1256,7 @@ describe('ResaSocialService profile cover privacy', () => {
     expect(result.profile.cover_url).toBeNull();
     expect(result.stats).toEqual({ followers_count: 0, following_count: 0, publications_count: 0, reactions_count: 0, comments_count: 0, shares_count: 0 });
     expect(countSpy).not.toHaveBeenCalled();
+  });
 
   it('returns aggregate engagement metrics from the privacy-aware profile analytics RPC', async () => {
     rpcSpy.mockImplementation(async (name: string) => {
@@ -1287,6 +1288,5 @@ describe('ResaSocialService profile cover privacy', () => {
       shares_count: 18,
     });
   });
-
-  });
 });
+
