@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { resaRequest } from "@/lib/resa/api";
 import { resolveResaMediaUrls } from "@/lib/resa/media";
@@ -87,12 +87,12 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
   const profile = data?.profile;
   const name = profile?.display_name?.trim() || [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() || "Membro RESA";
   const initials = initialsFor(name);
-  const visibleContents = useMemo(() => {
-    const items = data?.contents ?? [];
-    if (tab === "photos") return items.filter((item) => item.media_type === "image");
-    if (tab === "videos") return items.filter((item) => ["video", "short_video"].includes(item.media_type || "") || ["video", "short_video"].includes(item.type || ""));
-    return items;
-  }, [data, tab]);
+  const items = data?.contents ?? [];
+  const visibleContents = tab === "photos"
+    ? items.filter((item) => item.media_type === "image")
+    : tab === "videos"
+      ? items.filter((item) => ["video", "short_video"].includes(item.media_type || "") || ["video", "short_video"].includes(item.type || ""))
+      : items;
 
   if (loading) return <main className="mx-auto max-w-5xl p-4 sm:p-8"><div className="animate-pulse overflow-hidden rounded-[32px] border border-slate-200 bg-white"><div className="h-48 bg-slate-100 sm:h-64" /><div className="p-8"><div className="h-20 w-20 rounded-3xl bg-slate-100" /><div className="mt-5 h-6 w-48 rounded bg-slate-100" /><div className="mt-3 h-4 w-72 rounded bg-slate-100" /></div></div></main>;
   if (!data) return <main className="mx-auto max-w-4xl p-4 sm:p-8"><div role="alert" className="rounded-3xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold text-slate-900">Perfil indisponível</h1><p className="mt-2 text-sm text-slate-600">{error || "Este perfil não está disponível para a sua conta."}</p><Link href="/resa" className="mt-5 inline-flex rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white">Voltar ao RESA</Link></div></main>;
