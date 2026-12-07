@@ -31,7 +31,9 @@ type Profile = {
   privacy: ProfilePrivacy;
 };
 
-type ProfileResponse = Omit<Profile, 'cover_path'> & { cover_url: string | null };\n\nconst PROFILE_FIELDS = [
+type ProfileResponse = Omit<Profile, 'cover_path'> & { cover_url: string | null };
+
+const PROFILE_FIELDS = [
   'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_path', 'bio',
   'country_code', 'locale', 'timezone', 'privacy',
 ] as const;
@@ -42,7 +44,23 @@ export class ProfileService {
 
   constructor(private readonly identity: IdentityService) {}
 
-  private async toResponse(profile: Profile, accessToken: string): Promise<ProfileResponse> {\n    const { cover_path: coverPath, ...fields } = profile;\n    if (!coverPath) return { ...fields, cover_url: null };\n    if (!this.validCoverPath(coverPath, profile.id)) {\n      throw new UnauthorizedException('The stored profile cover path is invalid.');\n    }\n    const cover_url = await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);\n    return { ...fields, cover_url };\n  }\n\n  private validCoverPath(value: unknown, userId: string): value is string {\n    if (typeof value !== 'string' || value.length > 240 || value.includes('..') || value.includes('\\\\')) return false;\n    const match = value.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\/cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\\.(?:jpg|jpeg|png|webp)$/i);\n    return Boolean(match && match[1].toLowerCase() === userId.toLowerCase());\n  }\n\n  async getOrCreate(accessToken: string): Promise<ProfileResponse> {
+  private async toResponse(profile: Profile, accessToken: string): Promise<ProfileResponse> {
+    const { cover_path: coverPath, ...fields } = profile;
+    if (!coverPath) return { ...fields, cover_url: null };
+    if (!this.validCoverPath(coverPath, profile.id)) {
+      throw new UnauthorizedException('The stored profile cover path is invalid.');
+    }
+    const cover_url = await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
+    return { ...fields, cover_url };
+  }
+
+  private validCoverPath(value: unknown, userId: string): value is string {
+    if (typeof value !== 'string' || value.length > 240 || value.includes('..') || value.includes('\\')) return false;
+    const match = value.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\/cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\\.(?:jpg|jpeg|png|webp)$/i);
+    return Boolean(match && match[1].toLowerCase() === userId.toLowerCase());
+  }
+
+  async getOrCreate(accessToken: string): Promise<ProfileResponse> {
     const user = await this.identity.getCurrentUser(accessToken);
     const rows = await this.db.get<Profile[]>(
       'profiles', accessToken,
@@ -115,7 +133,10 @@ export class ProfileService {
       }
       updates.privacy = { ...DEFAULT_PRIVACY, ...privacy };
     }
-    if ('cover_path' in updates && updates.cover_path !== null && !this.validCoverPath(updates.cover_path, user.id)) {\n      throw new UnauthorizedException('cover_path must reference an image owned by the authenticated user.');\n    }\n    if ('country_code' in updates && updates.country_code) {
+    if ('cover_path' in updates && updates.cover_path !== null && !this.validCoverPath(updates.cover_path, user.id)) {
+      throw new UnauthorizedException('cover_path must reference an image owned by the authenticated user.');
+    }
+    if ('country_code' in updates && updates.country_code) {
       updates.country_code = updates.country_code.trim().toUpperCase();
       if (!/^[A-Z]{2}$/.test(updates.country_code)) throw new UnauthorizedException('country_code must be a valid ISO alpha-2 code');
     }
