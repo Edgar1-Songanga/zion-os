@@ -23,7 +23,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
-  cover_url: string | null;
+  cover_path: string | null;
   bio: string | null;
   country_code: string | null;
   locale: string;
@@ -31,8 +31,8 @@ type Profile = {
   privacy: ProfilePrivacy;
 };
 
-const PROFILE_FIELDS = [
-  'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_url', 'bio',
+type ProfileResponse = Omit<Profile, 'cover_path'> & { cover_url: string | null };\n\nconst PROFILE_FIELDS = [
+  'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_path', 'bio',
   'country_code', 'locale', 'timezone', 'privacy',
 ] as const;
 
@@ -42,19 +42,19 @@ export class ProfileService {
 
   constructor(private readonly identity: IdentityService) {}
 
-  async getOrCreate(accessToken: string): Promise<Profile> {
+  private async toResponse(profile: Profile, accessToken: string): Promise<ProfileResponse> {\n    const { cover_path: coverPath, ...fields } = profile;\n    if (!coverPath) return { ...fields, cover_url: null };\n    if (!this.validCoverPath(coverPath, profile.id)) {\n      throw new UnauthorizedException('The stored profile cover path is invalid.');\n    }\n    const cover_url = await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);\n    return { ...fields, cover_url };\n  }\n\n  private validCoverPath(value: unknown, userId: string): value is string {\n    if (typeof value !== 'string' || value.length > 240 || value.includes('..') || value.includes('\\\\')) return false;\n    const match = value.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\/cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\\.(?:jpg|jpeg|png|webp)$/i);\n    return Boolean(match && match[1].toLowerCase() === userId.toLowerCase());\n  }\n\n  async getOrCreate(accessToken: string): Promise<ProfileResponse> {
     const user = await this.identity.getCurrentUser(accessToken);
     const rows = await this.db.get<Profile[]>(
       'profiles', accessToken,
-      `?select=id,display_name,first_name,last_name,avatar_url,cover_url,bio,country_code,locale,timezone,privacy&id=eq.${user.id}&limit=1`,
+      `?select=id,display_name,first_name,last_name,avatar_url,cover_path,bio,country_code,locale,timezone,privacy&id=eq.${user.id}&limit=1`,
     );
-    if (rows[0]) return rows[0];
+    if (rows[0]) return this.toResponse(rows[0], accessToken);
     const created = await this.db.post<Profile[]>(
       'profiles', accessToken, { id: user.id, display_name: user.email ?? null, privacy: DEFAULT_PRIVACY },
     );
     if (!created[0]) throw new UnauthorizedException('Unable to initialize profile');
     created[0].privacy = { ...DEFAULT_PRIVACY, ...(created[0].privacy ?? {}) };
-    return created[0];
+    return this.toResponse(created[0], accessToken);
   }
 
   async getAccessContext(accessToken: string) {
@@ -91,7 +91,7 @@ export class ProfileService {
     }))};
   }
 
-  async update(accessToken: string, input: Partial<Omit<Profile, 'id'>>) {
+  async update(accessToken: string, input: Partial<Omit<Profile, 'id'>>): Promise<ProfileResponse | null> {
     const user = await this.identity.getCurrentUser(accessToken);
     const updates = Object.fromEntries(
       PROFILE_FIELDS.filter((field)=>Object.prototype.hasOwnProperty.call(input,field)).map((field)=>[field,input[field]]),
@@ -115,7 +115,7 @@ export class ProfileService {
       }
       updates.privacy = { ...DEFAULT_PRIVACY, ...privacy };
     }
-    if ('country_code' in updates && updates.country_code) {
+    if ('cover_path' in updates && updates.cover_path !== null && !this.validCoverPath(updates.cover_path, user.id)) {\n      throw new UnauthorizedException('cover_path must reference an image owned by the authenticated user.');\n    }\n    if ('country_code' in updates && updates.country_code) {
       updates.country_code = updates.country_code.trim().toUpperCase();
       if (!/^[A-Z]{2}$/.test(updates.country_code)) throw new UnauthorizedException('country_code must be a valid ISO alpha-2 code');
     }
@@ -126,6 +126,6 @@ export class ProfileService {
       }
     }
     const rows = await this.db.patch<Profile[]>('profiles',accessToken,updates,`?id=eq.${user.id}`);
-    return rows[0] ?? null;
+    return rows[0] ? this.toResponse(rows[0], accessToken) : null;
   }
 }
