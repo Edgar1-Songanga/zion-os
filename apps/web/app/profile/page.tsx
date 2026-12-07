@@ -37,6 +37,7 @@ export default function ProfilePage() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [removeCover, setRemoveCover] = useState(false);
   const [coverPreview, setCoverPreview] = useState("");
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -118,6 +119,7 @@ export default function ProfilePage() {
     }
     setError("");
     setSaved(false);
+    setRemoveCover(false);
     setCoverFile(file);
   }
 
@@ -152,8 +154,11 @@ export default function ProfilePage() {
           });
           if (upload.error) throw new Error(upload.error.message);
           uploadedCoverPath = coverPath;
+          coverPathUpdate = coverPath;
         }
       }
+
+      if (removeCover && !uploadedCoverPath) coverPathUpdate = null;
 
       const updated = await resaRequest<Profile>("/v1/identity/profile", {
         method: "PATCH",
@@ -162,7 +167,7 @@ export default function ProfilePage() {
           first_name: profile.first_name?.trim() || null,
           last_name: profile.last_name?.trim() || null,
           avatar_url: avatarUrl,
-          cover_path: uploadedCoverPath,
+          cover_path: coverPathUpdate,
           bio: profile.bio?.trim() || null,
           country_code: profile.country_code?.trim().toUpperCase() || null,
           locale: profile.locale,
@@ -173,8 +178,9 @@ export default function ProfilePage() {
       setProfile((current) => ({ ...current, ...updated }));
       setAvatarFile(null);
       setCoverFile(null);
+      setRemoveCover(false);
       setSaved(true);
-      if (uploadedCoverPath && profile.cover_path && profile.cover_path !== uploadedCoverPath) {
+      if ((uploadedCoverPath || removeCover) && profile.cover_path && profile.cover_path !== uploadedCoverPath) {
         const cleanup = await supabase.storage.from("resa-profile-covers").remove([profile.cover_path]);
         if (cleanup.error) setError("Perfil guardado. A imagem anterior não pôde ser removida automaticamente.");
       }
@@ -231,13 +237,16 @@ export default function ProfilePage() {
             <div className="space-y-3 sm:col-span-2">
               <div className="overflow-hidden rounded-2xl border border-[var(--zion-border)] bg-[var(--zion-light)]">
                 <div className="relative h-36 bg-[linear-gradient(115deg,#07142c,#102b55_52%,#1b4771)] sm:h-48">
-                  {(coverPreview || profile.cover_url) && <img src={coverPreview || profile.cover_url || ""} alt="Pré-visualização da capa" className="h-full w-full object-cover" />}
+                  {(coverPreview || (!removeCover && profile.cover_url)) && <img src={coverPreview || profile.cover_url || ""} alt="Pré-visualização da capa" className="h-full w-full object-cover" />}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-4 pb-3 pt-8 text-xs font-semibold text-white">Capa do perfil RESA</div>
                 </div>
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[var(--zion-dark)]">Imagem de capa</p><p className="mt-1 text-xs text-[var(--zion-muted)]">Imagem panorâmica JPG, PNG ou WebP até 8 MB.</p></div>
                   <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => selectCover(e.target.files?.[0])} />
-                  <button type="button" onClick={() => coverInputRef.current?.click()} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{coverFile ? "Escolher outra capa" : profile.cover_url ? "Alterar capa" : "Adicionar capa"}</button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => { setRemoveCover(false); coverInputRef.current?.click(); }} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{coverFile ? "Escolher outra capa" : profile.cover_url ? "Alterar capa" : "Adicionar capa"}</button>
+                    {profile.cover_path && <button type="button" onClick={() => { setCoverFile(null); setRemoveCover((current) => !current); setSaved(false); setError(""); }} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-red-300 hover:text-red-700">{removeCover ? "Cancelar remoção" : "Remover capa"}</button>}
+                  </div>
                 </div>
               </div>
               <div className="flex flex-col gap-3 rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4 sm:flex-row sm:items-center">
