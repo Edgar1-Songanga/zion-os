@@ -125,7 +125,7 @@ export default function ProfilePage() {
     setSaving(true); setSaved(false); setError("");
     try {
       let avatarUrl = profile.avatar_url?.trim() || null;
-      let coverUrl = profile.cover_url?.trim() || null;
+      let coverPath: string | undefined;
       if (avatarFile || coverFile) {
         const supabase = createClient();
         const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -144,12 +144,12 @@ export default function ProfilePage() {
         if (coverFile) {
           const extension = coverFile.name.split(".").pop()?.toLowerCase() || "jpg";
           const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()}.${extension}`;
-          const upload = await supabase.storage.from("resa-media").upload(coverPath, coverFile, {
+          const upload = await supabase.storage.from("resa-profile-covers").upload(coverPath, coverFile, {
             contentType: coverFile.type,
             upsert: false,
           });
           if (upload.error) throw new Error(upload.error.message);
-          coverUrl = supabase.storage.from("resa-media").getPublicUrl(coverPath).data.publicUrl;
+          coverPath = coverPath;
         }
       }
 
@@ -160,7 +160,7 @@ export default function ProfilePage() {
           first_name: profile.first_name?.trim() || null,
           last_name: profile.last_name?.trim() || null,
           avatar_url: avatarUrl,
-          cover_url: coverUrl,
+          cover_path: coverPath,
           bio: profile.bio?.trim() || null,
           country_code: profile.country_code?.trim().toUpperCase() || null,
           locale: profile.locale,
