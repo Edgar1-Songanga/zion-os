@@ -44,13 +44,13 @@ export class ProfileService {
 
   constructor(private readonly identity: IdentityService) {}
 
-  private async toResponse(profile: Profile, accessToken: string): Promise<ProfileResponse> {
+  private async toResponse(profile: Profile, accessToken: string, verifiedCoverUrl?: string): Promise<ProfileResponse> {
     const coverPath = profile.cover_path;
     if (!coverPath) return { ...profile, cover_url: null };
     if (!this.validCoverPath(coverPath, profile.id)) {
       throw new UnauthorizedException('The stored profile cover path is invalid.');
     }
-    const cover_url = await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
+    const cover_url = verifiedCoverUrl ?? await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
     return { ...profile, cover_url };
   }
 
@@ -134,8 +134,13 @@ export class ProfileService {
       }
       updates.privacy = { ...DEFAULT_PRIVACY, ...privacy };
     }
-    if ('cover_path' in updates && updates.cover_path !== null && !this.validCoverPath(updates.cover_path, user.id)) {
-      throw new BadRequestException('cover_path must reference an image owned by the authenticated user.');
+    let verifiedCoverUrl: string | undefined;
+    if ('cover_path' in updates && updates.cover_path !== null) {
+      if (!this.validCoverPath(updates.cover_path, user.id)) {
+        throw new BadRequestException('cover_path must reference an image owned by the authenticated user.');
+      }
+      // Confirm the object exists and is readable under the caller's Storage RLS before persisting its path.
+      verifiedCoverUrl = await this.db.createSignedStorageUrl('resa-profile-covers', updates.cover_path, accessToken, 300);
     }
     if ('country_code' in updates && updates.country_code) {
       updates.country_code = updates.country_code.trim().toUpperCase();
@@ -148,6 +153,6 @@ export class ProfileService {
       }
     }
     const rows = await this.db.patch<Profile[]>('profiles',accessToken,updates,`?id=eq.${user.id}`);
-    return rows[0] ? this.toResponse(rows[0], accessToken) : null;
+    return rows[0] ? this.toResponse(rows[0], accessToken, verifiedCoverUrl) : null;
   }
 }
