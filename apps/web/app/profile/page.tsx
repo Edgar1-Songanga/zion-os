@@ -13,7 +13,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
-  cover_url: string | null;
+  cover_url: string | null;\n  cover_path?: string | null;
   bio: string | null;
   country_code: string | null;
   locale: string;
@@ -123,11 +123,12 @@ export default function ProfilePage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setSaved(false); setError("");
+    const supabase = createClient();
+    let uploadedCoverPath: string | undefined;
+    let profileSaved = false;
     try {
       let avatarUrl = profile.avatar_url?.trim() || null;
-      let uploadedCoverPath: string | undefined;
       if (avatarFile || coverFile) {
-        const supabase = createClient();
         const { data: userData, error: userError } = await supabase.auth.getUser();
         if (userError || !userData.user) throw new Error("A sessão RESA não está disponível.");
 
@@ -167,12 +168,22 @@ export default function ProfilePage() {
           timezone: profile.timezone,
         }),
       });
+      profileSaved = true;
       setProfile((current) => ({ ...current, ...updated }));
       setAvatarFile(null);
       setCoverFile(null);
       setSaved(true);
+      if (uploadedCoverPath && profile.cover_path && profile.cover_path !== uploadedCoverPath) {
+        const cleanup = await supabase.storage.from("resa-profile-covers").remove([profile.cover_path]);
+        if (cleanup.error) setError("Perfil guardado. A imagem anterior não pôde ser removida automaticamente.");
+      }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Não foi possível guardar o perfil.");
+      let message = reason instanceof Error ? reason.message : "Não foi possível guardar o perfil.";
+      if (!profileSaved && uploadedCoverPath) {
+        const cleanup = await supabase.storage.from("resa-profile-covers").remove([uploadedCoverPath]);
+        if (cleanup.error) message += " O ficheiro enviado ficou pendente de limpeza.";
+      }
+      setError(message);
     } finally { setSaving(false); }
   }
 
