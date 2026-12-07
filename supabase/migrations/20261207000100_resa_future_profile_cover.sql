@@ -118,6 +118,55 @@ $function$;
 revoke all on function public.resa_profile_cover_path(uuid) from public, anon;
 grant execute on function public.resa_profile_cover_path(uuid) to authenticated;
 
+
+create or replace function private.resa_profile_engagement_stats_internal(p_user_id uuid)
+returns table(reaction_count bigint, comment_count bigint, share_count bigint)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private, auth, pg_temp
+as $function$
+  with visible_contents as materialized (
+    select c.id
+    from public.profiles p
+    join public.resa_contents c on c.author_id = p.id
+    where p.id = p_user_id
+      and auth.uid() is not null
+      and (
+        p.id = auth.uid()
+        or private.resa_profile_visibility_allowed(
+          auth.uid(),
+          p.id,
+          coalesce(p.privacy->>'profile_visibility', 'friends')
+        )
+      )
+      and c.moderation_status = 'active'
+      and c.type <> 'story'
+      and private.resa_can_view_content(c.author_id, c.visibility, c.community_id, c.organization_id)
+      and not private.resa_is_blocked_by_or_blocking(c.author_id)
+  )
+  select
+    (select count(*) from public.resa_reactions r where r.content_id in (select id from visible_contents))::bigint,
+    (select count(*) from public.resa_comments cm where cm.content_id in (select id from visible_contents) and cm.status = 'active')::bigint,
+    (select count(*) from public.resa_shares s where s.content_id in (select id from visible_contents))::bigint;
+$function$;
+
+revoke all on function private.resa_profile_engagement_stats_internal(uuid) from public, anon;
+grant execute on function private.resa_profile_engagement_stats_internal(uuid) to authenticated;
+
+create or replace function public.resa_profile_engagement_stats(p_user_id uuid)
+returns table(reaction_count bigint, comment_count bigint, share_count bigint)
+language sql
+stable
+security invoker
+set search_path = pg_catalog, public, private, pg_temp
+as $function$
+  select * from private.resa_profile_engagement_stats_internal(p_user_id);
+$function$;
+
+revoke all on function public.resa_profile_engagement_stats(uuid) from public, anon;
+grant execute on function public.resa_profile_engagement_stats(uuid) to authenticated;
+
 commit;
 
 );
