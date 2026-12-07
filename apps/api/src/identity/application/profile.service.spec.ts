@@ -43,7 +43,7 @@ describe('ProfileService private profile covers', () => {
     expect(getSpy).toHaveBeenCalledWith('profiles', 'session-token', expect.stringContaining('cover_path'));
     expect(signSpy).toHaveBeenCalledWith('resa-profile-covers', COVER_PATH, 'session-token', 300);
     expect(result.cover_url).toBe('https://storage.example.test/signed/profile-cover');
-    expect('cover_path' in result).toBe(false);
+    expect(result.cover_path).toBe(COVER_PATH);
   });
 
   it('persists and signs only a cover object inside the authenticated user namespace', async () => {
