@@ -11,6 +11,7 @@ type Profile = {
   first_name?: string | null;
   last_name?: string | null;
   avatar_url?: string | null;
+  cover_url?: string | null;
   bio?: string | null;
   country_code?: string | null;
   is_owner: boolean;
@@ -111,6 +112,7 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
 
       <section className="overflow-hidden rounded-[30px] border border-slate-200/80 bg-white shadow-[0_24px_80px_rgba(12,26,61,0.09)]">
         <div className="relative h-44 overflow-hidden bg-[#08152e] sm:h-60 lg:h-72">
+          {profile.cover_url && <img src={profile.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_82%_18%,rgba(218,180,94,0.34),transparent_28%),radial-gradient(ellipse_at_12%_90%,rgba(52,112,190,0.55),transparent_42%),linear-gradient(115deg,#07142c_0%,#102b55_52%,#1b4771_100%)]" />
           <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(135deg,transparent 0%,rgba(255,255,255,.12) 48%,transparent 49%)", backgroundSize: "34px 34px" }} />
           <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between gap-3 sm:bottom-7 sm:left-9 sm:right-9">
