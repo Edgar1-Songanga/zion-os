@@ -125,7 +125,7 @@ export default function ProfilePage() {
     setSaving(true); setSaved(false); setError("");
     try {
       let avatarUrl = profile.avatar_url?.trim() || null;
-      let coverPath: string | undefined;
+      let uploadedCoverPath: string | undefined;
       if (avatarFile || coverFile) {
         const supabase = createClient();
         const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -149,7 +149,7 @@ export default function ProfilePage() {
             upsert: false,
           });
           if (upload.error) throw new Error(upload.error.message);
-          coverPath = coverPath;
+          uploadedCoverPath = coverPath;
         }
       }
 
@@ -160,7 +160,7 @@ export default function ProfilePage() {
           first_name: profile.first_name?.trim() || null,
           last_name: profile.last_name?.trim() || null,
           avatar_url: avatarUrl,
-          cover_path: coverPath,
+          cover_path: uploadedCoverPath,
           bio: profile.bio?.trim() || null,
           country_code: profile.country_code?.trim().toUpperCase() || null,
           locale: profile.locale,
