@@ -146,7 +146,7 @@ export default function ProfilePage() {
           avatarUrl = supabase.storage.from("resa-media").getPublicUrl(avatarPath).data.publicUrl;
         }
         if (coverFile) {
-          const extension = coverFile.name.split(".").pop()?.toLowerCase() || "jpg";
+          const extension = coverFile.type === "image/jpeg" ? "jpg" : coverFile.type === "image/png" ? "png" : "webp";
           const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()}.${extension}`;
           const upload = await supabase.storage.from("resa-profile-covers").upload(coverPath, coverFile, {
             contentType: coverFile.type,
