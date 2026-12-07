@@ -13,7 +13,8 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
-  cover_url: string | null;\n  cover_path?: string | null;
+  cover_url: string | null;
+  cover_path?: string | null;
   bio: string | null;
   country_code: string | null;
   locale: string;
