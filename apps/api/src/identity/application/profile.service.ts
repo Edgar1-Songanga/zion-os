@@ -23,6 +23,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  cover_url: string | null;
   bio: string | null;
   country_code: string | null;
   locale: string;
@@ -31,7 +32,7 @@ type Profile = {
 };
 
 const PROFILE_FIELDS = [
-  'display_name', 'first_name', 'last_name', 'avatar_url', 'bio',
+  'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_url', 'bio',
   'country_code', 'locale', 'timezone', 'privacy',
 ] as const;
 
@@ -45,7 +46,7 @@ export class ProfileService {
     const user = await this.identity.getCurrentUser(accessToken);
     const rows = await this.db.get<Profile[]>(
       'profiles', accessToken,
-      `?select=id,display_name,first_name,last_name,avatar_url,bio,country_code,locale,timezone,privacy&id=eq.${user.id}&limit=1`,
+      `?select=id,display_name,first_name,last_name,avatar_url,cover_url,bio,country_code,locale,timezone,privacy&id=eq.${user.id}&limit=1`,
     );
     if (rows[0]) return rows[0];
     const created = await this.db.post<Profile[]>(
