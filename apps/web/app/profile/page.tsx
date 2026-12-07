@@ -128,6 +128,7 @@ export default function ProfilePage() {
     setSaving(true); setSaved(false); setError("");
     const supabase = createClient();
     let uploadedCoverPath: string | undefined;
+    let coverPathUpdate: string | null | undefined;
     let profileSaved = false;
     try {
       let avatarUrl = profile.avatar_url?.trim() || null;
