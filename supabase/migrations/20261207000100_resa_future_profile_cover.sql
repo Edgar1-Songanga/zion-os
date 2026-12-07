@@ -78,6 +78,12 @@ to authenticated
 using (
   bucket_id = 'resa-profile-covers'
   and (storage.foldername(name))[1] = (select auth.uid())::text
+  and not exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.cover_path = name
+  )
 );
 
 create or replace function private.resa_profile_cover_path_internal(p_user_id uuid)
