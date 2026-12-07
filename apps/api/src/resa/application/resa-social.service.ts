@@ -749,7 +749,7 @@ export class ResaSocialService {
     const coverName = coverParts[1] ?? '';
     const validCoverPath = coverParts.length === 2
       && coverParts[0].toLowerCase() === id.toLowerCase()
-      && /^cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\\.(?:jpg|jpeg|png|webp)$/i.test(coverName);
+      && /^cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}[.](?:jpg|jpeg|png|webp)$/i.test(coverName);
     profile.cover_url = validCoverPath
       ? await this.db.createSignedStorageUrl('resa-profile-covers', coverPath as string, token, 300)
       : null;
