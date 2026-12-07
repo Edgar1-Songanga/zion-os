@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { IdentityService } from './identity.service';
 import { SupabaseRestClient } from '../../common/supabase/supabase-rest.client';
 
@@ -135,7 +135,7 @@ export class ProfileService {
       updates.privacy = { ...DEFAULT_PRIVACY, ...privacy };
     }
     if ('cover_path' in updates && updates.cover_path !== null && !this.validCoverPath(updates.cover_path, user.id)) {
-      throw new UnauthorizedException('cover_path must reference an image owned by the authenticated user.');
+      throw new BadRequestException('cover_path must reference an image owned by the authenticated user.');
     }
     if ('country_code' in updates && updates.country_code) {
       updates.country_code = updates.country_code.trim().toUpperCase();
