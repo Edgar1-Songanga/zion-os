@@ -1256,5 +1256,37 @@ describe('ResaSocialService profile cover privacy', () => {
     expect(result.profile.cover_url).toBeNull();
     expect(result.stats).toEqual({ followers_count: 0, following_count: 0, publications_count: 0, reactions_count: 0, comments_count: 0, shares_count: 0 });
     expect(countSpy).not.toHaveBeenCalled();
+
+  it('returns aggregate engagement metrics from the privacy-aware profile analytics RPC', async () => {
+    rpcSpy.mockImplementation(async (name: string) => {
+      if (name === 'resa_public_profile') return [{
+        id: FOLLOWED_ID,
+        display_name: 'Followed member',
+        private_locked: false,
+      }] as never;
+      if (name === 'resa_profile_cover_path') return null as never;
+      if (name === 'resa_profile_engagement_stats') return [{
+        reaction_count: 124,
+        comment_count: 36,
+        share_count: 18,
+      }] as never;
+      return [] as never;
+    });
+
+    const result = await service.publicProfile('session-token', FOLLOWED_ID);
+
+    expect(rpcSpy).toHaveBeenCalledWith('resa_profile_engagement_stats', 'session-token', {
+      p_user_id: FOLLOWED_ID,
+    });
+    expect(result.stats).toEqual({
+      followers_count: 0,
+      following_count: 0,
+      publications_count: 0,
+      reactions_count: 124,
+      comments_count: 36,
+      shares_count: 18,
+    });
+  });
+
   });
 });
