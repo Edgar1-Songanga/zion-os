@@ -56,8 +56,9 @@ export class ProfileService {
 
   private validCoverPath(value: unknown, userId: string): value is string {
     if (typeof value !== 'string' || value.length > 240 || value.includes('..') || value.includes('\\')) return false;
-    const match = value.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\/cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\\.(?:jpg|jpeg|png|webp)$/i);
-    return Boolean(match && match[1].toLowerCase() === userId.toLowerCase());
+    const parts = value.split('/');
+    if (parts.length !== 2 || parts[0].toLowerCase() !== userId.toLowerCase()) return false;
+    return /^cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\.(?:jpg|jpeg|png|webp)$/i.test(parts[1]);
   }
 
   async getOrCreate(accessToken: string): Promise<ProfileResponse> {
