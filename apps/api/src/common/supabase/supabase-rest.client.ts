@@ -41,8 +41,9 @@ export class SupabaseRestClient {
     });
   }
 
-  async count(table: string, accessToken: string, filters = ''): Promise<number> {
-    const url = env.supabaseUrl + '/rest/v1/' + table + '?select=id' + filters + '&limit=1';
+  async count(table: string, accessToken: string, filters = '', countColumn = 'id'): Promise<number> {
+    if (!/^[a-z_][a-z0-9_]*$/i.test(countColumn)) throw new BadRequestException('Invalid count column');
+    const url = env.supabaseUrl + '/rest/v1/' + table + '?select=' + countColumn + filters + '&limit=1';
     const response = await fetch(url, {
       method: 'GET',
       headers: this.headers(accessToken, { Prefer: 'count=exact' }),
