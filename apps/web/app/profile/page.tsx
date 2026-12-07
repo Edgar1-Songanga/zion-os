@@ -143,7 +143,7 @@ export default function ProfilePage() {
         }
         if (coverFile) {
           const extension = coverFile.name.split(".").pop()?.toLowerCase() || "jpg";
-          const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()} .${extension}`.replace(" ", "");
+          const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()}.${extension}`;
           const upload = await supabase.storage.from("resa-media").upload(coverPath, coverFile, {
             contentType: coverFile.type,
             upsert: false,
