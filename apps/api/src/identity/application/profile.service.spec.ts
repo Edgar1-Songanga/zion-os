@@ -1,0 +1,101 @@
+import { BadRequestException } from '@nestjs/common';
+import { ProfileService } from './profile.service';
+import { IdentityService } from './identity.service';
+import { SupabaseRestClient } from '../../common/supabase/supabase-rest.client';
+
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const COVER_PATH = USER_ID + '/cover-22222222-2222-4222-8222-222222222222-1796657742974.webp';
+
+describe('ProfileService private profile covers', () => {
+  let service: ProfileService;
+  let getSpy: jest.SpyInstance;
+  let patchSpy: jest.SpyInstance;
+  let signSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    const identity = { getCurrentUser: jest.fn().mockResolvedValue({ id: USER_ID, email: 'member@example.test' }) };
+    service = new ProfileService(identity as unknown as IdentityService);
+    getSpy = jest.spyOn(SupabaseRestClient.prototype, 'get');
+    patchSpy = jest.spyOn(SupabaseRestClient.prototype, 'patch');
+    signSpy = jest.spyOn(SupabaseRestClient.prototype, 'createSignedStorageUrl')
+      .mockResolvedValue('https://storage.example.test/signed/profile-cover');
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('returns a short-lived signed URL for the authenticated member cover', async () => {
+    getSpy.mockResolvedValue([{
+      id: USER_ID,
+      display_name: 'Member',
+      first_name: 'Member',
+      last_name: 'One',
+      avatar_url: null,
+      cover_path: COVER_PATH,
+      bio: null,
+      country_code: 'AO',
+      locale: 'pt',
+      timezone: 'Africa/Luanda',
+      privacy: {},
+    }] as never);
+
+    const result = await service.getOrCreate('session-token');
+
+    expect(getSpy).toHaveBeenCalledWith('profiles', 'session-token', expect.stringContaining('cover_path'));
+    expect(signSpy).toHaveBeenCalledWith('resa-profile-covers', COVER_PATH, 'session-token', 300);
+    expect(result.cover_url).toBe('https://storage.example.test/signed/profile-cover');
+    expect('cover_path' in result).toBe(false);
+  });
+
+  it('persists and signs only a cover object inside the authenticated user namespace', async () => {
+    patchSpy.mockResolvedValue([{
+      id: USER_ID,
+      display_name: 'Member',
+      first_name: 'Member',
+      last_name: 'One',
+      avatar_url: null,
+      cover_path: COVER_PATH,
+      bio: null,
+      country_code: 'AO',
+      locale: 'pt',
+      timezone: 'Africa/Luanda',
+      privacy: {},
+    }] as never);
+
+    const result = await service.update('session-token', { cover_path: COVER_PATH });
+
+    expect(patchSpy).toHaveBeenCalledWith('profiles', 'session-token', { cover_path: COVER_PATH }, '?id=eq.' + USER_ID);
+    expect(signSpy).toHaveBeenCalledWith('resa-profile-covers', COVER_PATH, 'session-token', 300);
+    expect(result?.cover_url).toBe('https://storage.example.test/signed/profile-cover');
+  });
+
+  it('rejects a cover path owned by another member before writing', async () => {
+    const foreignPath = '22222222-2222-4222-8222-222222222222/cover-22222222-2222-4222-8222-222222222222-1796657742974.webp';
+
+    await expect(service.update('session-token', { cover_path: foreignPath }))
+      .rejects.toBeInstanceOf(BadRequestException);
+
+    expect(patchSpy).not.toHaveBeenCalled();
+    expect(signSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not issue a signed URL when a member has no cover', async () => {
+    getSpy.mockResolvedValue([{
+      id: USER_ID,
+      display_name: 'Member',
+      first_name: 'Member',
+      last_name: 'One',
+      avatar_url: null,
+      cover_path: null,
+      bio: null,
+      country_code: 'AO',
+      locale: 'pt',
+      timezone: 'Africa/Luanda',
+      privacy: {},
+    }] as never);
+
+    const result = await service.getOrCreate('session-token');
+
+    expect(result.cover_url).toBeNull();
+    expect(signSpy).not.toHaveBeenCalled();
+  });
+});
