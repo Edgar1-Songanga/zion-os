@@ -53,7 +53,7 @@ to authenticated
 with check (
   bucket_id = 'resa-profile-covers'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and storage.filename(name) ~ '^cover-[0-9a-f-]{36}-[0-9]{13}\\.(jpg|jpeg|png|webp)$'
+  and storage.filename(name) ~ '^cover-[0-9a-f-]{36}-[0-9]{13}[.](jpg|jpeg|png|webp)$'
 );
 
 drop policy if exists resa_profile_covers_visible_read on storage.objects;
