@@ -1198,3 +1198,60 @@ describe('ResaSocialService direct publication lookup', () => {
     expect(rpcSpy).not.toHaveBeenCalled();
   });
 });
+
+
+describe('ResaSocialService profile cover privacy', () => {
+  let service: ResaSocialService;
+  let rpcSpy: jest.SpyInstance;
+  let countSpy: jest.SpyInstance;
+  let signSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    const identity = { getCurrentUser: jest.fn().mockResolvedValue({ id: ACTOR_ID }) };
+    service = new ResaSocialService(identity as never, new ResaRecommendationService());
+    rpcSpy = jest.spyOn(SupabaseRestClient.prototype, 'rpc');
+    countSpy = jest.spyOn(SupabaseRestClient.prototype, 'count').mockResolvedValue(0);
+    signSpy = jest.spyOn(SupabaseRestClient.prototype, 'createSignedStorageUrl')
+      .mockResolvedValue('https://storage.example.test/signed/cover');
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('issues a signed cover URL only after the privacy-aware database function returns an owned path', async () => {
+    const path = FOLLOWED_ID + '/cover-22222222-2222-4222-8222-222222222222-1796657742974.webp';
+    rpcSpy.mockImplementation(async (name: string) => {
+      if (name === 'resa_public_profile') return [{
+        id: FOLLOWED_ID,
+        display_name: 'Followed member',
+        private_locked: false,
+      }] as never;
+      if (name === 'resa_profile_cover_path') return path as never;
+      return [] as never;
+    });
+
+    const result = await service.publicProfile('session-token', FOLLOWED_ID);
+
+    expect(rpcSpy).toHaveBeenCalledWith('resa_profile_cover_path', 'session-token', { p_user_id: FOLLOWED_ID });
+    expect(signSpy).toHaveBeenCalledWith('resa-profile-covers', path, 'session-token', 300);
+    expect(result.profile.cover_url).toBe('https://storage.example.test/signed/cover');
+  });
+
+  it('does not sign or expose a cover when the privacy-aware database function returns no path', async () => {
+    rpcSpy.mockImplementation(async (name: string) => {
+      if (name === 'resa_public_profile') return [{
+        id: FOLLOWED_ID,
+        display_name: null,
+        private_locked: true,
+      }] as never;
+      if (name === 'resa_profile_cover_path') return null as never;
+      return [] as never;
+    });
+
+    const result = await service.publicProfile('session-token', FOLLOWED_ID);
+
+    expect(signSpy).not.toHaveBeenCalled();
+    expect(result.profile.cover_url).toBeNull();
+    expect(result.stats).toEqual({ followers_count: 0, following_count: 0, publications_count: 0 });
+    expect(countSpy).not.toHaveBeenCalled();
+  });
+});
