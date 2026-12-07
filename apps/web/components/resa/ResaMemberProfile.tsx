@@ -32,7 +32,11 @@ type Content = {
   media_url?: string | null;
   created_at: string;
 };
-type Result = { profile: Profile; contents: Content[] };
+type Result = {
+  profile: Profile;
+  contents: Content[];
+  stats: { followers_count: number; following_count: number; publications_count: number };
+};
 type ProfileTab = "posts" | "photos" | "videos" | "about";
 
 function initialsFor(name: string) {
@@ -85,6 +89,7 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
   }
 
   const profile = data?.profile;
+  const stats = data?.stats;
   const name = profile?.display_name?.trim() || [profile?.first_name, profile?.last_name].filter(Boolean).join(" ").trim() || "Membro RESA";
   const initials = initialsFor(name);
   const items = data?.contents ?? [];
@@ -134,7 +139,12 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
           </div>
 
           {profile.bio && <p className="mt-5 max-w-3xl whitespace-pre-wrap text-sm leading-7 text-slate-600">{profile.bio}</p>}
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-5 text-xs text-slate-500">
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5">
+            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.followers_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Seguidores</p></div>
+            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.following_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">A seguir</p></div>
+            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.publications_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Publicações</p></div>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-5 text-xs text-slate-500">
             <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Presença e identidade RESA</span>
             {profile.private_locked && <span className="rounded-full bg-amber-50 px-3 py-1.5 font-semibold text-amber-800">Perfil privado</span>}
             {profile.is_owner && <span className="font-semibold text-[#9a7836]">Este é o teu perfil</span>}
