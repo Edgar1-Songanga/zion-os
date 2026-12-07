@@ -9,6 +9,7 @@ describe('ResaSocialService feeds', () => {
   let service: ResaSocialService;
   let getSpy: jest.SpyInstance;
   let rpcSpy: jest.SpyInstance;
+  let countSpy: jest.SpyInstance;
   const follows = [{ followed_id: FOLLOWED_ID }];
   const followedPosts = [
     { id: 'post-new', author_id: FOLLOWED_ID, type: 'text', visibility: 'public', created_at: '2026-11-08T11:00:00.000Z' },
@@ -24,6 +25,7 @@ describe('ResaSocialService feeds', () => {
       if (table === 'resa_contents') return followedPosts as never;
       return [] as never;
     });
+    countSpy = jest.spyOn(SupabaseRestClient.prototype, 'count').mockResolvedValue(0);
     rpcSpy = jest.spyOn(SupabaseRestClient.prototype, 'rpc').mockImplementation(async (functionName: string) => {
       if (functionName === 'resa_content_engagement_counts') {
         return [
@@ -1202,6 +1204,7 @@ describe('ResaSocialService direct publication lookup', () => {
 
 describe('ResaSocialService profile cover privacy', () => {
   let service: ResaSocialService;
+  let getSpy: jest.SpyInstance;
   let rpcSpy: jest.SpyInstance;
   let countSpy: jest.SpyInstance;
   let signSpy: jest.SpyInstance;
@@ -1209,6 +1212,7 @@ describe('ResaSocialService profile cover privacy', () => {
   beforeEach(() => {
     const identity = { getCurrentUser: jest.fn().mockResolvedValue({ id: ACTOR_ID }) };
     service = new ResaSocialService(identity as never, new ResaRecommendationService());
+    getSpy = jest.spyOn(SupabaseRestClient.prototype, 'get').mockResolvedValue([] as never);
     rpcSpy = jest.spyOn(SupabaseRestClient.prototype, 'rpc');
     countSpy = jest.spyOn(SupabaseRestClient.prototype, 'count').mockResolvedValue(0);
     signSpy = jest.spyOn(SupabaseRestClient.prototype, 'createSignedStorageUrl')
