@@ -31,7 +31,7 @@ type Profile = {
   privacy: ProfilePrivacy;
 };
 
-type ProfileResponse = Omit<Profile, 'cover_path'> & { cover_url: string | null };
+type ProfileResponse = Profile & { cover_url: string | null };
 
 const PROFILE_FIELDS = [
   'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_path', 'bio',
@@ -45,13 +45,13 @@ export class ProfileService {
   constructor(private readonly identity: IdentityService) {}
 
   private async toResponse(profile: Profile, accessToken: string): Promise<ProfileResponse> {
-    const { cover_path: coverPath, ...fields } = profile;
-    if (!coverPath) return { ...fields, cover_url: null };
+    const coverPath = profile.cover_path;
+    if (!coverPath) return { ...profile, cover_url: null };
     if (!this.validCoverPath(coverPath, profile.id)) {
       throw new UnauthorizedException('The stored profile cover path is invalid.');
     }
     const cover_url = await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
-    return { ...fields, cover_url };
+    return { ...profile, cover_url };
   }
 
   private validCoverPath(value: unknown, userId: string): value is string {
