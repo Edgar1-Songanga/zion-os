@@ -229,6 +229,7 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
         });
       }));
 
+      setUploadProgress(null);
       setBody("");
       setType(initialType);
       setVisibility("public");
@@ -237,11 +238,15 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
     } catch (e) {
       setUploadProgress(null);
       if (uploadedMediaPath) {
-        const cleanup = await createClient().storage.from("resa-media").remove([uploadedMediaPath]);
-        if (cleanup.error) {
-          setError(`${e instanceof Error ? e.message : t("publishError")} O ficheiro enviado não foi associado à publicação e ficou pendente de limpeza.`);
-        } else {
-          setError(e instanceof Error ? e.message : t("publishError"));
+        try {
+          const cleanup = await createClient().storage.from("resa-media").remove([uploadedMediaPath]);
+          if (cleanup.error) {
+            setError(`${e instanceof Error ? e.message : t("publishError")} O ficheiro enviado não foi associado à publicação e ficou pendente de limpeza.`);
+          } else {
+            setError(e instanceof Error ? e.message : t("publishError"));
+          }
+        } catch {
+          setError(`${e instanceof Error ? e.message : t("publishError")} Não foi possível confirmar a limpeza do ficheiro enviado.`);
         }
       } else {
         setError(e instanceof Error ? e.message : t("publishError"));
