@@ -109,6 +109,8 @@ export class ResaSocialService {
         || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim()
         || 'Membro RESA',
       author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
       reaction_count: Number(counts?.reaction_count ?? 0),
       comment_count: Number(counts?.comment_count ?? 0),
       share_count: Number(counts?.share_count ?? 0),
@@ -330,6 +332,8 @@ export class ResaSocialService {
               || [authorProfile?.first_name, authorProfile?.last_name].filter(Boolean).join(' ').trim()
               || 'Membro RESA',
           author_avatar_url: authorProfile?.avatar_url ?? null,
+          author_verification_status: authorProfile?.verification_status ?? 'not_verified',
+          author_is_founder: authorProfile?.is_founder === true,
           reposted_by_display_name: reposterProfile?.display_name?.trim()
             || [reposterProfile?.first_name, reposterProfile?.last_name].filter(Boolean).join(' ').trim()
             || null,
@@ -412,6 +416,8 @@ export class ResaSocialService {
           || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim()
           || 'Membro RESA',
         author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
       };
     });
   }
@@ -506,6 +512,8 @@ export class ResaSocialService {
           || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim()
           || 'Membro RESA',
         author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
       };
     });
   }
@@ -529,6 +537,8 @@ export class ResaSocialService {
       ...row,
       author_display_name: displayName,
       author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
     }));
   }
 
@@ -720,6 +730,8 @@ export class ResaSocialService {
           || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim()
           || 'Membro RESA',
         author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
       };
     });
   }
@@ -1023,6 +1035,8 @@ export class ResaSocialService {
           || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim()
           || 'Membro RESA',
         author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
       };
     });
     return { topic: topics[0], contents: enriched };
@@ -1061,6 +1075,8 @@ export class ResaSocialService {
         ...item,
         author_display_name: profile?.display_name?.trim() || [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() || 'Membro RESA',
         author_avatar_url: profile?.avatar_url ?? null,
+      author_verification_status: profile?.verification_status ?? 'not_verified',
+      author_is_founder: profile?.is_founder === true,
         viewer_saved: true,
         viewer_reacted: reacted.has(item.id),
         reaction_count: Number(counts?.reaction_count ?? 0),
