@@ -54,7 +54,7 @@ function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
     <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle drop-shadow-sm" style={{ width: size, height: size }}>
       <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-        <path fill="#1877F2" d="M16 1.5l3.1 2.2 3.8-.5 2.1 3.2 3.7 1.1.5 3.8 2.2 3.1-1.5 3.5.5 3.8-3.2 2.1-1.1 3.7-3.8.5-3.1 2.2-3.5-1.5-3.8.5-2.1-3.2-3.7-1.1-.5-3.8L1.5 16l1.5-3.5-.5-3.8 3.2-2.1 1.1-3.7 3.8-.5z"/>
+        <circle cx="16" cy="16" r="14" fill="#2563EB"/>
         <path d="m9.2 16.2 4.4 4.2 9.2-9.1" fill="none" stroke="#fff" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
     </span>
@@ -156,7 +156,6 @@ export default function ResaNavigation() {
             <div ref={accountRef} className="relative">
               <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
                 <Avatar profile={profile} verified={isVerified} />
-                {isVerified && <VerifiedBadge size={22} />}
                 <span className="hidden max-w-[130px] truncate pr-1 text-xs font-semibold text-slate-700 sm:block">{profileName(profile)}</span>
                 <span className="hidden pr-1 text-[10px] text-slate-400 sm:block">⌄</span>
               </button>
