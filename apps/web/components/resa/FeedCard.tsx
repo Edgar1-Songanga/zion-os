@@ -55,6 +55,8 @@ type CommentItem = {
   author_id?: string;
   author_display_name?: string | null;
   author_avatar_url?: string | null;
+  author_verification_status?: string | null;
+  author_is_founder?: boolean;
   parent_id?: string | null;
   created_at: string;
 };
@@ -272,10 +274,8 @@ export default function FeedCard({ content }: { content: ResaContent }) {
         method: "POST",
         body: JSON.stringify({ body: value, parent_id: replyingTo?.id ?? null }),
       });
-      setComments((current) => [...current, {
-        ...created,
-        author_display_name: "Tu",
-      }]);
+      const refreshedComments = await resaRequest<CommentItem[]>("/v1/resa/content/" + content.id + "/comments");
+      setComments(refreshedComments);
       setCommentCount((current) => current + 1);
       commentsLoadedRef.current = true;
       setComment("");
@@ -588,6 +588,8 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                   )}
                   <div className="min-w-0 flex-1">
                     {item.author_id ? <Link href={"/resa/profile/" + encodeURIComponent(item.author_id)} className="block truncate text-xs font-semibold text-[#0C1A3D] hover:underline">{item.author_display_name || "Membro RESA"}</Link> : <span className="block text-xs font-semibold text-[#0C1A3D]">{item.author_display_name || "Membro RESA"}</span>}
+                    {item.author_verification_status === "verified" && <span title="Conta verificada pelo ZION" aria-label="Conta verificada pelo ZION" className="ml-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[9px] font-bold text-white">✓</span>}
+                    {item.author_is_founder && <span className="ml-1 inline-flex items-center rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold text-slate-600">Fundador</span>}
                     <time dateTime={item.created_at} className="block text-[10px] text-slate-400">{item.created_at ? new Date(item.created_at).toLocaleString(locale) : ""}</time>
                   </div>
                 </div>
