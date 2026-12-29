@@ -112,12 +112,16 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
 
       <section className="overflow-hidden rounded-[30px] border border-slate-200/80 bg-white shadow-[0_24px_80px_rgba(12,26,61,0.09)]">
         <div className="relative h-44 overflow-hidden bg-[#08152e] sm:h-60 lg:h-72">
-          {profile.cover_url && <img src={profile.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_82%_18%,rgba(218,180,94,0.34),transparent_28%),radial-gradient(ellipse_at_12%_90%,rgba(52,112,190,0.55),transparent_42%),linear-gradient(115deg,#07142c_0%,#102b55_52%,#1b4771_100%)]" />
-          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(135deg,transparent 0%,rgba(255,255,255,.12) 48%,transparent 49%)", backgroundSize: "34px 34px" }} />
-          <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between gap-3 sm:bottom-7 sm:left-9 sm:right-9">
-            <span className="rounded-full border border-white/15 bg-black/20 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-white/75 backdrop-blur">RESA · Future Profile</span>
-            <span className="text-[10px] font-medium tracking-wide text-white/55">IDENTIDADE DIGITAL</span>
+          {profile.cover_url ? (
+            <img src={profile.cover_url} alt={`Imagem de capa de ${name}`} className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
+          ) : (
+            <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_78%_18%,rgba(76,157,255,0.36),transparent_32%),radial-gradient(ellipse_at_14%_90%,rgba(37,99,235,0.32),transparent_42%),linear-gradient(120deg,#071326_0%,#10284a_52%,#173d68_100%)]" />
+          )}
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#061326]/80 via-[#061326]/10 to-[#061326]/5" />
+          <div className="pointer-events-none absolute inset-0 z-10 opacity-[0.14]" style={{ backgroundImage: "linear-gradient(135deg,transparent 0%,rgba(255,255,255,.22) 48%,transparent 49%)", backgroundSize: "52px 52px" }} />
+          <div className="absolute bottom-5 left-6 right-6 z-20 flex items-end justify-between gap-3 sm:bottom-7 sm:left-9 sm:right-9">
+            <div><span className="inline-flex rounded-full border border-white/20 bg-[#071326]/35 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-white/90 backdrop-blur-xl">RESA · Identidade</span></div>
+            <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-white/75">Perfil pessoal</span>
           </div>
         </div>
 
@@ -141,13 +145,22 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
           </div>
 
           {profile.bio && <p className="mt-5 max-w-3xl whitespace-pre-wrap text-sm leading-7 text-slate-600">{profile.bio}</p>}
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-slate-100 pt-5 sm:grid-cols-3 xl:grid-cols-6">
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.followers_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Seguidores</p></div>
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.following_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">A seguir</p></div>
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.publications_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Publicações</p></div>
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.reactions_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Reacções</p></div>
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.comments_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Comentários</p></div>
-            <div><p className="text-xl font-semibold tabular-nums tracking-tight text-[#10284a]">{(stats?.shares_count ?? 0).toLocaleString("pt-PT")}</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Partilhas</p></div>
+          <div className="mt-7 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-6 sm:grid-cols-3 xl:grid-cols-6">
+            {([
+              ["Seguidores", stats?.followers_count ?? 0, "Comunidade"],
+              ["A seguir", stats?.following_count ?? 0, "Ligações"],
+              ["Publicações", stats?.publications_count ?? 0, "Mural"],
+              ["Reacções", stats?.reactions_count ?? 0, "Impacto"],
+              ["Comentários", stats?.comments_count ?? 0, "Conversas"],
+              ["Partilhas", stats?.shares_count ?? 0, "Alcance"],
+            ] as [string, number, string][]).map(([label, value, caption], index) => (
+              <div key={label} className="group relative overflow-hidden rounded-2xl border border-[#dfe8f3] bg-[linear-gradient(145deg,#ffffff_0%,#f6f9fd_100%)] px-3.5 py-4 shadow-[0_8px_24px_rgba(12,35,68,0.045)] transition duration-300 hover:-translate-y-0.5 hover:border-[#b9cce2] hover:shadow-[0_14px_30px_rgba(12,35,68,0.09)] sm:px-4">
+                <span className="absolute right-3 top-3 h-1.5 w-1.5 rounded-full bg-[#79a9d8] opacity-70" />
+                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">{label}</p>
+                <p className="mt-2 text-2xl font-semibold tabular-nums tracking-[-0.045em] text-[#10284a] sm:text-[27px]">{value.toLocaleString("pt-PT")}</p>
+                <p className="mt-1 text-[10px] font-medium text-slate-400">{caption}</p>
+              </div>
+            ))}
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-5 text-xs text-slate-500">
             <span>Identidade RESA</span>
