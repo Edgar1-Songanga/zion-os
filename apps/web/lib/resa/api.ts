@@ -3,17 +3,21 @@ import type { Session } from "@supabase/supabase-js";
 
 type AccessContext = { supabase: ReturnType<typeof createClient>; session: Session };
 let accessContextInFlight: Promise<AccessContext> | null = null;
-let refreshInFlight: Promise<Session> | null = null;
+let refreshInFlight: ReturnType<ReturnType<typeof createClient>["auth"]["refreshSession"]> | null = null;
 
 async function refreshAccessContext(supabase: ReturnType<typeof createClient>): Promise<Session> {
   if (!refreshInFlight) refreshInFlight = supabase.auth.refreshSession();
   const current = refreshInFlight;
   try {
     const result = await current;
-    if (result.error || !result.data.session?.access_token) {
+    if (result.error) {
       throw new Error("A sessão ZION expirou. Entre novamente para continuar.");
     }
-    return result.data.session;
+    const session = result.data.session;
+    if (!session?.access_token) {
+      throw new Error("A sessão ZION expirou. Entre novamente para continuar.");
+    }
+    return session;
   } finally {
     if (refreshInFlight === current) refreshInFlight = null;
   }
