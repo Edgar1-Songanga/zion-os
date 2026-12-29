@@ -6,9 +6,9 @@ Frame is the only supported path for applying Supabase production migrations.
 
 Before enabling execution, a repository administrator must configure:
 
-1. GitHub Actions secrets:
-   - `ZION_SUPABASE_ACCESS_TOKEN`: Supabase access token scoped to the ZION project.
-   - `ZION_SUPABASE_DB_PASSWORD`: production database password for Supabase CLI linking.\n   - `ZION_SUPABASE_DB_URL`: PostgreSQL connection URI for the dedicated lock/audit session; keep it server-side and never print it.
+1. GitHub Actions secret:
+   - `ZION_SUPABASE_DB_URL`: percent-encoded PostgreSQL URI for the Supabase **Session Pooler**, port `5432`. The same URI is used for the read-only migration ledger/dry-run, the dedicated Frame lock/audit session, and the guarded CLI execution. Keep it server-side and never print it.
+   - The workflow no longer relies on `supabase link`, `ZION_SUPABASE_ACCESS_TOKEN`, or `ZION_SUPABASE_DB_PASSWORD` for migration database operations.
 2. GitHub Actions variable:
    - `ZION_SUPABASE_PROJECT_REF`: exact 20-character production project reference.
 3. GitHub Environment `zion-production-migrations`:
@@ -26,7 +26,7 @@ The GitHub Environment protection is an administrative setting and cannot be saf
 
 Dispatch **Frame — exclusive production migrations** from `main` with mode `plan`.
 
-The workflow checks out the exact immutable commit, builds a deterministic manifest with SHA-256 for every migration, binds it to the production project reference and commit SHA, captures the remote ledger, and runs `supabase db push --dry-run --include-all`. It uploads the plan and evidence without changing production.
+The workflow checks out the exact immutable commit, builds a deterministic manifest with SHA-256 for every migration, binds it to the production project reference and commit SHA, captures the remote ledger with `supabase migration list --db-url "$ZION_SUPABASE_DB_URL"`, and runs `supabase db push --db-url "$ZION_SUPABASE_DB_URL" --include-all --dry-run`. The Session Pooler URI is validated as a PostgreSQL URI on port `5432`; the secret is never printed. It uploads the plan and evidence without changing production.
 
 Review the complete plan and dry-run output. The plan hash is printed in the Actions summary.
 
