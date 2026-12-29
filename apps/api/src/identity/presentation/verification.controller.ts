@@ -6,7 +6,7 @@ export class VerificationController {
   constructor(private readonly verification: VerificationService) {}
 
   private token(authorization?: string) {
-    const token = authorization?.replace(/^Bearer\\s+/i, '').trim();
+    const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
     if (!token) throw new UnauthorizedException('Bearer token is required');
     return token;
   }
