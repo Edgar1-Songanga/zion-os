@@ -51,6 +51,9 @@ type CommentItem = {
   content?: string | null;
   body?: string | null;
   author_id?: string;
+  author_display_name?: string | null;
+  author_avatar_url?: string | null;
+  parent_id?: string | null;
   created_at: string;
 };
 
@@ -97,6 +100,7 @@ export default function FeedCard({ content }: { content: ResaContent }) {
   const [reposting, setReposting] = useState(false);
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [comment, setComment] = useState("");
+  const [replyingTo, setReplyingTo] = useState<CommentItem | null>(null);
   const [showComments, setShowComments] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [shareFeedback, setShareFeedback] = useState("");
@@ -264,12 +268,16 @@ export default function FeedCard({ content }: { content: ResaContent }) {
     try {
       const created = await resaRequest<CommentItem>("/v1/resa/content/" + content.id + "/comments", {
         method: "POST",
-        body: JSON.stringify({ body: value }),
+        body: JSON.stringify({ body: value, parent_id: replyingTo?.id ?? null }),
       });
-      setComments((current) => [created, ...current]);
+      setComments((current) => [...current, {
+        ...created,
+        author_display_name: "Tu",
+      }]);
       setCommentCount((current) => current + 1);
       commentsLoadedRef.current = true;
       setComment("");
+      setReplyingTo(null);
       setShowComments(true);
       setActionFeedback("Comentário publicado.");
     } catch (error) {
@@ -540,23 +548,43 @@ export default function FeedCard({ content }: { content: ResaContent }) {
 
       {showComments && (
         <div className="border-t border-slate-100 bg-white px-6 py-5 sm:px-7">
+          {replyingTo && (
+            <div className="mb-2 flex items-center justify-between rounded-xl bg-blue-50 px-3 py-2 text-xs text-[#0C1A3D]">
+              <span>A responder a {replyingTo.author_display_name || "este comentário"}</span>
+              <button type="button" onClick={() => setReplyingTo(null)} className="font-semibold underline underline-offset-2">Cancelar resposta</button>
+            </div>
+          )}
           <div className="flex gap-2">
             <input
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") void submitComment(); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submitComment(); } }}
+              maxLength={5000}
+              aria-label={replyingTo ? "Escrever uma resposta" : "Escrever um comentário"}
               className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-[#0C1A3D]/30 focus:bg-white"
-              placeholder={t("commentPlaceholder")}
+              placeholder={replyingTo ? "Escreve a tua resposta…" : t("commentPlaceholder")}
             />
-            <button onClick={() => void submitComment()} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white">
+            <button type="button" onClick={() => void submitComment()} disabled={!comment.trim()} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
               <ResaIcon name="send" size={15} />
               Enviar
             </button>
           </div>
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-3">
             {comments.map((item) => (
-              <div key={item.id} className="rounded-2xl bg-slate-50 p-3 text-sm leading-6 text-slate-700">
-                {item.content || item.body || ""}
+              <div key={item.id} className={`rounded-2xl bg-slate-50 p-3 ${item.parent_id ? "ml-5 border-l-2 border-blue-200 sm:ml-8" : ""}`}>
+                <div className="flex items-center gap-2">
+                  {item.author_avatar_url ? (
+                    <img src={item.author_avatar_url} alt="" loading="lazy" className="h-8 w-8 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0C1A3D] text-[10px] font-bold text-white">{(item.author_display_name || "M").trim().slice(0, 1).toUpperCase()}</span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    {item.author_id ? <Link href={"/resa/profile/" + encodeURIComponent(item.author_id)} className="block truncate text-xs font-semibold text-[#0C1A3D] hover:underline">{item.author_display_name || "Membro RESA"}</Link> : <span className="block text-xs font-semibold text-[#0C1A3D]">{item.author_display_name || "Membro RESA"}</span>}
+                    <time dateTime={item.created_at} className="block text-[10px] text-slate-400">{item.created_at ? new Date(item.created_at).toLocaleString(locale) : ""}</time>
+                  </div>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{item.content || item.body || ""}</p>
+                {!item.parent_id && <button type="button" onClick={() => setReplyingTo(item)} className="mt-2 text-xs font-semibold text-[#0C1A3D] hover:underline">Responder</button>}
               </div>
             ))}
           </div>
