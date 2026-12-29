@@ -274,20 +274,31 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-[var(--zion-light)] p-5 lg:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
-        <header className="relative overflow-hidden rounded-3xl bg-[var(--zion-primary)] p-7 text-white shadow-[var(--zion-shadow-lg)] sm:p-8">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,162,74,0.25),transparent_42%)]" />
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-            <button type="button" onClick={() => avatarInputRef.current?.click()} className="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-3xl font-semibold ring-1 ring-white/20" aria-label="Alterar fotografia de perfil" title="Alterar fotografia">
-              {(avatarPreview || profile.avatar_url) ? <img src={avatarPreview || profile.avatar_url || ""} alt={`Fotografia de ${displayName}`} className="h-full w-full object-cover" /> : (initials || "Z")}
-              <span className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 text-center text-[10px] font-semibold text-white opacity-0 transition group-hover:opacity-100">Alterar</span>
-            </button>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Perfil ZION</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3"><h1 className="truncate text-3xl font-semibold tracking-tight">{displayName}</h1>{verified && <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center align-middle" role="img" aria-label="Conta verificada pelo ZION" title="Conta verificada pelo ZION"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>}{isFounder && <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/30 bg-amber-300/15 px-3 py-1.5 text-xs font-semibold text-amber-100">Fundador ZION</span>}</div>
-              <p className="mt-2 break-all text-sm text-white/65">{email || "Email não disponível"}</p>{verified && <p className="mt-2 max-w-xl text-sm text-sky-100/90">Identidade reconhecida pela ZION. O selo é atribuído por metadados protegidos no servidor e não pode ser ativado ao editar o perfil.</p>}
+        <header className="relative isolate overflow-hidden rounded-[30px] border border-[#203b5d] bg-[#071326] text-white shadow-[0_28px_90px_rgba(5,18,38,0.24)]">
+          <div className="absolute inset-0">
+            {(coverPreview || profile.cover_url) && <img src={coverPreview || profile.cover_url || ""} alt="" className="h-full w-full object-cover object-center" />}
+            <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(4,13,27,0.94)_0%,rgba(5,18,37,0.72)_48%,rgba(5,18,37,0.38)_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_82%_12%,rgba(91,166,237,0.24),transparent_34%),linear-gradient(0deg,rgba(4,13,27,0.52),transparent_65%)]" />
+            <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "linear-gradient(135deg,transparent 0%,rgba(255,255,255,.18) 48%,transparent 49%)", backgroundSize: "54px 54px" }} />
+          </div>
+          <div className="relative flex min-h-[250px] flex-col justify-between gap-8 p-6 sm:min-h-[300px] sm:p-9">
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.28em] text-sky-200/80">ZION · Identidade digital</p><p className="mt-2 text-xs text-white/60">O teu espaço. A tua história. A tua comunidade.</p></div>
+              <button type="button" onClick={() => coverInputRef.current?.click()} className="rounded-full border border-white/20 bg-black/20 px-3.5 py-2 text-[11px] font-semibold text-white/90 backdrop-blur-xl transition hover:border-sky-200/60 hover:bg-white/10">Alterar capa</button>
+            </div>
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:gap-5">
+              <button type="button" onClick={() => avatarInputRef.current?.click()} className="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[28px] border border-white/30 bg-white/10 text-3xl font-semibold text-white shadow-[0_16px_42px_rgba(0,0,0,0.32)] ring-4 ring-white/10 backdrop-blur sm:h-28 sm:w-28" aria-label="Alterar fotografia de perfil" title="Alterar fotografia">
+                {(avatarPreview || profile.avatar_url) ? <img src={avatarPreview || profile.avatar_url || ""} alt={`Fotografia de ${displayName}`} className="h-full w-full object-cover" /> : (initials || "Z")}
+                <span className="absolute inset-x-0 bottom-0 bg-black/65 px-2 py-1.5 text-center text-[9px] font-semibold text-white opacity-0 transition group-hover:opacity-100">Alterar</span>
+              </button>
+              <div className="min-w-0 pb-1">
+                <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-sky-200/80">Perfil pessoal</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2.5"><h1 className="max-w-full truncate text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">{displayName}</h1>{verified && <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center" role="img" aria-label="Conta verificada pelo ZION" title="Conta verificada pelo ZION"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>}{isFounder && <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/30 bg-amber-300/15 px-3 py-1.5 text-xs font-semibold text-amber-100">Fundador ZION</span>}</div>
+                <p className="mt-2 break-all text-xs text-white/65">{email || "Email não disponível"}</p>
+              </div>
             </div>
           </div>
-        </header>
+        </header>/header>
 
         <YouthPersonalJourney />
 
