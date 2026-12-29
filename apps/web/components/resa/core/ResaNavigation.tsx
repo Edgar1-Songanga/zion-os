@@ -14,6 +14,11 @@ type ProfilePreview = {
   avatar_url: string | null;
 };
 
+type VerificationStatus = {
+  verification_status: string;
+  is_founder?: boolean;
+};
+
 const primaryNavigation = [
   ["Mural", "home", "/resa"],
   ["Explorar", "search", "/resa/explore"],
@@ -43,10 +48,13 @@ function profileName(profile: ProfilePreview | null) {
     "Perfil";
 }
 
-function Avatar({ profile, size = "h-9 w-9" }: { profile: ProfilePreview | null; size?: string }) {
+function Avatar({ profile, verified = false, size = "h-9 w-9" }: { profile: ProfilePreview | null; verified?: boolean; size?: string }) {
   return (
-    <span className={`flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 text-xs font-extrabold text-[#10284a] ring-2 ring-white`}>
-      {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : profileName(profile).slice(0, 1).toUpperCase()}
+    <span className={`relative inline-flex ${size} shrink-0 items-center justify-center overflow-visible rounded-full`}>
+      <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 text-xs font-extrabold text-[#10284a] ring-2 ring-white">
+        {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : profileName(profile).slice(0, 1).toUpperCase()}
+      </span>
+      {verified && <span role="img" aria-label="Conta verificada" title="Conta verificada" className="absolute -bottom-0.5 -right-0.5 z-10 flex h-[17px] w-[17px] items-center justify-center rounded-full border-2 border-white bg-[#1688e8] text-white shadow-sm"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8 3 3 6-6" /></svg></span>}
     </span>
   );
 }
@@ -54,6 +62,7 @@ function Avatar({ profile, size = "h-9 w-9" }: { profile: ProfilePreview | null;
 export default function ResaNavigation() {
   const pathname = usePathname();
   const [profile, setProfile] = useState<ProfilePreview | null>(null);
+  const [verification, setVerification] = useState<VerificationStatus | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const desktopMoreRef = useRef<HTMLDivElement>(null);
@@ -65,9 +74,14 @@ export default function ResaNavigation() {
 
   useEffect(() => {
     let active = true;
-    resaRequest<ProfilePreview>("/v1/identity/profile")
-      .then((data) => { if (active) setProfile(data); })
-      .catch(() => { if (active) setProfile(null); });
+    Promise.allSettled([
+      resaRequest<ProfilePreview>("/v1/identity/profile"),
+      resaRequest<VerificationStatus>("/v1/identity/verification"),
+    ]).then(([profileResult, verificationResult]) => {
+      if (!active) return;
+      setProfile(profileResult.status === "fulfilled" ? profileResult.value : null);
+      setVerification(verificationResult.status === "fulfilled" ? verificationResult.value : null);
+    });
     return () => { active = false; };
   }, []);
 
@@ -102,6 +116,7 @@ export default function ResaNavigation() {
 
   const isActive = (href: string) => pathname === href || (href !== "/resa" && pathname.startsWith(href));
   const activeMore = mobileMoreNavigation.some(([, , href]) => isActive(href));
+  const isVerified = verification?.verification_status === "verified";
 
   return (
     <>
@@ -120,14 +135,14 @@ export default function ResaNavigation() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-slate-50"><NotificationBell /></div>
             <div ref={accountRef} className="relative">
               <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-                <Avatar profile={profile} />
+                <Avatar profile={profile} verified={isVerified} />
                 <span className="hidden max-w-[130px] truncate pr-1 text-xs font-semibold text-slate-700 sm:block">{profileName(profile)}</span>
                 <span className="hidden pr-1 text-[10px] text-slate-400 sm:block">⌄</span>
               </button>
               {accountOpen && (
                 <div id="resa-account-menu" role="menu" className="absolute right-0 top-[calc(100%+10px)] z-[80] w-64 overflow-hidden rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
                   <div className="flex items-center gap-3 rounded-2xl bg-[#0b1c39] p-3 text-white">
-                    <Avatar profile={profile} size="h-10 w-10" />
+                    <Avatar profile={profile} verified={isVerified} size="h-10 w-10" />
                     <div className="min-w-0"><p className="truncate text-sm font-bold">{profileName(profile)}</p><p className="mt-0.5 text-[11px] text-slate-300">Identidade ZION</p></div>
                   </div>
                   <Link role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ResaIcon name="user" size={16} />Perfil</Link>
