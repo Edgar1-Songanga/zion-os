@@ -46,22 +46,32 @@ export default function ProfilePage() {
   useEffect(() => {
     let active = true;
     const supabase = createClient();
-    Promise.all([
+    Promise.allSettled([
       resaRequest<Profile>("/v1/identity/profile"),
       supabase.auth.getUser(),
       resaRequest<{ verification_status: string; is_founder?: boolean }>("/v1/identity/verification"),
     ])
-      .then(([currentProfile, userResult, identityStatus]) => {
+      .then(([profileResult, userResult, identityResult]) => {
         if (!active) return;
-        if (userResult.error) throw userResult.error;
-        setProfile({ ...emptyProfile, ...currentProfile });
-        setEmail(userResult.data.user?.email ?? "");
-        // The persistent verification record is authoritative; editable profile data and stale JWT claims are not.
-        setVerified(identityStatus.verification_status === "verified");
-        setIsFounder(identityStatus.is_founder === true);
-      })
-      .catch((reason) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Não foi possível carregar o perfil.");
+        const errors: string[] = [];
+        if (profileResult.status === "fulfilled") {
+          setProfile({ ...emptyProfile, ...profileResult.value });
+        } else {
+          errors.push(profileResult.reason instanceof Error ? profileResult.reason.message : "Não foi possível carregar os dados do perfil.");
+        }
+        if (userResult.status === "fulfilled" && !userResult.value.error) {
+          setEmail(userResult.value.data.user?.email ?? "");
+        } else {
+          errors.push("Não foi possível confirmar a sessão da conta.");
+        }
+        if (identityResult.status === "fulfilled") {
+          // The persistent verification record is authoritative; editable profile data and JWT claims are not.
+          setVerified(identityResult.value.verification_status === "verified");
+          setIsFounder(identityResult.value.is_founder === true);
+        } else {
+          errors.push("Não foi possível carregar o estado de verificação.");
+        }
+        if (errors.length) setError(errors.join(" "));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
