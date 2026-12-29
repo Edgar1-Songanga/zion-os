@@ -45,6 +45,7 @@ jobs:
       plan_sha256: ${{ steps.plan.outputs.plan_sha256 }}
     env:
       ZION_SUPABASE_DB_URL: ${{ secrets.ZION_SUPABASE_DB_URL }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.ZION_SUPABASE_DB_PASSWORD }}
       ZION_SUPABASE_PROJECT_REF: wwdchvadowqakvrxcnkz
       FRAME_MODE: ${{ inputs.mode || 'plan' }}
     steps:
@@ -68,17 +69,17 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$ZION_SUPABASE_PROJECT_REF"
-          if [[ -z "$ZION_SUPABASE_DB_URL" ]]; then
+          if [[ -z "$ZION_SUPABASE_DB_URL" || -z "$SUPABASE_DB_PASSWORD" ]]; then
             if [[ "$GITHUB_EVENT_NAME" == "push" || "$FRAME_MODE" == "plan" ]]; then
-              echo "::notice::Frame generated a local immutable plan. Remote Supabase ledger capture and dry-run were skipped because ZION_SUPABASE_DB_URL is not configured."
-              echo "Remote Supabase validation: SKIPPED (database URL not configured); local plan generation remains available." >> "$GITHUB_STEP_SUMMARY"
+              echo "::notice::Frame generated a local immutable plan. Remote Supabase validation and dry-run were skipped because database credentials are not configured."
+              echo "Remote Supabase validation: SKIPPED (database credentials not configured); local plan generation remains available." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            echo "::error::Configure ZION_SUPABASE_DB_URL in repository Actions secrets before a manual Frame plan or execution."
+            echo "::error::Configure ZION_SUPABASE_DB_URL and ZION_SUPABASE_DB_PASSWORD in repository Actions secrets before a manual Frame plan or execution."
             exit 1
           fi
-          node -e 'const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1)' || {
-            echo "::error::ZION_SUPABASE_DB_URL must be a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
+          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\\n")' || {
+            echo "::error::Invalid Session Pooler URI. Configure a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
             exit 1
           }
 
@@ -98,14 +99,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration list --db-url "$ZION_SUPABASE_DB_URL" | tee "$RUNNER_TEMP/remote-migrations-before.txt"
+          supabase migration list --db-url "$FRAME_DATABASE_URL" | tee "$RUNNER_TEMP/remote-migrations-before.txt"
 
       - name: Dry-run complete migration queue through Session Pooler
         if: env.ZION_SUPABASE_DB_URL != ''
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --db-url "$ZION_SUPABASE_DB_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-dry-run.txt"
+          supabase db push --db-url "$FRAME_DATABASE_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-dry-run.txt"
 
       - name: Require exact plan hash for execution mode
         if: inputs.mode == 'execute'
@@ -139,6 +140,7 @@ jobs:
     env:
       ZION_SUPABASE_PROJECT_REF: wwdchvadowqakvrxcnkz
       ZION_SUPABASE_DB_URL: ${{ secrets.ZION_SUPABASE_DB_URL }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.ZION_SUPABASE_DB_PASSWORD }}
       EXPECTED_PLAN_SHA256: ${{ inputs.expected_plan_sha256 }}
       FRAME_APPROVAL_ID: ${{ inputs.approval_id }}
     steps:
@@ -170,8 +172,9 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$ZION_SUPABASE_DB_URL"
-          node -e 'const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1)' || {
-            echo "::error::ZION_SUPABASE_DB_URL must be a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
+          test -n "$SUPABASE_DB_PASSWORD"
+          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\\n")' || {
+            echo "::error::Invalid Session Pooler URI. Configure a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
             exit 1
           }
           [[ "$FRAME_APPROVAL_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$ ]]
@@ -191,20 +194,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          supabase db push --db-url "$ZION_SUPABASE_DB_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-approved-dry-run.txt"
+          supabase db push --db-url "$FRAME_DATABASE_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-approved-dry-run.txt"
 
       - name: Apply production migrations under database lock and audit
         shell: bash
         run: |
           set -euo pipefail
-          python apps/api/scripts/frame-execute-locked.py -- supabase db push --db-url "$ZION_SUPABASE_DB_URL" --include-all --yes 2>&1 | tee "$RUNNER_TEMP/frame-execution.txt"
+          ZION_SUPABASE_DB_URL="$FRAME_DATABASE_URL" python apps/api/scripts/frame-execute-locked.py -- supabase db push --db-url "$FRAME_DATABASE_URL" --include-all --yes 2>&1 | tee "$RUNNER_TEMP/frame-execution.txt"
 
       - name: Verify migration ledger is converged
         shell: bash
         run: |
           set -euo pipefail
-          supabase migration list --db-url "$ZION_SUPABASE_DB_URL" | tee "$RUNNER_TEMP/remote-migrations-after.txt"
-          supabase db push --db-url "$ZION_SUPABASE_DB_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-post-verify.txt"
+          supabase migration list --db-url "$FRAME_DATABASE_URL" | tee "$RUNNER_TEMP/remote-migrations-after.txt"
+          supabase db push --db-url "$FRAME_DATABASE_URL" --include-all --dry-run 2>&1 | tee "$RUNNER_TEMP/frame-post-verify.txt"
           if grep -Eiq 'would apply|pending migration|applying migration' "$RUNNER_TEMP/frame-post-verify.txt"; then
             echo "Frame post-verification found pending migrations." >&2
             exit 1
