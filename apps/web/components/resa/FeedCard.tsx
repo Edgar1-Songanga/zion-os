@@ -419,7 +419,6 @@ export default function FeedCard({ content }: { content: ResaContent }) {
       </div>
 
       {!content.is_institutional && <div className="relative flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-7 sm:py-4">
-        <Link href={"/resa/messages?to=" + encodeURIComponent(content.author_id)} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#0C1A3D] transition hover:bg-white" aria-label={t("message")}><ResaIcon name="message" size={17} />{t("message")}</Link>
         <button type="button" onClick={() => void toggleReaction()} aria-pressed={reaction} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
           reaction ? "bg-[#0C1A3D] text-white" : "text-slate-600 hover:bg-white hover:text-[#0C1A3D]"
         }`}>
@@ -431,11 +430,6 @@ export default function FeedCard({ content }: { content: ResaContent }) {
           <ResaIcon name="comment" size={16} />
           Comentar {commentCount > 0 ? `(${commentCount})` : ""}
         </button>
-        <button type="button" onClick={() => void repost()} disabled={reposting || alreadyReposted} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D] disabled:opacity-50">
-          <ResaIcon name="repost" size={16} />
-          {reposting ? t("reposting") : alreadyReposted ? "Republicado" : t("repost")}
-          {shareCount > 0 && <span className="text-xs tabular-nums opacity-75">{shareCount}</span>}
-        </button>
         <button type="button" onClick={() => { setShowShare((v) => !v); setShowReport(false); setShowMoreOptions(false); setShareFeedback(""); }} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" aria-expanded={showShare}>
           <ResaIcon name="share" size={17} />
           Partilhar
@@ -446,6 +440,14 @@ export default function FeedCard({ content }: { content: ResaContent }) {
           </button>
           {showMoreOptions && (
             <div role="menu" aria-label="Mais opções da publicação" className="absolute bottom-full right-0 z-40 mb-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_60px_rgba(15,23,42,0.16)]">
+              <Link role="menuitem" href={"/resa/messages?to=" + encodeURIComponent(content.author_id)} onClick={() => setShowMoreOptions(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <ResaIcon name="message" size={16} />{t("message")}
+              </Link>
+              <button type="button" role="menuitem" onClick={() => { void repost(); setShowMoreOptions(false); }} disabled={reposting || alreadyReposted} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                <ResaIcon name="repost" size={16} />{reposting ? t("reposting") : alreadyReposted ? "Republicado" : t("repost")}
+                {shareCount > 0 && <span className="ml-auto text-xs tabular-nums text-slate-400">{shareCount}</span>}
+              </button>
+              <div className="my-1 border-t border-slate-100" />
               <button type="button" role="menuitem" onClick={() => { void save(); setShowMoreOptions(false); }} disabled={saving} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                 <ResaIcon name="bookmark" size={16} />{saving ? t("saving") : saved ? "Remover dos guardados" : t("save")}
               </button>
