@@ -101,6 +101,7 @@ export default function FeedCard({ content }: { content: ResaContent }) {
   const [showShare, setShowShare] = useState(false);
   const [shareFeedback, setShareFeedback] = useState("");
   const [showReport, setShowReport] = useState(false);
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [reportReason, setReportReason] = useState("spam");
   const [reportDetails, setReportDetails] = useState("");
   const [reporting, setReporting] = useState(false);
@@ -417,46 +418,61 @@ export default function FeedCard({ content }: { content: ResaContent }) {
         </div>
       </div>
 
-      {!content.is_institutional && <div className="relative flex flex-wrap gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4 sm:px-7">
-        <Link href={"/resa/messages?to=" + encodeURIComponent(content.author_id)} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]"><ResaIcon name="message" size={16} />{t("message")}</Link>
-        <Link href={"/resa/messages?to=" + encodeURIComponent(content.author_id) + "&call=audio"} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]" aria-label={t("call")}><span aria-hidden="true">☎</span>{t("call")}</Link>
-        <button type="button" onClick={() => void toggleReaction()} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+      {!content.is_institutional && <div className="relative flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-7 sm:py-4">
+        <Link href={"/resa/messages?to=" + encodeURIComponent(content.author_id)} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#0C1A3D] transition hover:bg-white" aria-label={t("message")}><ResaIcon name="message" size={17} />{t("message")}</Link>
+        <button type="button" onClick={() => void toggleReaction()} aria-pressed={reaction} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
           reaction ? "bg-[#0C1A3D] text-white" : "text-slate-600 hover:bg-white hover:text-[#0C1A3D]"
         }`}>
           <ResaIcon name="heart" size={16} />
           {reaction ? t("liked") : t("like")}
           {reactionCount > 0 && <span className="text-xs tabular-nums opacity-75">{reactionCount}</span>}
         </button>
-        <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]">
-          <ResaIcon name="bookmark" size={16} />
-          {saving ? t("saving") : saved ? "Guardado" : t("save")}
-        </button>
-        <button type="button" onClick={() => setShowComments((v) => !v)} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]">
+        <button type="button" onClick={() => setShowComments((v) => !v)} aria-expanded={showComments} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]">
           <ResaIcon name="comment" size={16} />
           Comentar {commentCount > 0 ? `(${commentCount})` : ""}
         </button>
-        <button type="button" onClick={() => void repost()} disabled={reposting || alreadyReposted} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D]">
+        <button type="button" onClick={() => void repost()} disabled={reposting || alreadyReposted} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-[#0C1A3D] disabled:opacity-50">
           <ResaIcon name="repost" size={16} />
           {reposting ? t("reposting") : alreadyReposted ? "Republicado" : t("repost")}
           {shareCount > 0 && <span className="text-xs tabular-nums opacity-75">{shareCount}</span>}
         </button>
-        <button type="button" onClick={() => { setShowShare((v) => !v); setShowReport(false); setShareFeedback(""); }} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" aria-expanded={showShare}>
+        <button type="button" onClick={() => { setShowShare((v) => !v); setShowReport(false); setShowMoreOptions(false); setShareFeedback(""); }} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" aria-expanded={showShare}>
           <ResaIcon name="share" size={17} />
           Partilhar
         </button>
-        {isOwner && (
-          <>
-            <button type="button" onClick={() => { setEditing((value) => !value); setShowShare(false); setShowReport(false); }} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-[#0C1A3D] transition hover:bg-white" aria-expanded={editing}>
-              <ResaIcon name="edit" size={15} />Editar
-            </button>
-            <button type="button" onClick={() => void deletePost()} disabled={deleting} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-red-700 transition hover:bg-white disabled:opacity-50">
-              <ResaIcon name="trash" size={15} />{deleting ? "A apagar…" : "Apagar"}
-            </button>
-          </>
-        )}
-        <button type="button" onClick={() => { setShowReport((v) => !v); setShowShare(false); }} className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-500 transition hover:bg-white hover:text-red-700" aria-expanded={showReport}>
-          Denunciar
-        </button>
+        <div className="relative ml-auto">
+          <button type="button" onClick={() => { setShowMoreOptions((v) => !v); setShowShare(false); setShowReport(false); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:text-[#0C1A3D]" aria-label="Mais opções da publicação" aria-haspopup="menu" aria-expanded={showMoreOptions}>
+            <ResaIcon name="more" size={19} />
+          </button>
+          {showMoreOptions && (
+            <div role="menu" aria-label="Mais opções da publicação" className="absolute bottom-full right-0 z-40 mb-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_60px_rgba(15,23,42,0.16)]">
+              <button type="button" role="menuitem" onClick={() => { void save(); setShowMoreOptions(false); }} disabled={saving} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                <ResaIcon name="bookmark" size={16} />{saving ? t("saving") : saved ? "Remover dos guardados" : t("save")}
+              </button>
+              <button type="button" role="menuitem" onClick={() => { void copyShareLink(); setShowMoreOptions(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <ResaIcon name="share" size={16} />Copiar ligação
+              </button>
+              <Link role="menuitem" href={"/resa/messages?to=" + encodeURIComponent(content.author_id) + "&call=audio"} onClick={() => setShowMoreOptions(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <span aria-hidden="true">☎</span>{t("call")}
+              </Link>
+              {isOwner && (
+                <>
+                  <div className="my-1 border-t border-slate-100" />
+                  <button type="button" role="menuitem" onClick={() => { setEditing((value) => !value); setShowShare(false); setShowReport(false); setShowMoreOptions(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#0C1A3D] hover:bg-slate-50" aria-expanded={editing}>
+                    <ResaIcon name="edit" size={15} />Editar publicação
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => { setShowMoreOptions(false); void deletePost(); }} disabled={deleting} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
+                    <ResaIcon name="trash" size={15} />{deleting ? "A apagar…" : "Apagar publicação"}
+                  </button>
+                </>
+              )}
+              <div className="my-1 border-t border-slate-100" />
+              <button type="button" role="menuitem" onClick={() => { setShowReport(true); setShowShare(false); setShowMoreOptions(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 hover:bg-slate-50">
+                Denunciar publicação
+              </button>
+            </div>
+          )}
+        </div>
 
         {editing && isOwner && (
           <div className="basis-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
