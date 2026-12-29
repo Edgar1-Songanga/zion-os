@@ -78,7 +78,7 @@ jobs:
             echo "::error::Configure ZION_SUPABASE_DB_URL and ZION_SUPABASE_DB_PASSWORD in repository Actions secrets before a manual Frame plan or execution."
             exit 1
           fi
-          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\\n")' || {
+          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\n")' || {
             echo "::error::Invalid Session Pooler URI. Configure a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
             exit 1
           }
@@ -173,7 +173,7 @@ jobs:
           set -euo pipefail
           test -n "$ZION_SUPABASE_DB_URL"
           test -n "$SUPABASE_DB_PASSWORD"
-          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\\n")' || {
+          node -e 'const fs=require("node:fs"); const u=new URL(process.env.ZION_SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(u.protocol) || u.port !== "5432" || !u.hostname.includes("pooler.supabase.com")) process.exit(1); u.password=process.env.SUPABASE_DB_PASSWORD; fs.appendFileSync(process.env.GITHUB_ENV, "FRAME_DATABASE_URL="+u.toString()+"\n")' || {
             echo "::error::Invalid Session Pooler URI. Configure a percent-encoded Supabase Session Pooler URI on port 5432. The value is never printed."
             exit 1
           }
