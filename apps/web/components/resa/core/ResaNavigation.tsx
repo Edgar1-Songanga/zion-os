@@ -48,13 +48,24 @@ function profileName(profile: ProfilePreview | null) {
     "Perfil";
 }
 
+function VerifiedBadge({ size = 22 }: { size?: number }) {
+  return (
+    <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle drop-shadow-sm" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+        <path fill="#1877F2" d="M16 1.5l3.1 2.2 3.8-.5 2.1 3.2 3.7 1.1.5 3.8 2.2 3.1-1.5 3.5.5 3.8-3.2 2.1-1.1 3.7-3.8.5-3.1 2.2-3.5-1.5-3.8.5-2.1-3.2-3.7-1.1-.5-3.8L1.5 16l1.5-3.5-.5-3.8 3.2-2.1 1.1-3.7 3.8-.5z"/>
+        <path d="m9.2 16.2 4.4 4.2 9.2-9.1" fill="none" stroke="#fff" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    </span>
+  );
+}
+
 function Avatar({ profile, verified = false, size = "h-9 w-9" }: { profile: ProfilePreview | null; verified?: boolean; size?: string }) {
   return (
     <span className={`relative inline-flex ${size} shrink-0 items-center justify-center overflow-visible rounded-full`}>
       <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 text-xs font-extrabold text-[#10284a] ring-2 ring-white">
         {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : profileName(profile).slice(0, 1).toUpperCase()}
       </span>
-      {verified && <span role="img" aria-label="Conta verificada" title="Conta verificada" className="absolute -bottom-0.5 -right-0.5 z-10 flex h-[17px] w-[17px] items-center justify-center rounded-full border-2 border-white bg-[#1688e8] text-white shadow-sm"><svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8 3 3 6-6" /></svg></span>}
+      {verified && <span className="absolute -bottom-1 -right-1 z-10 rounded-full bg-white p-[1px]"><VerifiedBadge size={19} /></span>}
     </span>
   );
 }
@@ -136,6 +147,7 @@ export default function ResaNavigation() {
             <div ref={accountRef} className="relative">
               <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
                 <Avatar profile={profile} verified={isVerified} />
+                {isVerified && <VerifiedBadge size={22} />}
                 <span className="hidden max-w-[130px] truncate pr-1 text-xs font-semibold text-slate-700 sm:block">{profileName(profile)}</span>
                 <span className="hidden pr-1 text-[10px] text-slate-400 sm:block">⌄</span>
               </button>
