@@ -15,6 +15,8 @@ type Profile = {
   avatar_url: string | null;
   cover_url: string | null;
   cover_path?: string | null;
+  verification_status?: string | null;
+  is_founder?: boolean;
   bio: string | null;
   country_code: string | null;
   locale: string;
@@ -56,6 +58,8 @@ export default function ProfilePage() {
         const errors: string[] = [];
         if (profileResult.status === "fulfilled") {
           setProfile({ ...emptyProfile, ...profileResult.value });
+          setVerified(profileResult.value.verification_status === "verified");
+          setIsFounder(profileResult.value.is_founder === true);
         } else {
           errors.push(profileResult.reason instanceof Error ? profileResult.reason.message : "Não foi possível carregar os dados do perfil.");
         }
