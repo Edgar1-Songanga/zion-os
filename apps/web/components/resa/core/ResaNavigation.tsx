@@ -53,9 +53,7 @@ function profileName(profile: ProfilePreview | null) {
 function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
     <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle drop-shadow-sm" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-        <path fill="#1877F2" fillRule="evenodd" d="M12 1.75a2.7 2.7 0 0 1 2.17 1.09l.48.65.8.1a2.7 2.7 0 0 1 2.27 1.62l.29.74.74.29a2.7 2.7 0 0 1 1.62 2.27l.1.8.65.48a2.7 2.7 0 0 1 0 4.34l-.65.48-.1.8a2.7 2.7 0 0 1-1.62 2.27l-.74.29-.29.74a2.7 2.7 0 0 1-2.27 1.62l-.8.1-.48.65a2.7 2.7 0 0 1-4.34 0l-.48-.65-.8-.1a2.7 2.7 0 0 1-2.27-1.62l-.29-.74-.74-.29a2.7 2.7 0 0 1-1.62-2.27l-.1-.8-.65-.48a2.7 2.7 0 0 1 0-4.34l.65-.48.1-.8a2.7 2.7 0 0 1 1.62-2.27l.74-.29.29-.74a2.7 2.7 0 0 1 2.27-1.62l.8-.1.48-.65A2.7 2.7 0 0 1 12 1.75Zm3.28 6.9a.9.9 0 0 0-1.27 0l-3.1 3.1-1.3-1.3a.9.9 0 0 0-1.27 1.27l1.94 1.94a.9.9 0 0 0 1.27 0l3.73-3.73a.9.9 0 0 0 0-1.27Z" clipRule="evenodd"/>
-      </svg>
+      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </span>
   );
 }
