@@ -125,50 +125,25 @@ export default function ProfilePage() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaving(true); setSaved(false); setError("");
+    if (saving) return;
+    setSaving(true);
+    setSaved(false);
+    setError("");
     const supabase = createClient();
+    let uploadedAvatarPath: string | undefined;
     let uploadedCoverPath: string | undefined;
-    let coverPathUpdate: string | null | undefined;
+    let mediaErrorMessages: string[] = [];
     let profileSaved = false;
+
     try {
-      let avatarUrl = profile.avatar_url?.trim() || null;
-      if (avatarFile || coverFile) {
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (userError || !userData.user) throw new Error("A sessão RESA não está disponível.");
-
-        if (avatarFile) {
-          const extension = avatarFile.name.split(".").pop()?.toLowerCase() || "jpg";
-          const avatarPath = `${userData.user.id}/avatar-${crypto.randomUUID()}.${extension}`;
-          const upload = await supabase.storage.from("resa-media").upload(avatarPath, avatarFile, {
-            contentType: avatarFile.type,
-            upsert: false,
-          });
-          if (upload.error) throw new Error(upload.error.message);
-          avatarUrl = supabase.storage.from("resa-media").getPublicUrl(avatarPath).data.publicUrl;
-        }
-        if (coverFile) {
-          const extension = coverFile.type === "image/jpeg" ? "jpg" : coverFile.type === "image/png" ? "png" : "webp";
-          const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()}.${extension}`;
-          const upload = await supabase.storage.from("resa-profile-covers").upload(coverPath, coverFile, {
-            contentType: coverFile.type,
-            upsert: false,
-          });
-          if (upload.error) throw new Error(upload.error.message);
-          uploadedCoverPath = coverPath;
-          coverPathUpdate = coverPath;
-        }
-      }
-
-      if (removeCover && !uploadedCoverPath) coverPathUpdate = null;
-
-      const updated = await resaRequest<Profile>("/v1/identity/profile", {
+      // Save profile text first. A failed media transfer must never discard
+      // the user's name, biography, country or timezone changes.
+      const updatedText = await resaRequest<Profile>("/v1/identity/profile", {
         method: "PATCH",
         body: JSON.stringify({
           display_name: profile.display_name?.trim() || null,
           first_name: profile.first_name?.trim() || null,
           last_name: profile.last_name?.trim() || null,
-          avatar_url: avatarUrl,
-          cover_path: coverPathUpdate,
           bio: profile.bio?.trim() || null,
           country_code: profile.country_code?.trim().toUpperCase() || null,
           locale: profile.locale,
@@ -176,23 +151,101 @@ export default function ProfilePage() {
         }),
       });
       profileSaved = true;
-      setProfile((current) => ({ ...current, ...updated }));
-      setAvatarFile(null);
-      setCoverFile(null);
-      setRemoveCover(false);
-      setSaved(true);
-      if ((uploadedCoverPath || removeCover) && profile.cover_path && profile.cover_path !== uploadedCoverPath) {
-        const cleanup = await supabase.storage.from("resa-profile-covers").remove([profile.cover_path]);
-        if (cleanup.error) setError("Perfil guardado. A imagem anterior não pôde ser removida automaticamente.");
+      setProfile((current) => ({ ...current, ...updatedText }));
+
+      let avatarUrlUpdate: string | undefined;
+      let coverPathUpdate: string | null | undefined;
+
+      const { data: userData, error: userError } = (avatarFile || coverFile)
+        ? await supabase.auth.getUser()
+        : { data: { user: null }, error: null };
+
+      if ((avatarFile || coverFile) && (userError || !userData.user)) {
+        mediaErrorMessages.push("A sessão não está disponível para enviar as imagens.");
+      } else if (userData.user) {
+        if (avatarFile) {
+          try {
+            const extension = avatarFile.type === "image/png" ? "png"
+              : avatarFile.type === "image/webp" ? "webp"
+              : avatarFile.type === "image/gif" ? "gif" : "jpg";
+            const avatarPath = `${userData.user.id}/avatar-${crypto.randomUUID()}.${extension}`;
+            const upload = await supabase.storage.from("resa-media").upload(avatarPath, avatarFile, {
+              contentType: avatarFile.type,
+              upsert: false,
+            });
+            if (upload.error) throw upload.error;
+            uploadedAvatarPath = avatarPath;
+            avatarUrlUpdate = supabase.storage.from("resa-media").getPublicUrl(avatarPath).data.publicUrl;
+          } catch (reason) {
+            mediaErrorMessages.push(`Fotografia: ${reason instanceof Error ? reason.message : "não foi possível enviar"}`);
+          }
+        }
+
+        if (coverFile) {
+          try {
+            const extension = coverFile.type === "image/jpeg" ? "jpg" : coverFile.type === "image/png" ? "png" : "webp";
+            const coverPath = `${userData.user.id}/cover-${crypto.randomUUID()}-${Date.now()}.${extension}`;
+            const upload = await supabase.storage.from("resa-profile-covers").upload(coverPath, coverFile, {
+              contentType: coverFile.type,
+              upsert: false,
+            });
+            if (upload.error) throw upload.error;
+            uploadedCoverPath = coverPath;
+            coverPathUpdate = coverPath;
+          } catch (reason) {
+            mediaErrorMessages.push(`Capa: ${reason instanceof Error ? reason.message : "não foi possível enviar"}`);
+          }
+        }
+      }
+
+      if (removeCover && !uploadedCoverPath) coverPathUpdate = null;
+
+      const mediaPatch: { avatar_url?: string | null; cover_path?: string | null } = {};
+      if (avatarUrlUpdate) mediaPatch.avatar_url = avatarUrlUpdate;
+      if (coverPathUpdate !== undefined) mediaPatch.cover_path = coverPathUpdate;
+
+      if (Object.keys(mediaPatch).length) {
+        try {
+          const updatedMedia = await resaRequest<Profile>("/v1/identity/profile", {
+            method: "PATCH",
+            body: JSON.stringify(mediaPatch),
+          });
+          setProfile((current) => ({ ...current, ...updatedMedia }));
+          if (avatarUrlUpdate) setAvatarFile(null);
+          if (uploadedCoverPath || removeCover) {
+            setCoverFile(null);
+            setRemoveCover(false);
+          }
+          if ((uploadedCoverPath || removeCover) && profile.cover_path && profile.cover_path !== uploadedCoverPath) {
+            const cleanup = await supabase.storage.from("resa-profile-covers").remove([profile.cover_path]);
+            if (cleanup.error) mediaErrorMessages.push("A capa anterior não pôde ser removida automaticamente.");
+          }
+        } catch (reason) {
+          const message = reason instanceof Error ? reason.message : "não foi possível associar as imagens ao perfil";
+          mediaErrorMessages.push(`Imagens: ${message}`);
+          if (uploadedAvatarPath) {
+            const cleanup = await supabase.storage.from("resa-media").remove([uploadedAvatarPath]);
+            if (cleanup.error) mediaErrorMessages.push("A fotografia enviada ficou pendente de limpeza.");
+          }
+          if (uploadedCoverPath) {
+            const cleanup = await supabase.storage.from("resa-profile-covers").remove([uploadedCoverPath]);
+            if (cleanup.error) mediaErrorMessages.push("A capa enviada ficou pendente de limpeza.");
+          }
+        }
+      }
+
+      if (profileSaved && mediaErrorMessages.length) {
+        setSaved(false);
+        setError(`Os dados do perfil foram guardados. ${mediaErrorMessages.join(" ")} Pode voltar a tentar enviar as imagens sem perder os dados.`);
+      } else {
+        setSaved(true);
+        setError("");
       }
     } catch (reason) {
-      let message = reason instanceof Error ? reason.message : "Não foi possível guardar o perfil.";
-      if (!profileSaved && uploadedCoverPath) {
-        const cleanup = await supabase.storage.from("resa-profile-covers").remove([uploadedCoverPath]);
-        if (cleanup.error) message += " O ficheiro enviado ficou pendente de limpeza.";
-      }
-      setError(message);
-    } finally { setSaving(false); }
+      setError(reason instanceof Error ? reason.message : "Não foi possível guardar os dados do perfil.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
