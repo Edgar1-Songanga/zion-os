@@ -1,10 +1,11 @@
 import { createClient } from "@/lib/supabase/client";
+import type { Session } from "@supabase/supabase-js";
 
-type AccessContext = Awaited<ReturnType<typeof readAccessContext>>;
+type AccessContext = { supabase: ReturnType<typeof createClient>; session: Session };
 let accessContextInFlight: Promise<AccessContext> | null = null;
-let refreshInFlight: Promise<Awaited<ReturnType<AccessContext["supabase"]["auth"]["refreshSession"]>>> | null = null;
+let refreshInFlight: Promise<Session> | null = null;
 
-async function refreshAccessContext(supabase: AccessContext["supabase"]) {
+async function refreshAccessContext(supabase: ReturnType<typeof createClient>): Promise<Session> {
   if (!refreshInFlight) refreshInFlight = supabase.auth.refreshSession();
   const current = refreshInFlight;
   try {
@@ -18,7 +19,7 @@ async function refreshAccessContext(supabase: AccessContext["supabase"]) {
   }
 }
 
-async function readAccessContext() {
+async function readAccessContext(): Promise<AccessContext> {
   const supabase = createClient();
   const { data, error } = await supabase.auth.getSession();
 
