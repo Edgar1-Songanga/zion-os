@@ -54,8 +54,7 @@ function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
     <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle drop-shadow-sm" style={{ width: size, height: size }}>
       <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="#2563EB"/>
-        <path d="m9.2 16.2 4.4 4.2 9.2-9.1" fill="none" stroke="#fff" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
+        <path fill="#1877F2" fillRule="evenodd" d="M16 2.1a2.7 2.7 0 0 1 2.17 1.09l.48.65.8.1a2.7 2.7 0 0 1 2.27 1.62l.29.74.74.29a2.7 2.7 0 0 1 1.62 2.27l.1.8.65.48a2.7 2.7 0 0 1 0 4.34l-.65.48-.1.8a2.7 2.7 0 0 1-1.62 2.27l-.74.29-.29.74a2.7 2.7 0 0 1-2.27 1.62l-.8.1-.48.65a2.7 2.7 0 0 1-4.34 0l-.48-.65-.8-.1a2.7 2.7 0 0 1-2.27-1.62l-.29-.74-.74-.29a2.7 2.7 0 0 1-1.62-2.27l-.1-.8-.65-.48a2.7 2.7 0 0 1 0-4.34l.65-.48.1-.8a2.7 2.7 0 0 1 1.62-2.27l.74-.29.29-.74a2.7 2.7 0 0 1 2.27-1.62l.8-.1.48-.65A2.7 2.7 0 0 1 16 2.1Zm3.28 6.9a.9.9 0 0 0-1.27 0l-3.1 3.1-1.3-1.3a.9.9 0 0 0-1.27 1.27l1.94 1.94a.9.9 0 0 0 1.27 0l3.73-3.73a.9.9 0 0 0 0-1.27Z" clipRule="evenodd"/>
       </svg>
     </span>
   );
