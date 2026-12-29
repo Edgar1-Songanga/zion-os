@@ -6,9 +6,10 @@ Frame is the only supported path for applying Supabase production migrations.
 
 Before enabling execution, a repository administrator must configure:
 
-1. GitHub Actions secret:
-   - `ZION_SUPABASE_DB_URL`: percent-encoded PostgreSQL URI for the Supabase **Session Pooler**, port `5432`. The same URI is used for the read-only migration ledger/dry-run, the dedicated Frame lock/audit session, and the guarded CLI execution. Keep it server-side and never print it.
-   - The workflow no longer relies on `supabase link`, `ZION_SUPABASE_ACCESS_TOKEN`, or `ZION_SUPABASE_DB_PASSWORD` for migration database operations.
+1. GitHub Actions secrets:
+   - `ZION_SUPABASE_DB_URL`: PostgreSQL URI for the Supabase **Session Pooler**, port `5432`. It supplies the host, username, port and database; keep it server-side and never print it.
+   - `ZION_SUPABASE_DB_PASSWORD`: the existing PostgreSQL database password. The workflow injects this value into the URI at runtime with URL-safe encoding, so a password copied into the URI is never trusted.
+   - The migration workflow no longer needs `supabase link` or `ZION_SUPABASE_ACCESS_TOKEN` for database operations.
 2. GitHub Actions variable:
    - `ZION_SUPABASE_PROJECT_REF`: exact 20-character production project reference.
 3. GitHub Environment `zion-production-migrations`:
