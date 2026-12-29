@@ -298,7 +298,7 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
-        </header>/header>
+        </header>
 
         <YouthPersonalJourney />
 
