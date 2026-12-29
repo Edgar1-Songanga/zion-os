@@ -31,7 +31,8 @@ type Profile = {
   privacy: ProfilePrivacy;
 };
 
-type ProfileResponse = Profile & { cover_url: string | null };
+type ProfileResponse = Profile & { cover_url: string | null; verification_status: string | null; is_founder: boolean };
+type IdentityStatus = { verification_status: string; is_founder: boolean };
 
 const PROFILE_FIELDS = [
   'display_name', 'first_name', 'last_name', 'avatar_url', 'cover_path', 'bio',
@@ -45,13 +46,26 @@ export class ProfileService {
   constructor(private readonly identity: IdentityService) {}
 
   private async toResponse(profile: Profile, accessToken: string, verifiedCoverUrl?: string): Promise<ProfileResponse> {
-    const coverPath = profile.cover_path;
-    if (!coverPath) return { ...profile, cover_url: null };
-    if (!this.validCoverPath(coverPath, profile.id)) {
-      throw new UnauthorizedException('The stored profile cover path is invalid.');
-    }
-    const cover_url = verifiedCoverUrl ?? await this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
-    return { ...profile, cover_url };
+    const [identityRows, coverResult] = await Promise.all([
+      this.db.get<IdentityStatus[]>(
+        'account_identity_status', accessToken,
+        `?select=verification_status,is_founder&user_id=eq.${profile.id}&limit=1`,
+      ).catch(() => [] as IdentityStatus[]),
+      (async () => {
+        const coverPath = profile.cover_path;
+        if (!coverPath) return null;
+        if (!this.validCoverPath(coverPath, profile.id)) {
+          throw new UnauthorizedException('The stored profile cover path is invalid.');
+        }
+        return verifiedCoverUrl ?? this.db.createSignedStorageUrl('resa-profile-covers', coverPath, accessToken, 300);
+      })(),
+    ]);
+    return {
+      ...profile,
+      cover_url: coverResult,
+      verification_status: identityRows[0]?.verification_status ?? null,
+      is_founder: identityRows[0]?.is_founder === true,
+    };
   }
 
   private validCoverPath(value: unknown, userId: string): value is string {
