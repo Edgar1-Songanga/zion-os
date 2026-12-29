@@ -12,6 +12,8 @@ type ProfilePreview = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  verification_status?: string | null;
+  is_founder?: boolean;
 };
 
 type VerificationStatus = {
@@ -90,8 +92,15 @@ export default function ResaNavigation() {
       resaRequest<VerificationStatus>("/v1/identity/verification"),
     ]).then(([profileResult, verificationResult]) => {
       if (!active) return;
-      setProfile(profileResult.status === "fulfilled" ? profileResult.value : null);
-      setVerification(verificationResult.status === "fulfilled" ? verificationResult.value : null);
+      const nextProfile = profileResult.status === "fulfilled" ? profileResult.value : null;
+      setProfile(nextProfile);
+      setVerification(
+        verificationResult.status === "fulfilled"
+          ? verificationResult.value
+          : nextProfile?.verification_status
+            ? { verification_status: nextProfile.verification_status, is_founder: nextProfile.is_founder }
+            : null,
+      );
     });
     return () => { active = false; };
   }, []);
