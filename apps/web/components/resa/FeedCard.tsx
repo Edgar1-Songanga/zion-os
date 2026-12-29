@@ -13,6 +13,8 @@ type ResaContent = {
   author_id: string;
   author_display_name?: string | null;
   author_avatar_url?: string | null;
+  author_verification_status?: string | null;
+  author_is_founder?: boolean;
   type: string;
   title?: string | null;
   body?: string | null;
@@ -392,6 +394,12 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                 >
                   {content.author_display_name?.trim() || t("resaProfile")}
                 </Link>
+              )}
+              {!content.is_institutional && content.author_verification_status === "verified" && (
+                <span title="Conta verificada pelo ZION" aria-label="Conta verificada pelo ZION" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white shadow-sm">✓</span>
+              )}
+              {!content.is_institutional && content.author_is_founder && (
+                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Fundador</span>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
                 {content.is_institutional ? "Publicação institucional" : <><ResaIcon name={meta.icon} size={12} />{t(meta.labelKey as Parameters<typeof t>[0])}</>}
