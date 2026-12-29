@@ -66,6 +66,8 @@ export default function ResaLiveFeed() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [resettingMemory, setResettingMemory] = useState(false);
+  const [feedOptionsOpen, setFeedOptionsOpen] = useState(false);
+  const feedOptionsRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const inFlightRef = useRef(false);
   const loadingMoreRef = useRef(false);
@@ -183,6 +185,21 @@ export default function ResaLiveFeed() {
   }, [load]);
 
   useEffect(() => {
+    function closeFeedOptions(event: MouseEvent) {
+      if (!feedOptionsRef.current?.contains(event.target as Node)) setFeedOptionsOpen(false);
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setFeedOptionsOpen(false);
+    }
+    document.addEventListener("mousedown", closeFeedOptions);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeFeedOptions);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
     if (typeof window === "undefined" || loading) return;
     const postId = new URLSearchParams(window.location.search).get("post");
     if (!postId || deepLinkHandledRef.current === postId) return;
@@ -225,24 +242,39 @@ export default function ResaLiveFeed() {
             <button type="button" aria-pressed={feedMode === "latest"} onClick={() => setFeedMode("latest")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "latest" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>Mais recentes</button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void resetFeedMemory()}
-          disabled={resettingMemory}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 disabled:opacity-50"
-        >
-          {resettingMemory ? "A reiniciar…" : "Reiniciar memória"}
-        </button>
-        <button
-          type="button"
-          onClick={() => void load(true)}
-          disabled={refreshing}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-[#0C1A3D] disabled:opacity-50"
-        >
-          <ResaIcon name="message" size={15} />
-          {refreshing ? t("refreshing") : t("refresh")}
-        </button>
+        <div className="relative flex items-center" ref={feedOptionsRef}>
+          <button
+            type="button"
+            onClick={() => setFeedOptionsOpen((open) => !open)}
+            aria-label="Opções do mural"
+            aria-haspopup="menu"
+            aria-expanded={feedOptionsOpen}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0C1A3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            <ResaIcon name="more" size={18} />
+          </button>
+          {feedOptionsOpen && (
+            <div role="menu" aria-label="Opções do mural" className="absolute right-0 top-[calc(100%+8px)] z-30 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_48px_rgba(15,23,42,0.16)]">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setFeedOptionsOpen(false); void load(true); }}
+                disabled={refreshing}
+                className="flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {refreshing ? t("refreshing") : t("refresh")}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setFeedOptionsOpen(false); void resetFeedMemory(); }}
+                disabled={resettingMemory}
+                className="flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {resettingMemory ? "A reiniciar…" : "Reiniciar memória do feed"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
