@@ -74,7 +74,7 @@ export default function VerificationCenter() {
         {status?.is_founder && <p className="mt-2 text-sm font-medium text-blue-700">Conta reconhecida como fundador do ZION OS</p>}
         {status?.verified_at && <p className="mt-1 text-xs text-slate-500">Verificada em {new Date(status.verified_at).toLocaleDateString("pt-PT")}</p>}
       </div>
-      {!verified && !pending && (
+      {status && !verified && !pending && (
         <div className="mt-5 space-y-3">
           <label htmlFor="verification-type" className="block text-sm font-medium text-slate-700">Tipo de verificação</label>
           <select id="verification-type" value={requestedType} onChange={(event) => setRequestedType(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
@@ -90,7 +90,7 @@ export default function VerificationCenter() {
         </div>
       )}
       {pending && <p className="mt-5 text-sm text-amber-700">Existe um pedido pendente. Não é necessário enviar outro.</p>}
-      {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <div className="mt-4 space-y-3"><p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p><button type="button" onClick={() => { setLoading(true); void loadStatus(); }} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Tentar carregar novamente</button></div>}
       {message && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
     </section>
   );
