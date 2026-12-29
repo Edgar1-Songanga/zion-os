@@ -423,7 +423,7 @@ export default function FeedCard({ content }: { content: ResaContent }) {
         <button type="button" onClick={() => void toggleReaction()} aria-pressed={reaction} className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
           reaction ? "bg-[#0C1A3D] text-white" : "text-slate-600 hover:bg-white hover:text-[#0C1A3D]"
         }`}>
-          <ResaIcon name="heart" size={16} />
+          <span className="text-red-600"><ResaIcon name="heart" size={16} /></span>
           {reaction ? t("liked") : t("like")}
           {reactionCount > 0 && <span className="text-xs tabular-nums opacity-75">{reactionCount}</span>}
         </button>
