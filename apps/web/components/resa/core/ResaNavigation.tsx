@@ -59,6 +59,9 @@ export default function ResaNavigation() {
   const desktopMoreRef = useRef<HTMLDivElement>(null);
   const mobileMoreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const desktopMoreButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMoreButtonRef = useRef<HTMLButtonElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -74,14 +77,28 @@ export default function ResaNavigation() {
   }, [pathname]);
 
   useEffect(() => {
-    function closeMenus(event: MouseEvent) {
+    function closeMenus(event: PointerEvent) {
       const target = event.target as Node;
       if (!desktopMoreRef.current?.contains(target) && !mobileMoreRef.current?.contains(target)) setMoreOpen(false);
       if (!accountRef.current?.contains(target)) setAccountOpen(false);
     }
-    document.addEventListener("mousedown", closeMenus);
-    return () => document.removeEventListener("mousedown", closeMenus);
-  }, []);
+    function handleMenuKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (accountOpen) {
+        setAccountOpen(false);
+        accountButtonRef.current?.focus();
+      } else if (moreOpen) {
+        setMoreOpen(false);
+        (desktopMoreButtonRef.current ?? mobileMoreButtonRef.current)?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", closeMenus);
+    document.addEventListener("keydown", handleMenuKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", closeMenus);
+      document.removeEventListener("keydown", handleMenuKeyDown);
+    };
+  }, [accountOpen, moreOpen]);
 
   const isActive = (href: string) => pathname === href || (href !== "/resa" && pathname.startsWith(href));
   const activeMore = mobileMoreNavigation.some(([, , href]) => isActive(href));
@@ -102,13 +119,13 @@ export default function ResaNavigation() {
             </Link>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-slate-50"><NotificationBell /></div>
             <div ref={accountRef} className="relative">
-              <button type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
                 <Avatar profile={profile} />
                 <span className="hidden max-w-[130px] truncate pr-1 text-xs font-semibold text-slate-700 sm:block">{profileName(profile)}</span>
                 <span className="hidden pr-1 text-[10px] text-slate-400 sm:block">⌄</span>
               </button>
               {accountOpen && (
-                <div role="menu" className="absolute right-0 top-[calc(100%+10px)] z-[80] w-64 overflow-hidden rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
+                <div id="resa-account-menu" role="menu" className="absolute right-0 top-[calc(100%+10px)] z-[80] w-64 overflow-hidden rounded-[20px] border border-slate-200 bg-white p-1.5 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
                   <div className="flex items-center gap-3 rounded-2xl bg-[#0b1c39] p-3 text-white">
                     <Avatar profile={profile} size="h-10 w-10" />
                     <div className="min-w-0"><p className="truncate text-sm font-bold">{profileName(profile)}</p><p className="mt-0.5 text-[11px] text-slate-300">Identidade ZION</p></div>
@@ -135,10 +152,10 @@ export default function ResaNavigation() {
           })}
         </nav>
         <div ref={desktopMoreRef} className="relative mt-2 w-full px-2">
-          <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="Mais áreas do RESA" title="Mais áreas" className={`flex w-full flex-col items-center gap-1 rounded-2xl py-3 text-slate-500 transition hover:bg-slate-100 hover:text-[#091735] ${activeMore || moreOpen ? "bg-slate-100 text-[#091735]" : ""}`}>
+          <button ref={desktopMoreButtonRef} type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-controls="resa-desktop-more-menu" aria-haspopup="menu" aria-label="Mais áreas do RESA" title="Mais áreas" className={`flex w-full flex-col items-center gap-1 rounded-2xl py-3 text-slate-500 transition hover:bg-slate-100 hover:text-[#091735] ${activeMore || moreOpen ? "bg-slate-100 text-[#091735]" : ""}`}>
             <ResaIcon name="more" size={19} /><span className="text-[9px] font-semibold">Mais</span>
           </button>
-          {moreOpen && <div role="menu" className="absolute bottom-0 left-[calc(100%+12px)] w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.16)]">
+          {moreOpen && <div id="resa-desktop-more-menu" role="menu" className="absolute bottom-0 left-[calc(100%+12px)] w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.16)]">
             {secondaryNavigation.map(([name, icon, href]) => <Link key={href} role="menuitem" href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${isActive(href) ? "bg-slate-100 text-[#091735]" : "text-slate-600 hover:bg-slate-50"}`}><ResaIcon name={icon} size={16} />{name}</Link>)}
           </div>}
         </div>
@@ -153,10 +170,10 @@ export default function ResaNavigation() {
             </Link>;
           })}
           <div className="relative flex min-w-0 flex-1 items-center justify-center" ref={mobileMoreRef}>
-            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-haspopup="menu" className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold ${activeMore || moreOpen ? "text-[#0b1c39]" : "text-slate-400"}`}>
+            <button ref={mobileMoreButtonRef} type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-controls="resa-mobile-more-menu" aria-haspopup="menu" className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold ${activeMore || moreOpen ? "text-[#0b1c39]" : "text-slate-400"}`}>
               <span className={`flex h-8 w-10 items-center justify-center rounded-xl ${activeMore || moreOpen ? "bg-[#edf3fb]" : ""}`}><ResaIcon name="more" size={19} /></span><span>Mais</span>
             </button>
-            {moreOpen && <div role="menu" className="absolute bottom-[calc(100%+12px)] right-0 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.18)]">
+            {moreOpen && <div id="resa-mobile-more-menu" role="menu" className="absolute bottom-[calc(100%+12px)] right-0 w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.18)]">
               {mobileMoreNavigation.map(([name, icon, href]) => <Link key={href} role="menuitem" href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive(href) ? "bg-slate-100 text-[#091735]" : "text-slate-600 hover:bg-slate-50"}`}><ResaIcon name={icon} size={16} />{name}</Link>)}
             </div>}
           </div>
