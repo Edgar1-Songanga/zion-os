@@ -13,8 +13,28 @@ const types = [
   { value: "story", labelKey: "post", icon: "story" },
 ] as const;
 
-const mediaAccept = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
+const mediaMimeExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+};
+const mediaAccept = Object.keys(mediaMimeExtensions).join(",");
 const MAX_MEDIA_SIZE = 50 * 1024 * 1024;
+
+async function storageResponseError(response: Response, operation: string): Promise<Error> {
+  let detail = "";
+  try {
+    const payload = await response.json() as { message?: string; error?: string; error_description?: string };
+    detail = payload.message || payload.error_description || payload.error || "";
+  } catch {
+    try { detail = (await response.text()).slice(0, 240); } catch { /* no response body */ }
+  }
+  return new Error(`${operation} falhou (HTTP ${response.status})${detail ? `: ${detail}` : ""}`);
+}
 
 export default function CreatePost({ onPublished, initialType = "text" }: { onPublished?: () => void; initialType?: "text" | "prayer" | "bible_study" | "story" }) {
   const { t } = useTranslation();
@@ -44,8 +64,8 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
       setError("Para proteger a privacidade, imagens e vídeos só podem ser publicados publicamente enquanto a entrega privada de media não estiver ativa.");
       return;
     }
-    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
-      setError(t("compatibleMedia"));
+    if (!Object.prototype.hasOwnProperty.call(mediaMimeExtensions, file.type)) {
+      setError("Formato não suportado. Utilize JPG, PNG, WebP, GIF, MP4, WebM ou MOV.");
       return;
     }
     if (file.size > MAX_MEDIA_SIZE) {
@@ -64,6 +84,7 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
     }
     setSaving(true);
     setError(null);
+    let uploadedMediaPath: string | null = null;
     try {
       const supabase = createClient();
       const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -71,7 +92,8 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
 
       let mediaPayload: { media_type: "image" | "video"; media_url: string; media_path: string } | null = null;
       if (media) {
-        const extension = media.name.split(".").pop()?.toLowerCase() || "bin";
+        const extension = mediaMimeExtensions[media.type];
+        if (!extension) throw new Error("Formato de media não suportado.");
         const path = `${userData.user.id}/${crypto.randomUUID()}.${extension}`;
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError || !sessionData.session) throw new Error(t("sessionUnavailable"));
@@ -101,12 +123,11 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
             "x-upsert": "false",
           },
         });
-        if (!createResponse.ok) {
-          throw new Error(`Media upload initialization failed (${createResponse.status})`);
-        }
+        if (!createResponse.ok) throw await storageResponseError(createResponse, "A preparação do envio");
 
-        const uploadUrl = createResponse.headers.get("location");
-        if (!uploadUrl) throw new Error("Media upload URL was not returned");
+        const location = createResponse.headers.get("location");
+        if (!location) throw new Error("O Storage não devolveu o endereço de continuação do envio.");
+        const uploadUrl = new URL(location, tusEndpoint).toString();
 
         let offset = 0;
         while (offset < media.size) {
@@ -128,12 +149,10 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
                 },
                 body: chunk,
               });
-              if (!patchResponse.ok) {
-                throw new Error(`Media upload chunk failed (${patchResponse.status})`);
-              }
-              const nextOffset = Number(patchResponse.headers.get("upload-offset") ?? end);
-              if (!Number.isFinite(nextOffset) || nextOffset <= offset) {
-                throw new Error("Media upload returned an invalid offset");
+              if (!patchResponse.ok) throw await storageResponseError(patchResponse, "O envio de um bloco");
+              const nextOffset = Number(patchResponse.headers.get("upload-offset"));
+              if (!Number.isFinite(nextOffset) || nextOffset !== end) {
+                throw new Error("O Storage confirmou uma posição inesperada; vou sincronizar o progresso antes de repetir.");
               }
               offset = nextOffset;
               uploaded = true;
@@ -151,7 +170,7 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
                   },
                 });
                 if (headResponse.ok) {
-                  const serverOffset = Number(headResponse.headers.get("upload-offset") ?? offset);
+                  const serverOffset = Number(headResponse.headers.get("upload-offset"));
                   if (Number.isFinite(serverOffset) && serverOffset >= offset && serverOffset <= media.size) {
                     offset = serverOffset;
                     setUploadProgress(Math.round((offset / media.size) * 100));
@@ -170,7 +189,8 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
           if (!uploaded) throw lastError ?? new Error("Media upload failed");
         }
 
-        setUploadProgress(null);
+        uploadedMediaPath = path;
+        setUploadProgress(100);
         const publicUrl = supabase.storage.from("resa-media").getPublicUrl(path).data.publicUrl;
         mediaPayload = {
           media_type: media.type.startsWith("video/") ? "video" : "image",
@@ -189,6 +209,9 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
           ...(mediaPayload ?? {}),
         }),
       });
+
+      // The object is now referenced by a canonical publication; do not clean it up.
+      uploadedMediaPath = null;
 
       // Persist hashtag discovery links after the canonical publication exists.
       // A topic indexing failure must not turn a successful publication into a failed post.
@@ -213,7 +236,16 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
       onPublished?.();
     } catch (e) {
       setUploadProgress(null);
-      setError(e instanceof Error ? e.message : t("publishError"));
+      if (uploadedMediaPath) {
+        const cleanup = await createClient().storage.from("resa-media").remove([uploadedMediaPath]);
+        if (cleanup.error) {
+          setError(`${e instanceof Error ? e.message : t("publishError")} O ficheiro enviado não foi associado à publicação e ficou pendente de limpeza.`);
+        } else {
+          setError(e instanceof Error ? e.message : t("publishError"));
+        }
+      } else {
+        setError(e instanceof Error ? e.message : t("publishError"));
+      }
     } finally {
       setSaving(false);
     }
