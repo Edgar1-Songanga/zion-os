@@ -2,6 +2,21 @@ import { createClient } from "@/lib/supabase/client";
 
 type AccessContext = Awaited<ReturnType<typeof readAccessContext>>;
 let accessContextInFlight: Promise<AccessContext> | null = null;
+let refreshInFlight: Promise<Awaited<ReturnType<AccessContext["supabase"]["auth"]["refreshSession"]>>> | null = null;
+
+async function refreshAccessContext(supabase: AccessContext["supabase"]) {
+  if (!refreshInFlight) refreshInFlight = supabase.auth.refreshSession();
+  const current = refreshInFlight;
+  try {
+    const result = await current;
+    if (result.error || !result.data.session?.access_token) {
+      throw new Error("A sessão ZION expirou. Entre novamente para continuar.");
+    }
+    return result.data.session;
+  } finally {
+    if (refreshInFlight === current) refreshInFlight = null;
+  }
+}
 
 async function readAccessContext() {
   const supabase = createClient();
@@ -9,8 +24,14 @@ async function readAccessContext() {
 
   if (error) throw new Error("Não foi possível validar a sessão RESA.");
 
-  const session = data.session;
+  let session = data.session;
   if (!session?.access_token) throw new Error("Sessão ZION não encontrada.");
+
+  // Refresh shortly before expiry so parallel RESA panels do not send a token
+  // that is already expiring while the API validates it.
+  if (session.expires_at && session.expires_at * 1000 <= Date.now() + 60_000) {
+    session = await refreshAccessContext(supabase);
+  }
 
   return { supabase, session };
 }
@@ -64,12 +85,8 @@ export async function resaRequest<T>(path: string, init: RequestInit = {}): Prom
 
   // Refresh and retry once only when the server rejects the current token.
   if (response.status === 401) {
-    const { data, error } = await supabase.auth.refreshSession();
-    if (!error && data.session?.access_token) {
-      response = await request(data.session.access_token);
-    } else {
-      throw new Error("A sessão ZION expirou. Entre novamente para continuar.");
-    }
+    const refreshed = await refreshAccessContext(supabase);
+    response = await request(refreshed.access_token);
   }
 
   const raw = await response.text();
