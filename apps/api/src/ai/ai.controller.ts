@@ -10,11 +10,17 @@ import {
 import { IdentityService } from "../identity/application/identity.service";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 import { SpiritualAiService } from "./spiritual-ai.service";
+import { BibleService } from "../spiritual/bible/bible.service";
 
 interface ChatBody {
   organizationId?: string;
   prompt?: string;
   conversationId?: string;
+}
+
+function extractBibleReference(prompt: string): string | undefined {
+  const match = prompt.match(/(?:\\b[1-3]\\s*)?[A-Za-zÀ-ÿ]+(?:\\s+[A-Za-zÀ-ÿ]+)?\\s+\\d{1,3}\\s*:\\s*\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?/u);
+  return match?.[0]?.replace(/\\s*:\\s*/, ":").replace(/\\s*[-–]\\s*/, "-").trim();
 }
 
 interface ActiveMembership {
@@ -74,14 +80,47 @@ export class AiController {
       roles = role ? [role] : [];
     }
 
+    // Retrieve authoritative passage text before asking the model to explain an
+    // explicitly cited Bible reference. Never let a nearby passage stand in for it.
+    const requestedReference = extractBibleReference(body.prompt);
+    let bibleContext: string | undefined;
+    let canonicalReferences: string[] = [];
+    if (requestedReference) {
+      try {
+        const passages = await this.bible.search(requestedReference, "almeida-livre");
+        const passage = passages[0];
+        if (passage?.text?.trim()) {
+          const ref = passage.reference;
+          const canonical = ref.verseStart
+            ? `${ref.book} ${ref.chapter}:${ref.verseStart}${ref.verseEnd && ref.verseEnd !== ref.verseStart ? "-" + ref.verseEnd : ""}`
+            : `${ref.book} ${ref.chapter}`;
+          canonicalReferences = [canonical];
+          bibleContext = [
+            "VERIFIED BIBLE PASSAGE RETRIEVED BY THE PLATFORM:",
+            `Reference: ${canonical}`,
+            `Translation: ${passage.translation}`,
+            passage.copyright ? `Copyright: ${passage.copyright}` : "",
+            "Passage text:",
+            passage.text.trim(),
+            "Use this exact passage as the primary textual evidence. Explain its immediate context. Do not alter its wording or substitute another reference.",
+          ].filter(Boolean).join("\\n");
+        } else {
+          bibleContext = `The user explicitly requested the Bible reference "${requestedReference}", but the platform could not retrieve its text. State that the passage could not be verified and ask the user to provide the text if an exact explanation is needed. Do not quote, reconstruct, or substitute another passage.`;
+        }
+      } catch {
+        bibleContext = `The user explicitly requested the Bible reference "${requestedReference}", but the Bible source is temporarily unavailable. State this limitation and ask the user to provide the text for an exact explanation. Do not quote, reconstruct, or substitute another passage.`;
+      }
+    }
+
     // Provider configuration and transport security are validated by AiCoreProvider.
     // Personal RESA access must not depend on institutional membership or a UI-only free-mode flag.
-
     return this.spiritualAi.enhance({
       userId: user.id,
       tenantId,
       roles,
       prompt: body.prompt.trim(),
+      ...(bibleContext ? { systemContext: bibleContext } : {}),
+      ...(canonicalReferences.length ? { canonicalReferences } : {}),
       ...(body.conversationId ? { conversationId: body.conversationId } : {}),
     });
   }
