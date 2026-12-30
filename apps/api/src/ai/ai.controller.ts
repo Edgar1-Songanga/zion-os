@@ -44,25 +44,35 @@ export class AiController {
     if (typeof body?.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 12000) {
       throw new BadRequestException("prompt must contain between 1 and 12000 characters.");
     }
-    if (typeof body.organizationId !== "string" || !body.organizationId.trim() || body.organizationId.length > 128) {
-      throw new BadRequestException("organizationId is required.");
+    if (body.organizationId !== undefined && (typeof body.organizationId !== "string" || !body.organizationId.trim() || body.organizationId.length > 128)) {
+      throw new BadRequestException("organizationId is invalid.");
     }
     if (body.conversationId !== undefined && (typeof body.conversationId !== "string" || body.conversationId.length > 128)) {
       throw new BadRequestException("conversationId is invalid.");
     }
 
     const user = await this.identity.getCurrentUser(accessToken);
-    const memberships = await this.db.get<ActiveMembership[]>(
-      "organization_memberships",
-      accessToken,
-      "?select=id,organization_id,role_id,roles(key,name)" +
-        "&user_id=eq." + encodeURIComponent(user.id) +
-        "&organization_id=eq." + encodeURIComponent(body.organizationId.trim()) +
-        "&status=eq.ACTIVE&limit=1",
-    );
-    const membership = memberships[0];
-    if (!membership) {
-      throw new ForbiddenException("An active membership in the selected organization is required.");
+    // Personal conversations use a user-scoped tenant. Institutional context is
+    // used only when an organization was explicitly selected and membership is verified.
+    let tenantId = "personal:" + user.id;
+    let roles = ["authenticated_user"];
+    if (body.organizationId?.trim()) {
+      const memberships = await this.db.get<ActiveMembership[]>(
+        "organization_memberships",
+        accessToken,
+        "?select=id,organization_id,role_id,roles(key,name)" +
+          "&user_id=eq." + encodeURIComponent(user.id) +
+          "&organization_id=eq." + encodeURIComponent(body.organizationId.trim()) +
+          "&status=eq.ACTIVE&limit=1",
+      );
+      const membership = memberships[0];
+      if (!membership) {
+        throw new ForbiddenException("An active membership in the selected organization is required.");
+      }
+      tenantId = membership.organization_id;
+      const roleRelation = Array.isArray(membership.roles) ? membership.roles[0] : membership.roles;
+      const role = roleRelation?.key?.trim();
+      roles = role ? [role] : [];
     }
 
     // Fail closed until a verified zero-cost inference provider is configured.
@@ -71,12 +81,10 @@ export class AiController {
       throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
     }
 
-    const roleRelation = Array.isArray(membership.roles) ? membership.roles[0] : membership.roles;
-    const role = roleRelation?.key?.trim();
     return this.spiritualAi.enhance({
       userId: user.id,
-      tenantId: membership.organization_id,
-      roles: role ? [role] : [],
+      tenantId,
+      roles,
       prompt: body.prompt.trim(),
       ...(body.conversationId ? { conversationId: body.conversationId } : {}),
     });
