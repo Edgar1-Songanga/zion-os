@@ -11,7 +11,7 @@ const navigation = [
   { label: "Bíblia", href: "/bible-engine", icon: "▤" },
   { label: "Escola Sabatina", href: "/sabbath-school", icon: "◫" },
   { label: "Conhecimento bíblico", href: "/adventist-canon", icon: "♫" },
-  { label: "Escola Sabatina", href: "/sabbath-school", icon: "◫" },
+  { label: "Crescimento espiritual", href: "/spiritual-growth", icon: "✧" },
   { label: "Comunidade", href: "/community", icon: "◎" },
 ];
 
