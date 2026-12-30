@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query
 import { getSupabaseUser } from "../identity/infrastructure/supabase-auth.client";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 
-type ConversationRow = { id: string; user_id: string; title: string; created_at: string; updated_at: string };
+type ConversationRow = { id: string; user_id: string; organization_id: string | null; title: string; created_at: string; updated_at: string };
 type MessageRow = { id: string; conversation_id: string; user_id: string; role: "user" | "assistant"; content: string; payload: Record<string, unknown>; created_at: string };
 
 @Controller("v1/spiritual/chat")
@@ -18,7 +18,7 @@ export class SpiritualChatController {
   }
 
   @Get("conversations")
-  async listConversations(@Headers("authorization") authorization?: string, @Query("q") query?: string) {
+  async listConversations(@Headers("authorization") authorization?: string, @Query("q") query?: string, @Query("organizationId") organizationId?: string) {
     const { token, user } = await this.actor(authorization);
     const rows = await this.db.get<ConversationRow[]>(
       "spiritual_chat_conversations", token,
@@ -39,13 +39,22 @@ export class SpiritualChatController {
   @Post("conversations")
   async createConversation(
     @Headers("authorization") authorization: string | undefined,
-    @Body() body: { title?: string },
+    @Body() body: { title?: string; organizationId?: string },
   ) {
     const { token, user } = await this.actor(authorization);
     const title = typeof body?.title === "string" ? body.title.trim().slice(0, 160) : "";
     if (!title) throw new BadRequestException("Conversation title is required.");
+    const organizationId = typeof body?.organizationId === "string" ? body.organizationId.trim() : "";
+    if (organizationId) {
+      const memberships = await this.db.get<Array<{ id: string }>>(
+        "organization_memberships", token,
+        "?select=id&user_id=eq." + encodeURIComponent(user.id) +
+          "&organization_id=eq." + encodeURIComponent(organizationId) + "&status=eq.ACTIVE&limit=1",
+      );
+      if (!memberships[0]) throw new UnauthorizedException("An active organization membership is required.");
+    }
     const rows = await this.db.post<ConversationRow[]>("spiritual_chat_conversations", token, {
-      user_id: user.id, title,
+      user_id: user.id, title, organization_id: organizationId || null,
     });
     return rows[0];
   }
