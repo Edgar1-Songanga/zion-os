@@ -50,4 +50,54 @@ describe("AiController.chat", () => {
     await expect(controller.chat(undefined, { organizationId: "church-1", prompt: "Olá" })).rejects.toThrow("Bearer token");
     await expect(controller.chat("Bearer valid-token", { organizationId: "church-1", prompt: " " })).rejects.toThrow("prompt");
   });
+
+  it("retrieves the exact requested Bible passage and forwards it as grounded context", async () => {
+    bible.search.mockResolvedValue([{
+      reference: { book: "João", chapter: 3, verseStart: 16 },
+      text: "Porque Deus amou o mundo de tal maneira...",
+      translation: "almeida-livre",
+      relevance: 1,
+    }]);
+
+    await controller.chat("Bearer valid-token", { prompt: "Explica João 3:16 no seu contexto." });
+
+    expect(bible.search).toHaveBeenCalledWith("João 3:16", "almeida-livre");
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      canonicalReferences: ["João 3:16"],
+      systemContext: expect.stringContaining("Porque Deus amou o mundo de tal maneira..."),
+    }));
+  });
+
+  it("instructs the model not to substitute another passage when the exact reference is unavailable", async () => {
+    bible.search.mockResolvedValue([]);
+
+    await controller.chat("Bearer valid-token", { prompt: "Explica João 3:16." });
+
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      systemContext: expect.stringContaining("Do not quote, reconstruct, or substitute another passage."),
+    }));
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.not.objectContaining({
+      canonicalReferences: expect.any(Array),
+    }));
+  });
+
+  it("does not perform Bible retrieval for ordinary greetings or general questions", async () => {
+    await controller.chat("Bearer valid-token", { prompt: "Bom dia, como estás?" });
+
+    expect(bible.search).not.toHaveBeenCalled();
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.not.objectContaining({
+      systemContext: expect.any(String),
+    }));
+  });
+
+  it("continues personal chat safely if the Bible source is temporarily unavailable", async () => {
+    bible.search.mockRejectedValue(new Error("Bible provider unavailable"));
+
+    await controller.chat("Bearer valid-token", { prompt: "Ajuda-me a compreender João 3:16." });
+
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      systemContext: expect.stringContaining("Bible source is temporarily unavailable"),
+    }));
+  });
+
 });
