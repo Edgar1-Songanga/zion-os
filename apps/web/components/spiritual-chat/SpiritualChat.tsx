@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type SpiritualResponse = ReturnType<typeof spiritualSearch>;
 type BiblePassage = { reference: { book: string; chapter: number; verseStart?: number; verseEnd?: number }; text: string; verses?: string[]; translation: string; copyright?: string };
-type Conversation = { id: string; title: string; created_at: string; updated_at: string };
+type Conversation = { id: string; title: string; organization_id: string | null; created_at: string; updated_at: string };
 type OrganizationMembership = { id: string; status: string; organization: { id: string; name: string } | null };
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
@@ -80,6 +80,7 @@ export default function SpiritualChat() {
 
   async function openConversation(conversation: Conversation) {
     setHistoryLoading(true);
+    setSelectedOrganizationId(conversation.organization_id ?? "");
     setConversationId(conversation.id);
     setResponse(null);
     setPassages([]);
@@ -131,7 +132,7 @@ export default function SpiritualChat() {
     let active = true;
     void (async () => {
       try {
-        const result = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
+        const result = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations" + (selectedOrganizationId ? "?organizationId=" + encodeURIComponent(selectedOrganizationId) : ""));
         if (!active) return;
         // Keep previous conversations private and out of the active transcript.
         // A conversation is opened only after an explicit user selection in History.
@@ -144,7 +145,7 @@ export default function SpiritualChat() {
       }
     })();
     return () => { active = false; };
-  }, []);
+  }, [selectedOrganizationId]);
 
   useEffect(() => {
     const term = historyQuery.trim();
@@ -156,13 +157,13 @@ export default function SpiritualChat() {
     let active = true;
     const timer = window.setTimeout(() => {
       setHistorySearchLoading(true);
-      void resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations?q=" + encodeURIComponent(term))
+      void resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations?q=" + encodeURIComponent(term) + (selectedOrganizationId ? "&organizationId=" + encodeURIComponent(selectedOrganizationId) : ""))
         .then((result) => { if (active) setHistoryResults(result.items ?? []); })
         .catch(() => { if (active) setHistoryResults(conversations.filter((item) => item.title.toLocaleLowerCase().includes(term.toLocaleLowerCase()))); })
         .finally(() => { if (active) setHistorySearchLoading(false); });
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [historyOpen, historyQuery, conversations]);
+  }, [historyOpen, historyQuery, conversations, selectedOrganizationId]);
 
   async function send(event?: FormEvent) {
     event?.preventDefault();
@@ -226,7 +227,7 @@ export default function SpiritualChat() {
         if (!activeConversationId) {
           const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
             method: "POST",
-            body: JSON.stringify({ title: question.slice(0, 120) }),
+            body: JSON.stringify({ title: question.slice(0, 120), ...(organizationId ? { organizationId } : {}) }),
           });
           activeConversationId = created.id;
           setConversationId(created.id);
@@ -244,7 +245,7 @@ export default function SpiritualChat() {
           },
         );
         setPersistenceStatus("saved");
-        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
+        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations" + (organizationId ? "?organizationId=" + encodeURIComponent(organizationId) : ""));
         setConversations(refreshed.items ?? []);
       } catch {
         setPersistenceStatus("local");
