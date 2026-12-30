@@ -19,10 +19,9 @@ interface ChatBody {
 }
 
 function extractBibleReference(prompt: string): string | undefined {
-  const match = prompt.match(/(?:\\b[1-3]\\s*)?[A-Za-zÀ-ÿ]+(?:\\s+[A-Za-zÀ-ÿ]+)?\\s+\\d{1,3}\\s*:\\s*\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?/u);
-  return match?.[0]?.replace(/\\s*:\\s*/, ":").replace(/\\s*[-–]\\s*/, "-").trim();
+  const match = prompt.match(/(?:\b[1-3]\s*)?[A-Za-zÀ-ÿ]+(?:\s+[A-Za-zÀ-ÿ]+)?\s+\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?/u);
+  return match?.[0]?.replace(/\s*:\s*/, ":").replace(/\s*[-–]\s*/, "-").trim();
 }
-
 interface ActiveMembership {
   id: string;
   organization_id: string;
@@ -36,6 +35,7 @@ export class AiController {
     private readonly identity: IdentityService,
     private readonly db: SupabaseRestClient,
     private readonly spiritualAi: SpiritualAiService,
+    private readonly bible: BibleService,
   ) {}
 
   @Post("chat")
