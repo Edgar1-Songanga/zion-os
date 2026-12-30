@@ -103,7 +103,7 @@ export class AiController {
             "Passage text:",
             passage.text.trim(),
             "Use this exact passage as the primary textual evidence. Explain its immediate context. Do not alter its wording or substitute another reference.",
-          ].filter(Boolean).join("\\n");
+          ].filter(Boolean).join("\n");
         } else {
           bibleContext = `The user explicitly requested the Bible reference "${requestedReference}", but the platform could not retrieve its text. State that the passage could not be verified and ask the user to provide the text if an exact explanation is needed. Do not quote, reconstruct, or substitute another passage.`;
         }
