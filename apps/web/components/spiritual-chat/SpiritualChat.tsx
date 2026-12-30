@@ -295,7 +295,7 @@ export default function SpiritualChat() {
         if (!activeConversationId) {
           const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
             method: "POST",
-            body: JSON.stringify({ title: question.slice(0, 120) }),
+            body: JSON.stringify({ title: question.slice(0, 120), ...(organizationId ? { organizationId } : {}) }),
           });
           activeConversationId = created.id;
           setConversationId(created.id);
@@ -313,7 +313,7 @@ export default function SpiritualChat() {
           },
         );
         setPersistenceStatus("saved");
-        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
+        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations" + (organizationId ? "?organizationId=" + encodeURIComponent(organizationId) : ""));
         setConversations(refreshed.items ?? []);
       } catch {
         setPersistenceStatus("local");
