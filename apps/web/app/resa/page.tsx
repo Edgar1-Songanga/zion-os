@@ -46,7 +46,7 @@ export default function RESA() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-700">Assistência espiritual para todos</p>
             <h2 id="resa-spiritual-assistant" className="mt-1 text-2xl font-semibold tracking-tight text-[#0C1A3D]">Pergunta ao Assistente ZION</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Na RESA, qualquer membro autenticado pode colocar perguntas e receber orientação. Não é necessário pertencer a uma organização.</p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Na RESA, qualquer utilizador autenticado pode fazer perguntas e conversar com o Assistente. Não é necessário pertencer a uma igreja ou organização.</p>
           </div>
         </div>
         <SpiritualChat />
