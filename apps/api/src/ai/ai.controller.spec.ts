@@ -83,6 +83,31 @@ describe("AiController.chat", () => {
     }));
   });
 
+  it("rejects a conversation when its persisted organization scope differs from the selected context", async () => {
+    db.get.mockResolvedValueOnce([{ id: "conversation-1", organization_id: "church-1" }]);
+
+    await expect(controller.chat("Bearer valid-token", {
+      conversationId: "conversation-1",
+      prompt: "Continua.",
+    })).rejects.toBeInstanceOf(ForbiddenException);
+
+    expect(db.get).toHaveBeenCalledTimes(1);
+    expect(spiritualAi.enhance).not.toHaveBeenCalled();
+  });
+
+  it("rejects a personal conversation when a different organization context is selected", async () => {
+    db.get.mockResolvedValueOnce([{ id: "conversation-1", organization_id: null }]);
+
+    await expect(controller.chat("Bearer valid-token", {
+      organizationId: "church-1",
+      conversationId: "conversation-1",
+      prompt: "Continua.",
+    })).rejects.toBeInstanceOf(ForbiddenException);
+
+    expect(db.get).toHaveBeenCalledTimes(1);
+    expect(spiritualAi.enhance).not.toHaveBeenCalled();
+  });
+
   it("rejects a conversation that is not owned by the authenticated user", async () => {
     db.get.mockResolvedValueOnce([]);
 
