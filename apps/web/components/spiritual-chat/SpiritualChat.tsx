@@ -57,7 +57,7 @@ function renderAnswer(content: string) {
   return blocks;
 }
 
-export default function SpiritualChat() {
+export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidian" | "minimal" }) {
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState<SpiritualResponse | null>(null);
   const [passages, setPassages] = useState<BiblePassage[]>([]);
@@ -345,7 +345,7 @@ export default function SpiritualChat() {
   }
 
   return (
-    <section className="relative isolate w-full overflow-hidden rounded-[2rem] border border-white/[0.11] bg-[#080d17] text-slate-100 shadow-[0_32px_100px_rgba(2,6,15,0.42)]">
+    <section data-spiritual-chat-theme={theme} className={"zion-spiritual-chat relative isolate w-full overflow-hidden rounded-[2rem] border shadow-[0_32px_100px_rgba(2,6,15,0.18)] " + (theme === "minimal" ? "zion-chat-minimal border-slate-200 bg-white text-slate-900" : "border-white/[0.11] bg-[#080d17] text-slate-100")}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#d7b45e]/[0.09] blur-3xl" />
         <div className="absolute -bottom-36 -left-24 h-80 w-80 rounded-full bg-sky-500/[0.07] blur-3xl" />
