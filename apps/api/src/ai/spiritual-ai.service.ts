@@ -15,7 +15,7 @@ export function routeSpiritualRequest(prompt: string, hasConversationContext: bo
   if (hasReference) return "exact_scripture";
   if (/\b(transferir membro|transferencia de membro|pedido de transferencia|carta de transferencia|receber membro transferido)\b/.test(value)) return "member_transfer";
   if (/\b(ata|pre-ata|pre ata|secretario da igreja|secretaria da igreja|manual da igreja|comissao da igreja|conselho da igreja)\b/.test(value)) return "church_administration";
-  if (/\b(espirito de profecia|ellen white|ellen g white|escritos de ellen|testemunhos para a igreja|conselhos sobre)\b/.test(value)) return "spirit_of_prophecy";
+  if (/\b(espirito de profecia|ellen white|ellen g white|escritos de ellen|testemunhos para a igreja|conselhos sobre)\b/.test(value) && !/\b(sermao|pregacao|pregador|esboco de sermao|homiletica)\b/.test(value)) return "spirit_of_prophecy";
   if (/\b(historia da igreja|historia adventista|pioneiros adventistas|origem da igreja adventista|movimento milerita)\b/.test(value)) return "adventist_history";
   if (/\b(dogmatica|teologia sistematica|hermeneutica|exegese|soteriologia|escatologia|eclesiologia|cristologia|pneumatologia|antropologia teologica)\b/.test(value)) return "theological_study";
   if (/\b(sermao|pregacao|pregador|esboco de sermao|homiletica|como preparar uma mensagem|como estruturar uma pregacao)\b/.test(value)) return "sermon_preparation";
