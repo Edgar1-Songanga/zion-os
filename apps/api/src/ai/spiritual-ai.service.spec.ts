@@ -86,6 +86,27 @@ describe("SpiritualAiService", () => {
     expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: adventist_doctrine");
   });
 
+  it("routes spiritual weakness to Bible-grounded encouragement", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Estou espiritualmente fraco e sem forças." });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: spiritual_encouragement");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("one or two genuinely relevant Bible passages");
+  });
+
+  it("routes hymn, sermon, church administration and transfer guidance", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Sugere um hino sobre esperança." });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: hymn_recommendation");
+    await service.enhance({ prompt: "Ajuda-me a preparar um sermão com homilética e Espírito de Profecia." });
+    expect(ai.generate.mock.calls[1][0].systemContext).toContain("REQUEST ROUTING: sermon_preparation");
+    await service.enhance({ prompt: "Como preparar a pré-ata da comissão da igreja?" });
+    expect(ai.generate.mock.calls[2][0].systemContext).toContain("REQUEST ROUTING: church_administration");
+    await service.enhance({ prompt: "Como preparar um pedido de transferência de membro?" });
+    expect(ai.generate.mock.calls[3][0].systemContext).toContain("REQUEST ROUTING: member_transfer");
+  });
+
   it("preserves caller context while appending the platform baseline", async () => {
     const ai = makeAi();
     const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
