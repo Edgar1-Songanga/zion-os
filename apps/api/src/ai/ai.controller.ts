@@ -6,7 +6,6 @@ import {
   Post,
   UnauthorizedException,
   BadRequestException,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { IdentityService } from "../identity/application/identity.service";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
@@ -75,11 +74,8 @@ export class AiController {
       roles = role ? [role] : [];
     }
 
-    // Fail closed until a verified zero-cost inference provider is configured.
-    // This prevents accidental calls to a metered fallback provider.
-    if (process.env.AI_FREE_MODE !== "true" || process.env.AI_FREE_PROVIDER !== "cloudflare-workers-ai") {
-      throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
-    }
+    // Provider configuration and transport security are validated by AiCoreProvider.
+    // Personal RESA access must not depend on institutional membership or a UI-only free-mode flag.
 
     return this.spiritualAi.enhance({
       userId: user.id,
