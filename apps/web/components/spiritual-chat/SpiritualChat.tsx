@@ -21,7 +21,7 @@ function renderInline(text: string) {
 }
 
 function renderAnswer(content: string) {
-  const lines = content.replace(/\\r/g, "").split("\\n");
+  const lines = content.replace(/\r/g, "").split("\n");
   const blocks: React.ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   const flushList = () => {
@@ -35,8 +35,8 @@ function renderAnswer(content: string) {
   lines.forEach((raw, index) => {
     const line = raw.trim();
     if (!line) { flushList(); return; }
-    const bullet = line.match(/^[-*]\\s+(.+)$/);
-    const numbered = line.match(/^\\d+[.)]\\s+(.+)$/);
+    const bullet = line.match(/^[-*]\s+(.+)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
     if (bullet || numbered) {
       const ordered = Boolean(numbered);
       if (list && list.ordered !== ordered) flushList();
@@ -45,7 +45,7 @@ function renderAnswer(content: string) {
       return;
     }
     flushList();
-    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       const Tag = heading[1].length === 1 ? "h3" : "h4";
       blocks.push(<Tag key={"heading-" + index} className="mb-2 mt-5 text-base font-semibold tracking-tight text-[#f1d99b] first:mt-0">{renderInline(heading[2])}</Tag>);
