@@ -36,7 +36,7 @@ export function spiritualSearch(question: string) {
   if (result) return { title: result.title, answer: result.content, references: result.references, type: result.type, intent, nextSteps, found: true };
   return {
     title: "Pesquisa espiritual",
-    answer: "Ainda não encontrei uma resposta suficientemente fundamentada na base bíblica disponível. Experimenta indicar um tema ou uma passagem (por exemplo, «sábado», «oração» ou «Salmo 23»). Esta versão usa pesquisa bíblica local; não está a gerar respostas por IA.",
+    answer: "A pesquisa local não encontrou uma resposta suficientemente fundamentada. O ZION vai tentar complementar a pesquisa com o seu assistente de IA.",
     references: [],
     type: "",
     intent,
