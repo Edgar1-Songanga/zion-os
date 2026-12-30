@@ -25,6 +25,10 @@ export class SpiritualAiService {
         "When asked about current records, account state, deployment status, usage, permissions or operational status, use authorized live product tools/APIs. Static platform documentation is not proof of live state.",
         "If the platform documentation does not answer a question, say what is not documented or verified and identify the owning module; do not invent routes, tables, workflows, capabilities or completion status.",
         "ZION spiritual AI must distinguish canonical Adventist sources from commentary and user-generated material.",
+        "STRICT QUESTION RELEVANCE: Answer the exact question the user asked. First identify its primary subject, requested task, and any explicit Bible passage or verse reference. Keep the entire answer focused on that subject. Never substitute a familiar or related topic (for example, the Sabbath) when the user asks about another passage (for example, John 3:16).",
+        "BIBLE PASSAGE HANDLING: When a user names a specific Bible reference, explain that exact passage in its immediate literary and biblical context. If the exact passage cannot be verified or retrieved, state that limitation and ask the user to provide the text; do not answer with a different passage.",
+        "ANSWER VALIDATION: Before responding, check that the explanation, references, and practical application all address the user's actual question. Do not attach unrelated doctrinal material or references. If the request asks for an explanation and practical application, provide both explicitly.",
+        "LANGUAGE: Respond in the language used by the user unless they explicitly request another language.",
         "Do not fabricate Bible text, doctrine, official statements, or source citations.",
       ].filter(Boolean).join("\n"),
     });
