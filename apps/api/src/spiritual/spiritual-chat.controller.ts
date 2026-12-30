@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, Param, Post, Query, UnauthorizedException } from "@nestjs/common";
 import { getSupabaseUser } from "../identity/infrastructure/supabase-auth.client";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 
@@ -17,9 +17,19 @@ export class SpiritualChatController {
     return { token, user };
   }
 
+  private async assertOrganizationMembership(token: string, userId: string, organizationId: string) {
+    const memberships = await this.db.get<Array<{ id: string }>>(
+      "organization_memberships", token,
+      "?select=id&user_id=eq." + encodeURIComponent(userId) +
+        "&organization_id=eq." + encodeURIComponent(organizationId) + "&status=eq.ACTIVE&limit=1",
+    );
+    if (!memberships[0]) throw new ForbiddenException("An active organization membership is required.");
+  }
+
   @Get("conversations")
   async listConversations(@Headers("authorization") authorization?: string, @Query("q") query?: string, @Query("organizationId") organizationId?: string) {
     const { token, user } = await this.actor(authorization);
+    if (organizationId?.trim()) await this.assertOrganizationMembership(token, user.id, organizationId.trim());
     const rows = await this.db.get<ConversationRow[]>(
       "spiritual_chat_conversations", token,
       "?user_id=eq." + encodeURIComponent(user.id) + (organizationId?.trim() ? "&organization_id=eq." + encodeURIComponent(organizationId.trim()) : "&organization_id=is.null") + "&order=updated_at.desc&limit=50",
@@ -45,14 +55,7 @@ export class SpiritualChatController {
     const title = typeof body?.title === "string" ? body.title.trim().slice(0, 160) : "";
     if (!title) throw new BadRequestException("Conversation title is required.");
     const organizationId = typeof body?.organizationId === "string" ? body.organizationId.trim() : "";
-    if (organizationId) {
-      const memberships = await this.db.get<Array<{ id: string }>>(
-        "organization_memberships", token,
-        "?select=id&user_id=eq." + encodeURIComponent(user.id) +
-          "&organization_id=eq." + encodeURIComponent(organizationId) + "&status=eq.ACTIVE&limit=1",
-      );
-      if (!memberships[0]) throw new UnauthorizedException("An active organization membership is required.");
-    }
+    if (organizationId) await this.assertOrganizationMembership(token, user.id, organizationId);
     const rows = await this.db.post<ConversationRow[]>("spiritual_chat_conversations", token, {
       user_id: user.id, title, organization_id: organizationId || null,
     });
@@ -70,6 +73,7 @@ export class SpiritualChatController {
       "?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1",
     );
     if (!owned[0]) return { items: [] };
+    if (owned[0].organization_id) await this.assertOrganizationMembership(token, user.id, owned[0].organization_id);
     const rows = await this.db.get<MessageRow[]>(
       "spiritual_chat_messages", token,
       "?conversation_id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(user.id) + "&order=created_at.asc&limit=500",
@@ -94,6 +98,7 @@ export class SpiritualChatController {
       "?id=eq." + encodeURIComponent(id) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1",
     );
     if (!owned[0]) throw new UnauthorizedException("Conversation not found.");
+    if (owned[0].organization_id) await this.assertOrganizationMembership(token, user.id, owned[0].organization_id);
     const rows = await this.db.post<MessageRow[]>("spiritual_chat_messages", token, [
       { conversation_id: id, user_id: user.id, role: "user", content: question, payload: {} },
       { conversation_id: id, user_id: user.id, role: "assistant", content: answer, payload: body.payload ?? {} },
