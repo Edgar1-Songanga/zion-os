@@ -42,6 +42,50 @@ describe("SpiritualAiService", () => {
     expect(request.systemContext).toContain("Answer the exact question the user asked");
   });
 
+  it("routes exact Bible references separately from general biblical questions", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Explica João 3:16 no seu contexto." });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: exact_scripture");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("Explain the exact requested reference first");
+  });
+
+  it("routes emotional and relationship questions without reducing them to doctrine", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Sinto-me sozinho e sem esperança." });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: emotional_support");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("Never shame the user");
+    await service.enhance({ prompt: "Como posso resolver um conflito no meu casamento?" });
+    expect(ai.generate.mock.calls[1][0].systemContext).toContain("REQUEST ROUTING: relationships_and_family");
+  });
+
+  it("routes short follow-up questions using existing conversation context", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({
+      prompt: "E na prática, como aplico isso?",
+      systemContext: "RECENT CONVERSATION HISTORY:\\nUSER: Como viver a fé no trabalho?",
+    });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: conversational_follow_up");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("Resolve the user's short follow-up");
+  });
+
+  it("does not force a biblical framing on unrelated general questions", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Como funciona a fotossíntese?" });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: general_question");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("instead of forcing a Bible study");
+  });
+
+  it("routes Adventist belief questions to a distinct doctrine policy", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+    await service.enhance({ prompt: "Quais são as crenças fundamentais dos adventistas?" });
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: adventist_doctrine");
+  });
+
   it("preserves caller context while appending the platform baseline", async () => {
     const ai = makeAi();
     const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
