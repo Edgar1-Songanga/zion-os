@@ -202,7 +202,7 @@ export class AiController {
     });
   }
   private async retrievePlatformSources(token: string, prompt: string): Promise<string | undefined> {
-    const normalize = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase();
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
     const terms = normalize(prompt).split(/[^a-z0-9]+/).filter((term) => term.length >= 4);
     if (!terms.length) return undefined;
     const score = (value: string) => {
@@ -217,22 +217,22 @@ export class AiController {
         .filter((entry) => entry.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 4);
       if (matches.length) {
         sections.push("ZION ADVENTIST CANONICAL SOURCES (retrieved from the platform repository):");
-        for (const { record } of matches) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\\n"));
+        for (const { record } of matches) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\n"));
         sections.push("These are repository records and summaries, not full document text. Do not claim to have read sections that were not retrieved. Distinguish summary from original wording.");
       }
     } catch { sections.push("ZION canonical repository unavailable for this request; do not claim to have consulted it."); }
-    if (/(licao|escola sabatina|classe biblica|estudo desta semana)/i.test(normalize(prompt))) {
+    if (/(licao|sabatina|classe biblica|estudo desta semana)/i.test(normalize(prompt))) {
       try {
         const lessons = await this.sabbathSchool.list(token, { language: "pt" });
         const matches = lessons.map((lesson) => ({ lesson, relevance: score([lesson.title, lesson.memoryVerseReference ?? "", ...lesson.bibleReferences, ...lesson.dailySections.flatMap((day) => [day.title ?? "", day.focus ?? "", day.summary ?? ""]), ...lesson.discussionQuestions].join(" ")) }))
           .filter((entry) => entry.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 2);
         if (matches.length) {
           sections.push("SABBATH SCHOOL LESSONS (retrieved from ZION repository):");
-          for (const { lesson } of matches) sections.push(["Lesson: " + lesson.title + " (" + lesson.quarter + " " + lesson.year + ", lesson " + lesson.lessonNumber + ")", lesson.memoryVerseReference ? "Memory verse: " + lesson.memoryVerseReference : "", "Bible references: " + lesson.bibleReferences.join(", "), ...lesson.dailySections.slice(0, 7).map((day) => [day.day, day.title, day.focus, day.summary].filter(Boolean).join(" — ")), ...lesson.discussionQuestions.slice(0, 5).map((question) => "Discussion: " + question), "Source: " + lesson.sourceUrl, "Rights: " + lesson.rights].filter(Boolean).join("\\n"));
+          for (const { lesson } of matches) sections.push(["Lesson: " + lesson.title + " (" + lesson.quarter + " " + lesson.year + ", lesson " + lesson.lessonNumber + ")", lesson.memoryVerseReference ? "Memory verse: " + lesson.memoryVerseReference : "", "Bible references: " + lesson.bibleReferences.join(", "), ...lesson.dailySections.slice(0, 7).map((day) => [day.day, day.title, day.focus, day.summary].filter(Boolean).join(" — ")), ...lesson.discussionQuestions.slice(0, 5).map((question) => "Discussion: " + question), "Source: " + lesson.sourceUrl, "Rights: " + lesson.rights].filter(Boolean).join("\n"));
           sections.push("Use only retrieved lesson details; do not invent lesson content.");
         }
       } catch { sections.push("ZION Sabbath School repository unavailable for this request; do not claim to have consulted it."); }
     }
-    return sections.length ? sections.join("\\n\\n") : undefined;
+    return sections.length ? sections.join("\n\n") : undefined;
   }
 }
