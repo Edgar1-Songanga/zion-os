@@ -41,12 +41,6 @@ export class AiController {
     const accessToken = authorization?.replace(/^Bearer\s+/i, "").trim();
     if (!accessToken) throw new UnauthorizedException("Bearer token is required.");
 
-    // Fail closed until a verified zero-cost inference provider is configured.
-    // This prevents accidental calls to a metered fallback provider.
-    if (process.env.AI_FREE_MODE !== "true" || process.env.AI_FREE_PROVIDER !== "cloudflare-workers-ai") {
-      throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
-    }
-
     if (typeof body?.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 12000) {
       throw new BadRequestException("prompt must contain between 1 and 12000 characters.");
     }
@@ -69,6 +63,12 @@ export class AiController {
     const membership = memberships[0];
     if (!membership) {
       throw new ForbiddenException("An active membership in the selected organization is required.");
+    }
+
+    // Fail closed until a verified zero-cost inference provider is configured.
+    // This prevents accidental calls to a metered fallback provider.
+    if (process.env.AI_FREE_MODE !== "true" || process.env.AI_FREE_PROVIDER !== "cloudflare-workers-ai") {
+      throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
     }
 
     const roleRelation = Array.isArray(membership.roles) ? membership.roles[0] : membership.roles;
