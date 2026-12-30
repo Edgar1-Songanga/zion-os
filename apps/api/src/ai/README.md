@@ -5,7 +5,7 @@
 The ZION API calls the separately deployed MARKA × ZION AI Core. It does not connect the AI Core directly to ZION's database.
 
 - ZION chat endpoint: POST /api/v1/ai/chat
-- Request body: organizationId and prompt; optional conversationId.
+- Request body: prompt; optional organizationId and conversationId.
 - Endpoint called by ZION: POST {AI_CORE_BASE_URL}/api/v1/ai/generate
 - Space: zion unless AI_CORE_SPACE overrides it
 - Operation: CHAT
@@ -13,7 +13,7 @@ The ZION API calls the separately deployed MARKA × ZION AI Core. It does not co
 - Tenant/user context: short-lived HMAC-SHA256 token in x-ai-context-token
 - Correlation: x-correlation-id
 
-The chat endpoint requires a valid Supabase bearer token and an active membership in the selected organization. It derives tenant and role context from the authenticated user and membership record; it does not trust role or tenant claims from the request body. AI Core must never connect directly to ZION's database.
+The chat endpoint requires a valid Supabase bearer token. Personal chat uses a server-derived user-scoped tenant (personal:<authenticated-user-id>) and does not require church membership. Institutional chat is enabled only when the user explicitly selects an organization and the API verifies an active membership; tenant and role are derived from that membership, never from user-supplied claims. AI Core must never connect directly to ZION's database.
 
 ## Runtime configuration
 
