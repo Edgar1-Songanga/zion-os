@@ -65,14 +65,19 @@ body {
 
 
 /* Spiritual Chat — scoped alternative minimal theme. */
+/* Minimal theme: preserve component hierarchy while replacing the obsidian palette. */
 .zion-chat-minimal { color:#172033 !important; background:#fff !important; border-color:#e2e8f0 !important; }
 .zion-chat-minimal > div[aria-hidden="true"] { display:none; }
 .zion-chat-minimal header,.zion-chat-minimal form { background:#fff !important; border-color:#e2e8f0 !important; }
-.zion-chat-minimal [class*="bg-"] { background-color:#f8fafc !important; background-image:none !important; }
+.zion-chat-minimal [class*="bg-[#"],.zion-chat-minimal [class*="bg-black"],.zion-chat-minimal [class*="bg-slate-"],.zion-chat-minimal [class*="bg-white"] { background-color:#f8fafc !important; background-image:none !important; }
+.zion-chat-minimal [class*="bg-gradient"] { background-image:none !important; }
 .zion-chat-minimal [class*="text-white"],.zion-chat-minimal [class*="text-slate-100"],.zion-chat-minimal [class*="text-slate-200"],.zion-chat-minimal [class*="text-slate-300"],.zion-chat-minimal [class*="text-slate-400"] { color:#263449 !important; }
 .zion-chat-minimal [class*="text-slate-500"],.zion-chat-minimal [class*="text-slate-600"] { color:#64748b !important; }
-.zion-chat-minimal [class*="border-white"] { border-color:#e2e8f0 !important; }
+.zion-chat-minimal [class*="border-white"],.zion-chat-minimal [class*="border-[#"] { border-color:#e2e8f0 !important; }
 .zion-chat-minimal input,.zion-chat-minimal textarea,.zion-chat-minimal select { color:#172033 !important; }
 .zion-chat-minimal input::placeholder,.zion-chat-minimal textarea::placeholder { color:#94a3b8 !important; }
 .zion-chat-minimal [class*="text-[#"] { color:#315f9d !important; }
 .zion-chat-minimal button[class*="bg-gradient-to-r"] { background:#1d4ed8 !important; color:#fff !important; }
+.zion-chat-minimal button[class*="bg-gradient-to-r"] span { color:#fff !important; }
+.zion-chat-minimal button:focus-visible,.zion-chat-minimal input:focus-visible,.zion-chat-minimal textarea:focus-visible,.zion-chat-minimal select:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.zion-chat-minimal article { box-shadow:0 12px 36px rgba(15,23,42,.06); }
