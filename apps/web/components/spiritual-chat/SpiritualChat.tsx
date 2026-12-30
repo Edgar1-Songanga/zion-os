@@ -12,6 +12,51 @@ type Conversation = { id: string; title: string; created_at: string; updated_at:
 type OrganizationMembership = { id: string; status: string; organization: { id: string; name: string } | null };
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
+function renderInline(text: string) {
+  return text.split(/(\\*\\*[^*]+\\*\\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>
+      : <span key={index}>{part}</span>,
+  );
+}
+
+function renderAnswer(content: string) {
+  const lines = content.replace(/\\r/g, "").split("\\n");
+  const blocks: React.ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  const flushList = () => {
+    if (!list) return;
+    const current = list;
+    blocks.push(current.ordered
+      ? <ol key={"list-" + blocks.length} className="my-3 list-decimal space-y-2 pl-5 marker:text-[#d7b45e]">{current.items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ol>
+      : <ul key={"list-" + blocks.length} className="my-3 list-disc space-y-2 pl-5 marker:text-[#d7b45e]">{current.items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ul>);
+    list = null;
+  };
+  lines.forEach((raw, index) => {
+    const line = raw.trim();
+    if (!line) { flushList(); return; }
+    const bullet = line.match(/^[-*]\\s+(.+)$/);
+    const numbered = line.match(/^\\d+[.)]\\s+(.+)$/);
+    if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (list && list.ordered !== ordered) flushList();
+      if (!list) list = { ordered, items: [] };
+      list.items.push((bullet ?? numbered)![1]);
+      return;
+    }
+    flushList();
+    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+    if (heading) {
+      const Tag = heading[1].length === 1 ? "h3" : "h4";
+      blocks.push(<Tag key={"heading-" + index} className="mb-2 mt-5 text-base font-semibold tracking-tight text-[#f1d99b] first:mt-0">{renderInline(heading[2])}</Tag>);
+      return;
+    }
+    blocks.push(<p key={"paragraph-" + index} className="mb-3 last:mb-0">{renderInline(line)}</p>);
+  });
+  flushList();
+  return blocks;
+}
+
 export default function SpiritualChat() {
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState<SpiritualResponse | null>(null);
@@ -359,7 +404,7 @@ export default function SpiritualChat() {
 
           {response&&<article aria-live="polite" className="mt-5 overflow-hidden rounded-[1.6rem] border border-[#d7b45e]/25 bg-gradient-to-br from-[#d7b45e]/[0.085] via-[#111a28] to-[#101a29] shadow-[0_18px_55px_rgba(0,0,0,0.2)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-4 sm:px-6"><div className="flex items-center gap-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl border border-[#d7b45e]/25 bg-[#d7b45e]/10 text-[#f4d98e]">✦</span><h3 className="text-sm font-semibold text-white">{response.title}</h3></div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">{response.intent==="bible"?"Estudo bíblico":response.intent==="prayer"?"Oração":response.intent==="sabbath_school"?"Escola Sabatina":response.intent==="platform"?"Conhecimento da plataforma":"Estudo espiritual"}</span><button type="button" onClick={()=>{void navigator.clipboard.writeText(response.answer).then(()=>{setCopiedResponse(true);window.setTimeout(()=>setCopiedResponse(false),1800);}).catch(()=>setAiNotice("Não foi possível copiar automaticamente. Selecciona o texto da resposta para o copiar."));}} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-semibold text-slate-300 transition hover:border-[#d7b45e]/30 hover:text-[#f3d98d]" aria-label="Copiar resposta"><span aria-hidden="true">▢</span>{copiedResponse?"Copiado":"Copiar resposta"}</button></div></div>
-            <div className="px-4 py-5 sm:px-6 sm:py-6"><p className="whitespace-pre-line text-[13px] leading-7 text-slate-100 sm:text-sm sm:leading-8">{response.answer}</p>
+            <div className="px-4 py-5 text-[13px] leading-7 text-slate-100 sm:px-7 sm:py-7 sm:text-[15px] sm:leading-8"><div className="max-w-[72ch]">{renderAnswer(response.answer)}</div>
               {response.references.length>0&&<div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/20 p-4"><p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-[#d7b45e]">Passagens para consultar</p><div className="flex flex-wrap gap-2">{response.references.map((reference)=><span key={reference} className="rounded-full border border-[#d7b45e]/20 bg-[#d7b45e]/[0.07] px-3 py-1.5 text-xs text-[#f0d99e]">{reference}</span>)}</div></div>}
               {passages.length>0&&<div className="mt-5 space-y-3"><p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">Texto bíblico consultado · {passages[0].translation}</p>{passages.map((passage,index)=><article key={passage.reference.book+passage.reference.chapter+"-"+index} className="rounded-2xl border border-white/[0.07] bg-black/20 p-4"><h4 className="mb-2 text-sm font-semibold text-[#e8d19a]">{passage.reference.book} {passage.reference.chapter}{passage.reference.verseStart?":"+passage.reference.verseStart+(passage.reference.verseEnd&&passage.reference.verseEnd!==passage.reference.verseStart?"–"+passage.reference.verseEnd:""):""}</h4>{passage.verses?.length?passage.verses.map((verse,verseIndex)=><p key={verseIndex} className="mb-2 text-sm leading-7 text-slate-100">{verse}</p>):<p className="text-sm leading-7 text-slate-100">{passage.text}</p>}{passage.copyright&&<p className="mt-3 text-[10px] text-slate-500">{passage.copyright}</p>}</article>)}</div>}
               {passageNotice&&<p role="status" className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-6 text-slate-400">{passageNotice}</p>}
