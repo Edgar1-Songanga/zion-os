@@ -3,6 +3,7 @@ import CommunityCard from "@/components/resa/CommunityCard";
 import ResaMinistryHub from "@/components/resa/ResaMinistryHub";
 import Link from "next/link";
 import ResaIcon from "@/components/resa/core/ResaIcon";
+import SpiritualChat from "@/components/spiritual-chat/SpiritualChat";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -40,6 +41,16 @@ export default function RESA() {
         </div>
       </section>
 
+      <section className="mb-7 scroll-mt-24" aria-labelledby="resa-spiritual-assistant">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-sky-700">Assistência espiritual para todos</p>
+            <h2 id="resa-spiritual-assistant" className="mt-1 text-2xl font-semibold tracking-tight text-[#0C1A3D]">Pergunta ao Assistente ZION</h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Na RESA, qualquer membro autenticado pode colocar perguntas e receber orientação. Não é necessário pertencer a uma organização.</p>
+          </div>
+        </div>
+        <SpiritualChat />
+      </section>
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0" aria-label="Mural RESA">
           <ResaLiveFeed />
