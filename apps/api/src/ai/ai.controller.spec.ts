@@ -113,7 +113,7 @@ describe("AiController.chat", () => {
 
     expect(bible.search).toHaveBeenCalledWith("1 Coríntios 13:4-7", "almeida-livre");
     expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
-      canonicalReferences: ["1 Corinthians 13:4-7"],
+      canonicalReferences: ["1 Coríntios 13:4-7"],
     }));
   });
 
