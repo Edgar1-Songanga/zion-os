@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, Post, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query, UnauthorizedException } from "@nestjs/common";
 import { getSupabaseUser } from "../identity/infrastructure/supabase-auth.client";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 
@@ -18,13 +18,22 @@ export class SpiritualChatController {
   }
 
   @Get("conversations")
-  async listConversations(@Headers("authorization") authorization?: string) {
+  async listConversations(@Headers("authorization") authorization?: string, @Query("q") query?: string) {
     const { token, user } = await this.actor(authorization);
     const rows = await this.db.get<ConversationRow[]>(
       "spiritual_chat_conversations", token,
       "?user_id=eq." + encodeURIComponent(user.id) + "&order=updated_at.desc&limit=50",
     );
-    return { items: rows };
+    const term = typeof query === "string" ? query.trim().slice(0, 120) : "";
+    if (!term) return { items: rows };
+    const titleMatches = rows.filter((row) => row.title.toLocaleLowerCase().includes(term.toLocaleLowerCase()));
+    const matchingMessages = await this.db.get<Array<{ conversation_id: string }>>(
+      "spiritual_chat_messages", token,
+      "?user_id=eq." + encodeURIComponent(user.id) + "&content=ilike.*" + encodeURIComponent(term) + "*&select=conversation_id&limit=500",
+    );
+    const matchingIds = new Set(matchingMessages.map((item) => item.conversation_id));
+    const items = rows.filter((row) => titleMatches.some((match) => match.id === row.id) || matchingIds.has(row.id));
+    return { items };
   }
 
   @Post("conversations")
