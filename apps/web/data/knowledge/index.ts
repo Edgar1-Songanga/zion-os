@@ -78,7 +78,7 @@ function normalize(value: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/[^a-z0-9:\-\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -96,12 +96,12 @@ export function searchKnowledge(query: string): KnowledgeItem | undefined {
 
   // A named Bible reference must match an explicitly stored reference.
   // Never answer a request for João 3:16 with another passage sharing "16".
-  const hasBibleReference = /\\b\\d+\\s*[:.]\\s*\\d+\\b/.test(normalizedQuery);
+  const hasBibleReference = /\b\d+\s*:\s*\d+\b/.test(normalizedQuery);
   if (hasBibleReference) {
-    const reference = normalizedQuery.replace(/\\s+/g, " ");
-    return knowledgeBase.find((item) =>
-      item.references.some((entry) => normalize(entry).replace(/\\s+/g, " ") === reference),
+    const matches = knowledgeBase.filter((item) =>
+      item.references.some((entry) => normalizedQuery.includes(normalize(entry))),
     );
+    return matches.length === 1 ? matches[0] : undefined;
   }
 
   // Local fallback is deliberately conservative. Generic overlaps such as
@@ -125,8 +125,7 @@ export function searchKnowledge(query: string): KnowledgeItem | undefined {
       else if (isSpecificPhrase) score += 8;
     }
 
-    // A direct question about the Sabbath is a supported local topic.
-    if (item.id === "bible-sabbath" && /\\b(sabado|setimo dia|quarto mandamento)\\b/.test(normalizedQuery)) score += 8;
+    if (item.id === "bible-sabbath" && /\b(sabado|setimo dia|quarto mandamento)\b/.test(normalizedQuery)) score += 8;
     return { item, score };
   }).sort((a, b) => b.score - a.score);
 
