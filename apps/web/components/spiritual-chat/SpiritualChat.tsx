@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { spiritualSearch } from "@/services/spiritual-chat";
 import { resaRequest } from "@/lib/resa/api";
+import { createClient } from "@/lib/supabase/client";
 
 type SpiritualResponse = ReturnType<typeof spiritualSearch>;
 type BiblePassage = { reference: { book: string; chapter: number; verseStart?: number; verseEnd?: number }; text: string; verses?: string[]; translation: string; copyright?: string };
@@ -25,6 +26,7 @@ export default function SpiritualChat() {
   const [memberships, setMemberships] = useState<OrganizationMembership[]>([]);
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [aiNotice, setAiNotice] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<{ name: string; avatarUrl: string | null }>({ name: "Tu", avatarUrl: null });
 
   async function openConversation(conversation: Conversation) {
     setHistoryLoading(true);
@@ -46,6 +48,19 @@ export default function SpiritualChat() {
       setHistoryLoading(false);
     }
   }
+
+  useEffect(() => {
+    let active = true;
+    void createClient().auth.getUser().then(({ data }) => {
+      if (!active || !data.user) return;
+      const metadata = data.user.user_metadata ?? {};
+      setViewer({
+        name: String(metadata.full_name ?? metadata.name ?? data.user.email?.split("@")[0] ?? "Tu"),
+        avatarUrl: typeof metadata.avatar_url === "string" ? metadata.avatar_url : typeof metadata.picture === "string" ? metadata.picture : null,
+      });
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -90,7 +105,8 @@ export default function SpiritualChat() {
     setPassages([]);
     setPassageNotice(null);
     setAiNotice(null);
-    setResponse(local);
+    setResponse(null);
+    setMessages((current) => [...current, { id: "local-user-" + crypto.randomUUID(), role: "user", content: question, created_at: new Date().toISOString() }]);
     setLoading(true);
 
     let finalResponse = local;
@@ -141,11 +157,6 @@ export default function SpiritualChat() {
       }
       setResponse(finalResponse);
       setMessages((current) => [...current, {
-        id: "local-user-" + crypto.randomUUID(),
-        role: "user",
-        content: question,
-        created_at: new Date().toISOString(),
-      }, {
         id: "local-assistant-" + crypto.randomUUID(),
         role: "assistant",
         content: finalResponse.answer,
@@ -217,106 +228,35 @@ export default function SpiritualChat() {
   }
 
   return (
-    <section className="relative isolate max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b1018] p-5 text-slate-100 shadow-[0_28px_90px_rgba(0,0,0,0.38)] sm:p-8">
-      <div className="h-1 w-16 rounded-full bg-gradient-to-r from-[#c8a24a] via-[#f0d58a] to-transparent" />
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold tracking-tight text-[#f2dca2]">Assistente bíblico e espiritual</h2>
-        <span role="status" className="text-xs text-slate-400">
-          {persistenceStatus === "loading" || historyLoading ? "A carregar histórico…" : persistenceStatus === "saved" ? "Histórico sincronizado na tua conta" : "Não sincronizado — disponível apenas nesta sessão"}
-        </span>
-      </div>
-      <p className="mt-2 text-sm leading-6 text-slate-400">
-        Faz uma pergunta sobre as Escrituras, oração ou vida espiritual. As respostas disponíveis incluem referências para continuares o estudo.
-      </p>
-
-      {conversations.length > 0 && (
-        <div className="mt-5 rounded-xl border border-white/10 p-3">
-          <p className="mb-2 text-xs font-semibold text-slate-400">Conversas anteriores</p>
-          <div className="flex flex-wrap gap-2">
-            {conversations.map((item) => (
-              <button key={item.id} type="button" onClick={() => void openConversation(item)}
-                aria-pressed={conversationId === item.id}
-                className={"rounded-lg border px-3 py-2 text-xs " + (conversationId === item.id ? "border-[#c8a24a] bg-[#2b261b]" : "border-white/10")}>
-                {item.title}
-              </button>
-            ))}
-            <button type="button" onClick={() => { setConversationId(null); setMessages([]); setResponse(null); setPassages([]); setPersistenceStatus("saved"); }}
-              className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs">Nova conversa</button>
+    <section className="relative isolate w-full overflow-hidden rounded-[2rem] border border-white/10 bg-[#070b13] text-slate-100 shadow-[0_30px_100px_rgba(0,0,0,0.5)]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(200,162,74,0.16),transparent_38%),radial-gradient(ellipse_at_bottom_left,rgba(35,75,112,0.2),transparent_42%)]" />
+      <header className="relative border-b border-white/10 px-5 py-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="grid h-14 w-14 place-items-center rounded-2xl border border-[#e5bd63]/40 bg-gradient-to-br from-[#e8c66e]/25 to-[#7a571c]/10 text-3xl text-[#f4d98e] shadow-[0_0_35px_rgba(229,184,75,0.16)]">✦</div>
+            <div><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d7b45e]">ZION OS · INTELIGÊNCIA ESPIRITUAL</p><h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Assistente Espiritual</h2><p className="mt-1 text-sm text-slate-400">Pergunte. Explore as Escrituras. Cresça na fé.</p></div>
           </div>
+          <div className="flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />{loading ? "A preparar resposta" : "Assistente disponível"}</div>
         </div>
-      )}
-
-      {messages.length > 0 && (
-        <div className="mt-5 space-y-3" aria-label="Histórico da conversa">
-          {messages.map((item) => (
-            <div key={item.id} className={"rounded-xl p-4 text-sm leading-6 " + (item.role === "user" ? "ml-6 bg-[#202a36] text-slate-100" : "mr-6 border border-white/10 bg-[#141b25] text-slate-100")}>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">{item.role === "user" ? "A tua pergunta" : "ZION"}</p>
-              <p className="whitespace-pre-line">{item.content}</p>
-            </div>
-          ))}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-500">{persistenceStatus === "loading" || historyLoading ? "A carregar histórico…" : persistenceStatus === "saved" ? "Histórico sincronizado na tua conta" : "Sessão local · não sincronizada"}</p>
+          {conversations.length > 0 && <div className="flex max-w-full flex-wrap gap-2">{conversations.slice(0,3).map((item)=><button key={item.id} type="button" onClick={()=>void openConversation(item)} aria-pressed={conversationId===item.id} className={"max-w-44 truncate rounded-full border px-3 py-1.5 text-xs "+(conversationId===item.id?"border-[#d7b45e]/60 bg-[#d7b45e]/10 text-[#f3d98d]":"border-white/10 bg-white/[0.03] text-slate-400")}>{item.title}</button>)}<button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setAiNotice(null);setPersistenceStatus("saved");}} className="rounded-full border border-dashed border-white/15 px-3 py-1.5 text-xs text-slate-400">+ Nova conversa</button></div>}
         </div>
-      )}
-
-      {memberships.length > 1 && (
-        <label className="mt-5 block text-sm text-slate-400">
-          Organização para consulta da IA
-          <select value={selectedOrganizationId} onChange={(event) => setSelectedOrganizationId(event.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#141b25] p-3 text-slate-100">
-            <option value="">Seleciona uma organização</option>
-            {memberships.map((membership) => membership.organization && (
-              <option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {aiNotice && <p role="status" className="mt-3 rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-slate-400">{aiNotice}</p>}
-
-      <form onSubmit={(event) => send(event)} className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={500}
-          placeholder="Ex.: O que diz a Bíblia sobre o sábado?" aria-label="A tua pergunta espiritual"
-          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#111923] p-4 text-slate-100 outline-none transition focus:border-[#c8a24a] focus:bg-[#141b25] focus:ring-4 focus:ring-[#c8a24a]/15" />
-        <button type="submit" disabled={!message.trim() || loading}
-          className="rounded-xl bg-[#b88f3c] px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-[#d1aa58] disabled:cursor-not-allowed disabled:opacity-50">
-          Pesquisar
-        </button>
-      </form>
-
-      {response && (
-        <div aria-live="polite" className="mt-8 rounded-2xl border border-white/10 bg-[#111923] p-5 sm:p-6">
-          <h3 className="text-xl font-bold text-slate-100">{response.title}</h3>
-          <span className="mt-2 inline-flex rounded-full border border-white/10 bg-[#141b25] px-3 py-1 text-xs text-slate-400">
-            {response.intent === "bible" ? "Estudo bíblico" : response.intent === "prayer" ? "Oração" : response.intent === "sabbath_school" ? "Escola Sabatina" : response.intent === "platform" ? "Conhecimento da plataforma" : "Estudo espiritual"}
-          </span>
-          <p className="mt-4 whitespace-pre-line leading-7 text-slate-100">{response.answer}</p>
-
-          {response.references.length > 0 && (
-            <div className="mt-5 rounded-xl border border-white/10 bg-[#141b25] p-4">
-              <p className="mb-2 text-sm font-semibold text-slate-100">Passagens para consultar</p>
-              {response.references.map((reference) => <p key={reference} className="py-1 text-sm text-slate-400">📖 {reference}</p>)}
-            </div>
-          )}
-          {passages.length > 0 && (
-            <div className="mt-4 space-y-3">
-              <p className="text-sm font-semibold text-slate-100">Texto bíblico consultado · {passages[0].translation}</p>
-              {passages.map((passage, index) => (
-                <article key={passage.reference.book + passage.reference.chapter + "-" + index} className="rounded-xl border border-white/10 bg-[#141b25] p-4">
-                  <h4 className="mb-2 font-semibold text-[#e8d19a]">{passage.reference.book} {passage.reference.chapter}{passage.reference.verseStart ? ":" + passage.reference.verseStart + (passage.reference.verseEnd && passage.reference.verseEnd !== passage.reference.verseStart ? "–" + passage.reference.verseEnd : "") : ""}</h4>
-                  {passage.verses?.length ? passage.verses.map((verse, verseIndex) => <p key={verseIndex} className="mb-2 text-sm leading-6 text-slate-100">{verse}</p>) : <p className="text-sm leading-6 text-slate-100">{passage.text}</p>}
-                  {passage.copyright && <p className="mt-2 text-xs text-slate-400">{passage.copyright}</p>}
-                </article>
-              ))}
-            </div>
-          )}
-          {passageNotice && <p role="status" className="mt-4 rounded-xl bg-[#141b25] p-3 text-sm text-slate-400">{passageNotice}</p>}
-          {response.nextSteps.length > 0 && (
-            <div className="mt-5">
-              <p className="font-semibold text-slate-100">Próximos passos</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-400">
-                {response.nextSteps.map((step) => <li key={step}>{step}</li>)}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
+      </header>
+      <div className="relative grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:p-8">
+        <main className="min-w-0">
+          <div className="min-h-[300px] space-y-5" aria-label="Conversa com o Assistente Espiritual">
+            {messages.length===0&&!response&&<div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/[0.025] px-6 py-10 text-center"><div className="mb-5 grid h-20 w-20 place-items-center rounded-[1.7rem] border border-[#e5bd63]/30 bg-gradient-to-br from-[#d7b45e]/20 to-[#142033] text-4xl text-[#f4d98e]">✧</div><h3 className="text-xl font-semibold">Como posso ajudar na tua jornada?</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">Pergunta sobre uma passagem bíblica, explora um tema de fé ou procura orientação para a vida cristã.</p><div className="mt-6 flex flex-wrap justify-center gap-2">{["Explica João 3:16","Como fortalecer a minha fé?","Ajuda-me a preparar uma oração"].map((prompt)=><button key={prompt} type="button" onClick={()=>setMessage(prompt)} className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-slate-300 hover:border-[#d7b45e]/40 hover:text-[#f3d98d]">{prompt}</button>)}</div></div>}
+            {messages.map((item)=><div key={item.id} className={"flex items-start gap-3 sm:gap-4 "+(item.role==="user"?"flex-row-reverse":"")}><div className={"grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl border "+(item.role==="user"?"border-white/15 bg-slate-700/70":"border-[#d7b45e]/30 bg-gradient-to-br from-[#d7b45e]/25 to-[#172235] text-[#f4d98e]")}>{item.role==="user"&&viewer.avatarUrl?<img src={viewer.avatarUrl} alt="" className="h-full w-full object-cover"/>:item.role==="user"?<span className="text-sm font-semibold">{viewer.name.slice(0,1).toUpperCase()}</span>:<span className="text-xl">✦</span>}</div><div className={"min-w-0 max-w-[88%] rounded-3xl border px-4 py-3.5 shadow-lg backdrop-blur-xl sm:px-5 "+(item.role==="user"?"border-[#d7b45e]/20 bg-gradient-to-br from-[#8b6b2d]/20 to-white/[0.04]":"border-white/10 bg-white/[0.055]")}><div className={"mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] "+(item.role==="user"?"justify-end text-slate-400":"text-[#d7b45e]")}>{item.role==="user"?viewer.name:"ZION IA"}{item.role==="assistant"&&<span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[9px] tracking-normal text-emerald-300">Assistente</span>}</div><p className="whitespace-pre-line text-sm leading-7 text-slate-100">{item.content}</p></div></div>)}
+            {loading&&<div className="flex items-start gap-3 sm:gap-4" role="status" aria-live="polite"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#d7b45e]/30 bg-[#d7b45e]/10 text-xl text-[#f4d98e]">✦</div><div className="rounded-3xl border border-[#d7b45e]/20 bg-white/[0.055] px-5 py-4 backdrop-blur-xl"><p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d7b45e]">ZION IA está a pensar</p><div className="flex items-center gap-1.5"><span className="h-2 w-2 animate-bounce rounded-full bg-[#e5bd63]"/><span className="h-2 w-2 animate-bounce rounded-full bg-[#e5bd63] [animation-delay:120ms]"/><span className="h-2 w-2 animate-bounce rounded-full bg-[#e5bd63] [animation-delay:240ms]"/></div></div></div>}
+          </div>
+          {response&&<div aria-live="polite" className="mt-5 rounded-3xl border border-[#d7b45e]/25 bg-gradient-to-br from-[#d7b45e]/[0.09] via-white/[0.045] to-[#172235]/60 p-5 shadow-xl backdrop-blur-2xl sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-semibold text-[#f3d98d]">{response.title}</h3><span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-[10px] uppercase tracking-wider text-slate-400">{response.intent==="bible"?"Estudo bíblico":response.intent==="prayer"?"Oração":response.intent==="sabbath_school"?"Escola Sabatina":response.intent==="platform"?"Conhecimento da plataforma":"Estudo espiritual"}</span></div><p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-100">{response.answer}</p>{response.references.length>0&&<div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#d7b45e]">Passagens para consultar</p><div className="flex flex-wrap gap-2">{response.references.map((reference)=><span key={reference} className="rounded-full border border-[#d7b45e]/20 bg-[#d7b45e]/[0.07] px-3 py-1.5 text-xs text-[#f0d99e]">{reference}</span>)}</div></div>}{passages.length>0&&<div className="mt-4 space-y-3"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Texto bíblico consultado · {passages[0].translation}</p>{passages.map((passage,index)=><article key={passage.reference.book+passage.reference.chapter+"-"+index} className="rounded-2xl border border-white/10 bg-black/20 p-4"><h4 className="mb-2 font-semibold text-[#e8d19a]">{passage.reference.book} {passage.reference.chapter}{passage.reference.verseStart?":"+passage.reference.verseStart+(passage.reference.verseEnd&&passage.reference.verseEnd!==passage.reference.verseStart?"–"+passage.reference.verseEnd:""):""}</h4>{passage.verses?.length?passage.verses.map((verse,verseIndex)=><p key={verseIndex} className="mb-2 text-sm leading-6 text-slate-100">{verse}</p>):<p className="text-sm leading-6 text-slate-100">{passage.text}</p>}{passage.copyright&&<p className="mt-2 text-xs text-slate-500">{passage.copyright}</p>}</article>)}</div>}{passageNotice&&<p role="status" className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-slate-400">{passageNotice}</p>}{response.nextSteps.length>0&&<div className="mt-5"><p className="text-xs font-semibold uppercase tracking-wider text-[#d7b45e]">Continua a tua jornada</p><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-400">{response.nextSteps.map((step)=><li key={step}>{step}</li>)}</ul></div>}</div>}
+          {aiNotice&&<p role="status" className="mt-4 rounded-2xl border border-amber-400/15 bg-amber-400/[0.06] p-4 text-sm leading-6 text-amber-100/80">{aiNotice}</p>}
+        </main>
+        <aside className="space-y-4"><div className="rounded-3xl border border-white/10 bg-white/[0.045] p-4 shadow-xl backdrop-blur-2xl"><p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d7b45e]">Explora também</p>{[["📖","Bíblia","Explora uma passagem"],["🙏","Oração","Organiza os teus pedidos"],["✧","Estudos bíblicos","Aprofunda um tema"],["☼","Reflexão diária","Reserva um momento"]].map(([icon,title,description])=><div key={title} className="mb-2 flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/15 px-3 py-3 last:mb-0"><span className="text-xl">{icon}</span><div><p className="text-sm font-medium text-slate-200">{title}</p><p className="text-[11px] text-slate-500">{description}</p></div></div>)}</div><div className="rounded-3xl border border-[#d7b45e]/20 bg-gradient-to-br from-[#d7b45e]/10 to-white/[0.025] p-4 backdrop-blur-2xl"><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d7b45e]">Estudo com confiança</p><p className="mt-2 text-sm leading-6 text-slate-300">A IA ajuda a explorar as Escrituras, mas não substitui a leitura bíblica, o discernimento pessoal nem o acompanhamento pastoral.</p></div></aside>
+      </div>
+      {memberships.length>1&&<div className="relative border-t border-white/10 px-5 py-4 sm:px-8"><label className="block text-xs text-slate-400">Organização para consulta da IA<select value={selectedOrganizationId} onChange={(event)=>setSelectedOrganizationId(event.target.value)} className="mt-2 w-full max-w-md rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-white"><option value="">Seleciona uma organização</option>{memberships.map((membership)=>membership.organization&&<option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>)}</select></label></div>}
+      <form onSubmit={(event)=>send(event)} className="relative border-t border-white/10 bg-black/20 p-4 backdrop-blur-xl sm:p-5"><div className="flex items-end gap-3 rounded-[1.6rem] border border-[#d7b45e]/35 bg-[#0c121d]/90 p-2 shadow-[0_0_35px_rgba(215,180,94,0.07)] transition focus-within:border-[#e8c66e]/70"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#d7b45e]/10 text-2xl text-[#e8c66e]">✦</span><input value={message} onChange={(event)=>setMessage(event.target.value)} maxLength={500} placeholder="Escreve a tua pergunta sobre a Bíblia, a fé ou a vida cristã…" aria-label="A tua pergunta espiritual" className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm text-white outline-none placeholder:text-slate-500"/><button type="submit" disabled={!message.trim()||loading} className="grid h-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#edcf79] to-[#ad7f2d] px-5 text-sm font-bold text-[#17120a] shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">Enviar ↗</button></div><p className="mt-3 text-center text-[10px] text-slate-600">Respostas fundamentadas · Privacidade protegida · ZION OS</p></form>
     </section>
   );
 }
