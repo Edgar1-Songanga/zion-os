@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { spiritualSearch } from "@/services/spiritual-chat";
 import { resaRequest } from "@/lib/resa/api";
-import { useTranslation } from "@/components/i18n";
 
 type SpiritualResponse = ReturnType<typeof spiritualSearch>;
 type BiblePassage = { reference: { book: string; chapter: number; verseStart?: number; verseEnd?: number }; text: string; verses?: string[]; translation: string; copyright?: string };
@@ -13,62 +12,6 @@ type OrganizationMembership = { id: string; status: string; organization: { id: 
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
 export default function SpiritualChat() {
-  const { locale } = useTranslation();
-  const copy = (() => {
-    const pt = {
-      title: {copy.title}, description: {copy.description},
-      loading: {copy.loading}, saved: {copy.saved}, local: {copy.local},
-      orgError: copy.orgError,
-      localMultiple: "A resposta apresentada vem da pesquisa local. Seleciona a organização em que estás a atuar para activar também a assistência da IA.",
-      localNone: copy.localNone,
-      aiLocal: copy.aiLocal,
-      aiEmpty: copy.aiEmpty,
-      noOrg: copy.noOrg,
-      noAI: copy.noAI,
-      orgLabel: {copy.orgLabel}, orgPlaceholder: {copy.orgPlaceholder},
-      input: "A tua pergunta espiritual", placeholder: "Ex.: O que diz a Bíblia sobre o sábado?", submit: {copy.submit}, previous: {copy.previous}, newChat: "Nova conversa"
-    };
-    const en = {
-      title: "Bible and Spiritual Assistant", description: "Ask about Scripture, prayer, or spiritual life. Available answers include references for further study.",
-      loading: "Loading history…", saved: "History synced to your account", local: "Not synced — available only in this session",
-      orgError: "Your organization could not be verified. Local search remains available.",
-      localMultiple: "This answer comes from local search. Select the organization you are acting in to enable AI assistance.",
-      localNone: "This answer comes from local search. Expanded AI assistance requires an active, authorized institutional membership.",
-      aiLocal: "AI is temporarily unavailable. The local answer is shown without adding unverified content.",
-      aiEmpty: "Local search found no answer and AI is temporarily unavailable. No unsupported answer was generated.",
-      noOrg: "No sufficiently grounded local answer was found. AI consultation requires an active, authorized organization.",
-      noAI: "No sufficiently grounded answer was found locally. AI is unavailable; please try again later.",
-      orgLabel: "Organization for AI assistance", orgPlaceholder: "Select an organization",
-      input: "Your spiritual question", placeholder: "e.g. What does the Bible say about the Sabbath?", submit: "Search", previous: "Previous conversations", newChat: "New conversation"
-    };
-    const fr = {
-      title: "Assistant biblique et spirituel", description: "Posez une question sur les Écritures, la prière ou la vie spirituelle. Les réponses incluent des références pour approfondir l’étude.",
-      loading: "Chargement de l’historique…", saved: "Historique synchronisé avec votre compte", local: "Non synchronisé — disponible uniquement pendant cette session",
-      orgError: "Impossible de vérifier votre organisation. La recherche locale reste disponible.",
-      localMultiple: "Cette réponse provient de la recherche locale. Sélectionnez votre organisation pour activer l’assistance IA.",
-      localNone: "Cette réponse provient de la recherche locale. L’assistance IA avancée nécessite une appartenance institutionnelle active et autorisée.",
-      aiLocal: "L’IA est temporairement indisponible. La réponse locale est affichée sans contenu non vérifié.",
-      aiEmpty: "La recherche locale n’a trouvé aucune réponse et l’IA est indisponible. Aucune réponse non fondée n’a été générée.",
-      noOrg: "Aucune réponse locale suffisamment étayée. La consultation de l’IA nécessite une organisation active et autorisée.",
-      noAI: "Aucune réponse suffisamment étayée n’a été trouvée. L’IA est indisponible ; veuillez réessayer plus tard.",
-      orgLabel: "Organisation pour l’assistance IA", orgPlaceholder: "Sélectionner une organisation",
-      input: "Votre question spirituelle", placeholder: "Ex. : Que dit la Bible sur le sabbat ?", submit: "Rechercher", previous: "Conversations précédentes", newChat: "Nouvelle conversation"
-    };
-    const es = {
-      title: "Asistente bíblico y espiritual", description: "Haz preguntas sobre las Escrituras, la oración o la vida espiritual. Las respuestas incluyen referencias para seguir estudiando.",
-      loading: "Cargando historial…", saved: "Historial sincronizado con tu cuenta", local: "No sincronizado — disponible solo durante esta sesión",
-      orgError: "No se pudo validar tu organización. La búsqueda local sigue disponible.",
-      localMultiple: "Esta respuesta procede de la búsqueda local. Selecciona tu organización para activar también la asistencia de IA.",
-      localNone: "Esta respuesta procede de la búsqueda local. La asistencia ampliada requiere una afiliación institucional activa y autorizada.",
-      aiLocal: "La IA no está disponible temporalmente. Se muestra la respuesta local sin añadir contenido no verificado.",
-      aiEmpty: "La búsqueda local no encontró respuesta y la IA no está disponible. No se generó una respuesta sin fundamento.",
-      noOrg: "No se encontró una respuesta local suficientemente fundamentada. La consulta de IA requiere una organización activa y autorizada.",
-      noAI: "No se encontró una respuesta suficientemente fundamentada. La IA no está disponible; inténtalo más tarde.",
-      orgLabel: "Organización para la asistencia de IA", orgPlaceholder: "Selecciona una organización",
-      input: "Tu pregunta espiritual", placeholder: "Ej.: ¿Qué dice la Biblia sobre el sábado?", submit: "Buscar", previous: "Conversaciones anteriores", newChat: "Nueva conversación"
-    };
-    return locale === "en" ? en : locale === "fr" ? fr : locale === "es" ? es : pt;
-  })();
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState<SpiritualResponse | null>(null);
   const [passages, setPassages] = useState<BiblePassage[]>([]);
@@ -186,7 +129,7 @@ export default function SpiritualChat() {
         responseSource = "ai";
       } else {
         setAiNotice(availableMemberships.length > 1
-          ? copy.localMultiple
+          ? "A resposta apresentada vem da pesquisa local. Seleciona a organização em que estás a atuar para activar também a assistência da IA."
           : "A resposta apresentada vem da pesquisa local. A assistência ampliada por IA requer uma associação institucional activa e autorizada.");
         if (!local.found) {
           setResponse({
@@ -298,7 +241,7 @@ export default function SpiritualChat() {
               </button>
             ))}
             <button type="button" onClick={() => { setConversationId(null); setMessages([]); setResponse(null); setPassages([]); setPersistenceStatus("saved"); }}
-              className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs">{copy.newChat}</button>
+              className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs">Nova conversa</button>
           </div>
         </div>
       )}
@@ -329,7 +272,7 @@ export default function SpiritualChat() {
 
       <form onSubmit={(event) => send(event)} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={500}
-          placeholder={copy.placeholder} aria-label={copy.input}
+          placeholder="Ex.: O que diz a Bíblia sobre o sábado?" aria-label="A tua pergunta espiritual"
           className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#111923] p-4 text-slate-100 outline-none transition focus:border-[#c8a24a] focus:bg-[#141b25] focus:ring-4 focus:ring-[#c8a24a]/15" />
         <button type="submit" disabled={!message.trim() || loading}
           className="rounded-xl bg-[#b88f3c] px-6 py-4 font-semibold text-white shadow-sm transition hover:bg-[#d1aa58] disabled:cursor-not-allowed disabled:opacity-50">
