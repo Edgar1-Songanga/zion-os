@@ -139,7 +139,7 @@ export default function SpiritualChat() {
       const availableMemberships = memberships.filter((item) => item.organization?.id);
       const organizationId = selectedOrganizationId || (availableMemberships.length === 1 ? availableMemberships[0].organization!.id : "");
 
-      if (organizationId) {
+      {
         // Use the AI assistant for every question when an authorized organization
         // is selected; local knowledge remains the safe fallback if inference fails.
         const generated = await resaRequest<{ content: string; references?: string[]; provider?: string }>(
@@ -147,7 +147,7 @@ export default function SpiritualChat() {
           {
             method: "POST",
             body: JSON.stringify({
-              organizationId,
+              ...(organizationId ? { organizationId } : {}),
               prompt: question,
               ...(activeConversationId ? { conversationId: activeConversationId } : {}),
             }),
@@ -165,18 +165,7 @@ export default function SpiritualChat() {
           found: true,
         };
         responseSource = "ai";
-      } else {
-        setAiNotice(availableMemberships.length > 1
-          ? "A resposta apresentada vem da pesquisa local. Seleciona a organização em que estás a atuar para activar também a assistência da IA."
-          : "A resposta apresentada vem da pesquisa local. A assistência ampliada por IA requer uma associação institucional activa e autorizada.");
-        if (!local.found) {
-          setResponse({
-            ...local,
-            answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização activa e autorizada.",
-          });
-          return;
-        }
-      }
+
       setResponse(finalResponse);
       setMessages((current) => [...current, {
         id: "local-assistant-" + crypto.randomUUID(),
