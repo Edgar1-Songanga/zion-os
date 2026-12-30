@@ -98,20 +98,12 @@ export default function SpiritualChat() {
     let activeConversationId = conversationId;
 
     try {
-      if (!local.found) {
-        const availableMemberships = memberships.filter((item) => item.organization?.id);
-        const organizationId = selectedOrganizationId || (availableMemberships.length === 1 ? availableMemberships[0].organization!.id : "");
-        if (!organizationId) {
-          setAiNotice(availableMemberships.length > 1
-            ? "Seleciona a organização em que estás a atuar para permitir que a IA responda com as permissões corretas."
-            : "A pesquisa local não encontrou uma resposta e não foi possível validar uma organização ativa para consultar a IA.");
-          setResponse({
-            ...local,
-            answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização ativa e autorizada.",
-          });
-          return;
-        }
+      const availableMemberships = memberships.filter((item) => item.organization?.id);
+      const organizationId = selectedOrganizationId || (availableMemberships.length === 1 ? availableMemberships[0].organization!.id : "");
 
+      if (organizationId) {
+        // Use the AI assistant for every question when an authorized organization
+        // is selected; local knowledge remains the safe fallback if inference fails.
         const generated = await resaRequest<{ content: string; references?: string[]; provider?: string }>(
           "/v1/ai/chat",
           {
@@ -135,8 +127,16 @@ export default function SpiritualChat() {
           found: true,
         };
         responseSource = "ai";
+      } else if (!local.found) {
+        setAiNotice(availableMemberships.length > 1
+          ? "Seleciona a organização em que estás a atuar para permitir que a IA responda com as permissões corretas."
+          : "A pesquisa local não encontrou uma resposta fundamentada e a consulta à IA requer uma organização ativa e autorizada.");
+        setResponse({
+          ...local,
+          answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização activa e autorizada.",
+        });
+        return;
       }
-
       setResponse(finalResponse);
       setMessages((current) => [...current, {
         id: "local-user-" + Date.now(),
