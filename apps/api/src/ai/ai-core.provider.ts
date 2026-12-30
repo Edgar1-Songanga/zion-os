@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { createHmac, randomUUID } from "node:crypto";
 import type { AiProvider, AiRequest, AiResponse } from "./ai.orchestrator";
 
@@ -15,6 +15,8 @@ function base64UrlJson(value: unknown): string {
 
 @Injectable()
 export class AiCoreProvider implements AiProvider {
+  private readonly logger = new Logger(AiCoreProvider.name);
+
   async generate(request: AiRequest): Promise<AiResponse> {
     const baseUrl = process.env.AI_CORE_BASE_URL?.trim();
     const apiKey = process.env.AI_CORE_API_KEY?.trim();
@@ -76,6 +78,7 @@ export class AiCoreProvider implements AiProvider {
       "PEDIDO DO UTILIZADOR:\n" + request.prompt.trim(),
     ].filter(Boolean).join("\n\n");
 
+    const correlationId = randomUUID();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
@@ -87,7 +90,7 @@ export class AiCoreProvider implements AiProvider {
           "x-ai-core-key": apiKey,
           "x-ai-context-token": contextToken,
           ...(vercelBypass ? { "x-vercel-protection-bypass": vercelBypass } : {}),
-          "x-correlation-id": randomUUID(),
+          "x-correlation-id": correlationId,
         },
         body: JSON.stringify({
           space,
@@ -107,6 +110,11 @@ export class AiCoreProvider implements AiProvider {
       try { payload = raw ? JSON.parse(raw) as AiCoreGenerateResponse : null; } catch { payload = null; }
 
       if (!response.ok) {
+        this.logger.error(JSON.stringify({
+          event: "AI_CORE_UPSTREAM_HTTP_ERROR",
+          correlationId,
+          statusCode: response.status,
+        }));
         throw new Error("AI Core request failed with HTTP " + response.status + ".");
       }
       if (!payload || typeof payload.text !== "string" || !payload.text.trim()) {
@@ -117,6 +125,16 @@ export class AiCoreProvider implements AiProvider {
         references: [],
         provider: [payload.provider, payload.model].filter(Boolean).join("/") || "zion-ai-core",
       };
+    } catch (error) {
+      if (!(error instanceof Error && error.message.startsWith("AI Core request failed with HTTP "))) {
+        this.logger.error(JSON.stringify({
+          event: "AI_CORE_UPSTREAM_FAILURE",
+          correlationId,
+          failureType: controller.signal.aborted ? "timeout" : "network_or_response",
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        }));
+      }
+      throw error;
     } finally {
       clearTimeout(timeout);
     }
