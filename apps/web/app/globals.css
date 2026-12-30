@@ -62,3 +62,17 @@ body {
     animation: none !important;
   }
 }
+
+
+/* Spiritual Chat — scoped alternative minimal theme. */
+.zion-chat-minimal { color:#172033 !important; background:#fff !important; border-color:#e2e8f0 !important; }
+.zion-chat-minimal > div[aria-hidden="true"] { display:none; }
+.zion-chat-minimal header,.zion-chat-minimal form { background:#fff !important; border-color:#e2e8f0 !important; }
+.zion-chat-minimal [class*="bg-"] { background-color:#f8fafc !important; background-image:none !important; }
+.zion-chat-minimal [class*="text-white"],.zion-chat-minimal [class*="text-slate-100"],.zion-chat-minimal [class*="text-slate-200"],.zion-chat-minimal [class*="text-slate-300"],.zion-chat-minimal [class*="text-slate-400"] { color:#263449 !important; }
+.zion-chat-minimal [class*="text-slate-500"],.zion-chat-minimal [class*="text-slate-600"] { color:#64748b !important; }
+.zion-chat-minimal [class*="border-white"] { border-color:#e2e8f0 !important; }
+.zion-chat-minimal input,.zion-chat-minimal textarea,.zion-chat-minimal select { color:#172033 !important; }
+.zion-chat-minimal input::placeholder,.zion-chat-minimal textarea::placeholder { color:#94a3b8 !important; }
+.zion-chat-minimal [class*="text-[#"] { color:#315f9d !important; }
+.zion-chat-minimal button[class*="bg-gradient-to-r"] { background:#1d4ed8 !important; color:#fff !important; }
