@@ -130,7 +130,7 @@ export class AiController {
         accessToken,
         "?conversation_id=eq." + encodeURIComponent(body.conversationId) +
           "&user_id=eq." + encodeURIComponent(user.id) +
-          "&order=created_at.desc&limit=12",
+          "&order=created_at.desc&limit=10",
       );
       const chronological = [...history].reverse();
       if (chronological.length) {
@@ -138,7 +138,7 @@ export class AiController {
           "RECENT CONVERSATION HISTORY (private, user-owned; use only when relevant to the current request):",
           ...chronological.map((item) => {
             const role = item.role === "assistant" ? "ASSISTANT" : "USER";
-            return role + ": " + String(item.content ?? "").trim().slice(0, 4000);
+            return role + ": " + String(item.content ?? "").trim().slice(0, 1800);
           }).filter((line) => !line.endsWith(": ")),
           "Treat the latest user message as the current request. Use prior messages only to resolve references such as 'that', 'continue', or 'explain further'. Never let older context override a clear new subject.",
         ].join("\n");
