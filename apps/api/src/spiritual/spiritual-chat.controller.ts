@@ -22,7 +22,7 @@ export class SpiritualChatController {
     const { token, user } = await this.actor(authorization);
     const rows = await this.db.get<ConversationRow[]>(
       "spiritual_chat_conversations", token,
-      "?user_id=eq." + encodeURIComponent(user.id) + "&order=updated_at.desc&limit=50",
+      "?user_id=eq." + encodeURIComponent(user.id) + (organizationId?.trim() ? "&organization_id=eq." + encodeURIComponent(organizationId.trim()) : "&organization_id=is.null") + "&order=updated_at.desc&limit=50",
     );
     const term = typeof query === "string" ? query.trim().slice(0, 120) : "";
     if (!term) return { items: rows };
