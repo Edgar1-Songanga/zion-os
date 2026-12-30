@@ -8,10 +8,10 @@ type ChatTheme = "obsidian" | "minimal";
 const navigation = [
   { label: "Início", href: "/resa", icon: "⌂" },
   { label: "Spiritual Chat", href: "/spiritual-chat", icon: "✧", active: true },
-  { label: "Bíblia", href: "/bible", icon: "▤" },
+  { label: "Bíblia", href: "/bible-engine", icon: "▤" },
   { label: "Escola Sabatina", href: "/sabbath-school", icon: "◫" },
-  { label: "Hinário", href: "/hymns", icon: "♫" },
-  { label: "Documentos", href: "/documents", icon: "▧" },
+  { label: "Conhecimento bíblico", href: "/adventist-canon", icon: "♫" },
+  { label: "Escola Sabatina", href: "/sabbath-school", icon: "◫" },
   { label: "Comunidade", href: "/community", icon: "◎" },
 ];
 
