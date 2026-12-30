@@ -88,9 +88,10 @@ export default function SpiritualChat() {
       try {
         const result = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
         if (!active) return;
+        // Keep previous conversations private and out of the active transcript.
+        // A conversation is opened only after an explicit user selection in History.
         setConversations(result.items ?? []);
-        if (result.items?.[0]) await openConversation(result.items[0]);
-        else setPersistenceStatus("saved");
+        setPersistenceStatus("saved");
       } catch {
         if (active) setPersistenceStatus("local");
       } finally {
