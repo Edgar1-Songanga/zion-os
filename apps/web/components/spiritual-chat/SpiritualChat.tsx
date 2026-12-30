@@ -230,10 +230,47 @@ export default function SpiritualChat() {
         setResponse(local);
       } else {
         setAiNotice("A pesquisa local não encontrou uma resposta e a IA está temporariamente indisponível. Não foi gerada uma resposta sem fundamentação.");
-        setResponse({
+        finalResponse = {
           ...local,
           answer: "Não encontrei uma resposta suficientemente fundamentada na base local. A IA não está disponível neste momento; tenta novamente mais tarde.",
-        });
+        };
+        setResponse(finalResponse);
+      }
+
+      // Keep the fallback answer in the visible transcript and private history too.
+      setMessages((current) => [...current, {
+        id: "local-assistant-" + crypto.randomUUID(),
+        role: "assistant",
+        content: finalResponse.answer,
+        payload: { response: finalResponse, source: responseSource },
+        created_at: new Date().toISOString(),
+      }]);
+      try {
+        if (!activeConversationId) {
+          const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
+            method: "POST",
+            body: JSON.stringify({ title: question.slice(0, 120) }),
+          });
+          activeConversationId = created.id;
+          setConversationId(created.id);
+          setConversations((current) => [created, ...current]);
+        }
+        await resaRequest(
+          "/v1/spiritual/chat/conversations/" + encodeURIComponent(activeConversationId) + "/messages",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              question,
+              answer: finalResponse.answer,
+              payload: { response: finalResponse, source: responseSource },
+            }),
+          },
+        );
+        setPersistenceStatus("saved");
+        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
+        setConversations(refreshed.items ?? []);
+      } catch {
+        setPersistenceStatus("local");
       }
     } finally {
       setLoading(false);
