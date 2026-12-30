@@ -29,6 +29,8 @@ export default function SpiritualChat() {
   const [viewer, setViewer] = useState<{ name: string; avatarUrl: string | null }>({ name: "Tu", avatarUrl: null });
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyQuery, setHistoryQuery] = useState("");
+  const [historyResults, setHistoryResults] = useState<Conversation[] | null>(null);
+  const [historySearchLoading, setHistorySearchLoading] = useState(false);
 
   async function openConversation(conversation: Conversation) {
     setHistoryLoading(true);
@@ -96,6 +98,24 @@ export default function SpiritualChat() {
     })();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const term = historyQuery.trim();
+    if (!historyOpen || !term) {
+      setHistoryResults(null);
+      setHistorySearchLoading(false);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      setHistorySearchLoading(true);
+      void resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations?q=" + encodeURIComponent(term))
+        .then((result) => { if (active) setHistoryResults(result.items ?? []); })
+        .catch(() => { if (active) setHistoryResults(conversations.filter((item) => item.title.toLocaleLowerCase().includes(term.toLocaleLowerCase()))); })
+        .finally(() => { if (active) setHistorySearchLoading(false); });
+    }, 250);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [historyOpen, historyQuery, conversations]);
 
   async function send(event?: FormEvent) {
     event?.preventDefault();
@@ -250,9 +270,9 @@ export default function SpiritualChat() {
           <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-slate-100">As tuas conversas</h3><p className="mt-1 text-xs text-slate-500">O histórico só aparece quando abres esta área.</p></div><button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setAiNotice(null);setHistoryOpen(false);setPersistenceStatus("saved");}} className="rounded-full border border-[#d7b45e]/35 px-3 py-2 text-xs text-[#f0d99e] hover:bg-[#d7b45e]/10">+ Nova conversa</button></div>
           <input value={historyQuery} onChange={(event)=>setHistoryQuery(event.target.value)} placeholder="Procurar nas conversas…" aria-label="Procurar no histórico de conversas" className="mt-4 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#d7b45e]/50" />
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-            {conversations.filter((item)=>item.title.toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase())).map((item)=><button key={item.id} type="button" onClick={()=>{void openConversation(item);setHistoryOpen(false);setHistoryQuery("");}} aria-pressed={conversationId===item.id} className={"flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-sm transition "+(conversationId===item.id?"border-[#d7b45e]/40 bg-[#d7b45e]/10 text-[#f0d99e]":"border-white/[0.07] bg-white/[0.025] text-slate-300 hover:border-white/20 hover:bg-white/[0.05]")}><span className="min-w-0 truncate">{item.title}</span><span className="shrink-0 text-[10px] text-slate-500">{new Date(item.updated_at).toLocaleDateString()}</span></button>)}
+            {(historyResults ?? conversations).map((item)=><button key={item.id} type="button" onClick={()=>{void openConversation(item);setHistoryOpen(false);setHistoryQuery("");}} aria-pressed={conversationId===item.id} className={"flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-sm transition "+(conversationId===item.id?"border-[#d7b45e]/40 bg-[#d7b45e]/10 text-[#f0d99e]":"border-white/[0.07] bg-white/[0.025] text-slate-300 hover:border-white/20 hover:bg-white/[0.05]")}><span className="min-w-0 truncate">{item.title}</span><span className="shrink-0 text-[10px] text-slate-500">{new Date(item.updated_at).toLocaleDateString()}</span></button>)}
             {!historyLoading&&conversations.length===0&&<p className="py-5 text-center text-xs text-slate-500">Ainda não existem conversas guardadas.</p>}
-            {!historyLoading&&conversations.length>0&&conversations.filter((item)=>item.title.toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase())).length===0&&<p className="py-5 text-center text-xs text-slate-500">Nenhuma conversa encontrada.</p>}
+            {historySearchLoading&&<p className="py-3 text-center text-xs text-slate-500">A procurar nas conversas…</p>}{!historyLoading&&!historySearchLoading&&(historyResults ?? conversations).length===0&&conversations.length>0&&<p className="py-5 text-center text-xs text-slate-500">Nenhuma conversa encontrada.</p>}
           </div>
         </section>}
       </header>
