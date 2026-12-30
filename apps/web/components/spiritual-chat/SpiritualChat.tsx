@@ -182,12 +182,11 @@ export default function SpiritualChat() {
     let finalResponse = local;
     let responseSource: "local" | "ai" = "local";
     let activeConversationId = conversationId;
+    const organizationId = selectedOrganizationId.trim();
 
     try {
       // Never infer institutional scope from membership count. Personal chat stays the default;
       // organization context is sent only after an explicit selection in the UI.
-      const organizationId = selectedOrganizationId.trim();
-
       // Every authenticated RESA/ZION user can use personal spiritual AI.
       // An organization is optional and is sent only when explicitly selected/available.
         const generated = await resaRequest<{ content: string; references?: string[]; provider?: string }>(
