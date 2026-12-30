@@ -216,9 +216,21 @@ export class AiController {
         .map((record) => ({ record, relevance: score([record.title, record.summary ?? "", ...record.tags, ...record.bibleReferences].join(" ")) }))
         .filter((entry) => entry.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 4);
       if (matches.length) {
+        // Expand a small number of explicitly related records so a topic can
+        // draw on connected doctrine/history/manual sources without loading the
+        // entire catalogue into every model request.
+        const relatedIds = [...new Set(matches.flatMap(({ record }) => record.relatedContentIds))]
+          .filter((id) => !matches.some(({ record }) => record.id === id)).slice(0, 2);
+        const relatedRecords = await Promise.all(relatedIds.map(async (id) => {
+          try { return await this.canon.get(token, id); } catch { return null; }
+        }));
+        const selectedRecords = [
+          ...matches.map(({ record }) => record),
+          ...relatedRecords.filter((record) => record?.status === "published"),
+        ];
         sections.push("ZION ADVENTIST CANONICAL SOURCES (retrieved from the platform repository):");
-        for (const { record } of matches) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\n"));
-        sections.push("These are repository records and summaries, not full document text. Do not claim to have read sections that were not retrieved. Distinguish summary from original wording.");
+        for (const record of selectedRecords) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\n"));
+        sections.push("These are repository records and summaries, not full document text. Related records were included only when explicitly linked in the repository. Do not claim to have read sections that were not retrieved. Distinguish summary from original wording.");
       }
     } catch { sections.push("ZION canonical repository unavailable for this request; do not claim to have consulted it."); }
     if (/(licao|sabatina|classe biblica|estudo desta semana)/i.test(normalize(prompt))) {
