@@ -8,6 +8,8 @@ describe("AiController.chat", () => {
   let controller: AiController;
 
   beforeEach(() => {
+    process.env.AI_FREE_MODE = "true";
+    process.env.AI_FREE_PROVIDER = "cloudflare-workers-ai";
     jest.clearAllMocks();
     controller = new AiController(identity as any, db as any, spiritualAi as any);
     identity.getCurrentUser.mockResolvedValue({ id: "user-1", email: "member@example.test" });
