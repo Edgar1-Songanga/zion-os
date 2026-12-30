@@ -13,13 +13,24 @@ type OrganizationMembership = { id: string; status: string; organization: { id: 
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
 function renderInline(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
-    part.startsWith("**") && part.endsWith("**")
-      ? <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>
-      : <span key={index}>{part}</span>,
-  );
+  const tokenPattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  return text.split(tokenPattern).filter(Boolean).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith("\x60") && part.endsWith("\x60")) {
+      return <code key={index} className="rounded-md border border-white/10 bg-black/20 px-1.5 py-0.5 text-[0.92em]">{part.slice(1, -1)}</code>;
+    }
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link) {
+      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="font-medium text-[#e5bd63] underline decoration-[#e5bd63]/40 underline-offset-4 hover:decoration-current">{link[1]}</a>;
+    }
+    return <span key={index}>{part}</span>;
+  });
 }
-
 function renderAnswer(content: string) {
   const lines = content.replace(/\r/g, "").split("\n");
   const blocks: React.ReactNode[] = [];
@@ -67,7 +78,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [messages, setMessages] = useState<StoredMessage[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
-  const [persistenceStatus, setPersistenceStatus] = useState<"loading" | "saved" | "local">("loading");
+  const [persistenceStatus, setPersistenceStatus] = useState<"loading" | "saved" | "local" | "ready">("loading");
   const [memberships, setMemberships] = useState<OrganizationMembership[]>([]);
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [aiNotice, setAiNotice] = useState<string | null>(null);
@@ -366,7 +377,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setPassageNotice(null);setAiNotice(null);setMessage("");setHistoryOpen(false);setPersistenceStatus("saved");}} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#d7b45e]/35 hover:bg-[#d7b45e]/[0.08] hover:text-[#f3d98d]">
+            <button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setPassageNotice(null);setAiNotice(null);setMessage("");setHistoryOpen(false);setPersistenceStatus("ready");}} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-[#d7b45e]/35 hover:bg-[#d7b45e]/[0.08] hover:text-[#f3d98d]">
               <span className="text-base leading-none">＋</span><span className="hidden sm:inline">Nova conversa</span><span className="sm:hidden">Nova</span>
             </button>
             <button type="button" onClick={()=>setHistoryOpen((open)=>!open)} aria-expanded={historyOpen} aria-controls="zion-spiritual-history" className={"inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition "+(historyOpen?"border-[#d7b45e]/40 bg-[#d7b45e]/[0.12] text-[#f3d98d]":"border-white/10 bg-white/[0.045] text-slate-300 hover:border-white/20 hover:bg-white/[0.07]")}>
@@ -377,7 +388,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-2"><span className={"h-1.5 w-1.5 rounded-full "+(loading?"animate-pulse bg-amber-300":"bg-emerald-400")} />{loading?"A preparar resposta":"Pronto para conversar"}</span>
           <span className="hidden text-slate-700 sm:inline">•</span>
-          <span>{persistenceStatus==="loading"||historyLoading?"A sincronizar histórico…":persistenceStatus==="saved"?"Histórico associado à tua conta":"Esta conversa ainda não foi sincronizada"}</span>
+          <span>{persistenceStatus==="loading"||historyLoading?"A sincronizar histórico…":persistenceStatus==="saved"?"Histórico associado à tua conta":persistenceStatus==="ready"?"Nova conversa · ainda sem mensagens":"Esta conversa ainda não foi sincronizada"}</span>
         </div>
 
         {historyOpen&&<section id="zion-spiritual-history" className="mt-5 rounded-2xl border border-white/10 bg-[#0b121e]/95 p-4 shadow-2xl backdrop-blur-2xl" aria-label="Histórico privado de conversas">
@@ -437,7 +448,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
         </main>
       </div>
 
-      {memberships.length>0&&<div className="relative border-t border-white/[0.07] px-4 py-3 sm:px-7"><label className="block text-xs text-slate-400">Âmbito da conversa<select value={selectedOrganizationId} onChange={(event)=>{const nextScope=event.target.value;if(nextScope!==selectedOrganizationId){setSelectedOrganizationId(nextScope);setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setPassageNotice(null);setAiNotice(null);setMessage("");setHistoryOpen(false);setHistoryQuery("");setHistoryResults(null);setPersistenceStatus("saved");}}} className="mt-2 w-full max-w-md rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-white"><option value="">Conversa pessoal · privada</option>{memberships.map((membership)=>membership.organization&&<option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>)}</select><span className="mt-1 block text-[10px] text-slate-500">A conversa pessoal é a opção predefinida. Só é usado contexto institucional quando o seleccionas.</span></label></div>}
+      {memberships.length>0&&<div className="relative border-t border-white/[0.07] px-4 py-3 sm:px-7"><label className="block text-xs text-slate-400">Âmbito da conversa<select value={selectedOrganizationId} onChange={(event)=>{const nextScope=event.target.value;if(nextScope!==selectedOrganizationId){setSelectedOrganizationId(nextScope);setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setPassageNotice(null);setAiNotice(null);setMessage("");setHistoryOpen(false);setHistoryQuery("");setHistoryResults(null);setPersistenceStatus("ready");}}} className="mt-2 w-full max-w-md rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-white"><option value="">Conversa pessoal · privada</option>{memberships.map((membership)=>membership.organization&&<option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>)}</select><span className="mt-1 block text-[10px] text-slate-500">A conversa pessoal é a opção predefinida. Só é usado contexto institucional quando o seleccionas.</span></label></div>}
 
       <form onSubmit={(event)=>send(event)} className="relative border-t border-white/[0.08] bg-[#070b13]/95 p-3 backdrop-blur-2xl sm:p-5">
         <div className="mx-auto max-w-4xl">
