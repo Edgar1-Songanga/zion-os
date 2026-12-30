@@ -43,7 +43,7 @@ export class AiController {
 
     // Fail closed until a verified zero-cost inference provider is configured.
     // This prevents accidental calls to a metered fallback provider.
-    if (process.env.AI_FREE_MODE !== "true") {
+    if (process.env.AI_FREE_MODE !== "true" || process.env.AI_FREE_PROVIDER !== "cloudflare-workers-ai") {
       throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
     }
 
