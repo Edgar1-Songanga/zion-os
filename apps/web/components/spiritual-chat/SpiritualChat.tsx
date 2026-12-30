@@ -127,24 +127,26 @@ export default function SpiritualChat() {
           found: true,
         };
         responseSource = "ai";
-      } else if (!local.found) {
+      } else {
         setAiNotice(availableMemberships.length > 1
-          ? "Seleciona a organização em que estás a atuar para permitir que a IA responda com as permissões corretas."
-          : "A pesquisa local não encontrou uma resposta fundamentada e a consulta à IA requer uma organização ativa e autorizada.");
-        setResponse({
-          ...local,
-          answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização activa e autorizada.",
-        });
-        return;
+          ? "A resposta apresentada vem da pesquisa local. Seleciona a organização em que estás a atuar para activar também a assistência da IA."
+          : "A resposta apresentada vem da pesquisa local. A assistência ampliada por IA requer uma associação institucional activa e autorizada.");
+        if (!local.found) {
+          setResponse({
+            ...local,
+            answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização activa e autorizada.",
+          });
+          return;
+        }
       }
       setResponse(finalResponse);
       setMessages((current) => [...current, {
-        id: "local-user-" + Date.now(),
+        id: "local-user-" + crypto.randomUUID(),
         role: "user",
         content: question,
         created_at: new Date().toISOString(),
       }, {
-        id: "local-assistant-" + Date.now(),
+        id: "local-assistant-" + crypto.randomUUID(),
         role: "assistant",
         content: finalResponse.answer,
         payload: { response: finalResponse, source: responseSource },
