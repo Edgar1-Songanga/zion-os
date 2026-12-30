@@ -1,22 +1,50 @@
 import { ForbiddenException } from "@nestjs/common";
 import { AiController } from "./ai.controller";
+import { AdventistCanonService } from "../spiritual/adventist/adventist-canon.service";
+import { SabbathSchoolService } from "../spiritual/adventist/sabbath-school.service";
 
 describe("AiController.chat", () => {
   const identity = { getCurrentUser: jest.fn() };
   const db = { get: jest.fn() };
   const spiritualAi = { enhance: jest.fn() };
   const bible = { search: jest.fn() };
+  const canon = { list: jest.fn() };
+  const sabbathSchool = { list: jest.fn() };
   let controller: AiController;
 
   beforeEach(() => {
     process.env.AI_FREE_MODE = "true";
     process.env.AI_FREE_PROVIDER = "cloudflare-workers-ai";
     jest.clearAllMocks();
-    controller = new AiController(identity as any, db as any, spiritualAi as any, bible as any);
+    controller = new AiController(identity as any, db as any, spiritualAi as any, bible as any, canon as any, sabbathSchool as any);
     identity.getCurrentUser.mockResolvedValue({ id: "user-1", email: "member@example.test" });
     db.get.mockResolvedValue([{ id: "membership-1", organization_id: "church-1", role_id: "role-1", roles: { key: "member", name: "Member" } }]);
     spiritualAi.enhance.mockResolvedValue({ content: "Resposta", references: [], provider: "test" });
     bible.search.mockResolvedValue([]);
+    canon.list.mockResolvedValue([]);
+    sabbathSchool.list.mockResolvedValue([]);
+  });
+
+  it("retrieves published Portuguese Adventist canonical sources from the platform and forwards them to the AI", async () => {
+    canon.list.mockResolvedValue([{ id: "belief-1", type: "fundamental_belief", title: "A Bíblia", summary: "A Bíblia é a norma de fé.", status: "published", language: "pt", source: { id: "gc", title: "Igreja Adventista", url: "https://www.adventist.org/beliefs/", authority: "general_conference", language: "pt", rights: "public_reference" }, bibleReferences: ["2 Timóteo 3:16"], tags: ["bíblia", "escrituras"], relatedContentIds: [] }]);
+    await controller.chat("Bearer valid-token", { prompt: "Explica a Bíblia e as Escrituras." });
+    expect(canon.list).toHaveBeenCalledWith("valid-token", undefined, "pt");
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({ systemContext: expect.stringContaining("ZION ADVENTIST CANONICAL SOURCES") }));
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({ systemContext: expect.stringContaining("A Bíblia é a norma de fé.") }));
+  });
+
+  it("retrieves relevant Sabbath School lessons from the platform when the user asks about the lesson", async () => {
+    sabbathSchool.list.mockResolvedValue([{ id: "lesson-1", quarter: "Q4", year: 2026, lessonNumber: 4, title: "A esperança em Cristo", language: "pt", memoryVerseReference: "Romanos 15:13", bibleReferences: ["Romanos 15:13"], dailySections: [{ day: "Domingo", title: "Esperança", summary: "Esperança em Cristo." }], discussionQuestions: ["Como cultivar esperança?"], sourceUrl: "https://example.org/lesson", rights: "public_reference" }]);
+    await controller.chat("Bearer valid-token", { prompt: "Ajuda-me a compreender a lição da Escola Sabatina sobre esperança." });
+    expect(sabbathSchool.list).toHaveBeenCalledWith("valid-token", { language: "pt" });
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({ systemContext: expect.stringContaining("SABBATH SCHOOL LESSONS") }));
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({ systemContext: expect.stringContaining("A esperança em Cristo") }));
+  });
+
+  it("continues safely when the platform canonical source repository is unavailable", async () => {
+    canon.list.mockRejectedValue(new Error("source repository unavailable"));
+    await controller.chat("Bearer valid-token", { prompt: "Explica as crenças fundamentais da Igreja." });
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({ systemContext: expect.stringContaining("ZION canonical repository unavailable") }));
   });
 
   it("validates active membership before forwarding a prompt", async () => {
