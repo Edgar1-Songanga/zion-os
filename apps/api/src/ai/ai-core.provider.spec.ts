@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import { AiCoreProvider } from "./ai-core.provider";
 
 describe("AiCoreProvider", () => {
@@ -24,6 +25,28 @@ describe("AiCoreProvider", () => {
     expect(body.input).not.toContain("Não inventes referências bíblicas.");
     expect(result.content).toBe("Resposta fundamentada.");
     expect(result.references).toEqual([]);
+  });
+
+  it("logs upstream HTTP failures without logging prompts or credentials", async () => {
+    const log = jest.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    jest.spyOn(global, "fetch").mockResolvedValue({ ok: false, status: 503, text: async () => "private upstream body" } as Response);
+    await expect(new AiCoreProvider().generate({ tenantId: "church-1", prompt: "PRIVATE USER PROMPT" })).rejects.toThrow("HTTP 503");
+    expect(log).toHaveBeenCalledTimes(1);
+    const event = JSON.parse(String(log.mock.calls[0][0]));
+    expect(event).toMatchObject({ event: "AI_CORE_UPSTREAM_HTTP_ERROR", statusCode: 503 });
+    expect(JSON.stringify(event)).not.toContain("PRIVATE USER PROMPT");
+    expect(JSON.stringify(event)).not.toContain("private upstream body");
+  });
+
+  it("logs network failures with a correlation ID and no request content", async () => {
+    const log = jest.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    jest.spyOn(global, "fetch").mockRejectedValue(new TypeError("socket failure"));
+    await expect(new AiCoreProvider().generate({ tenantId: "church-1", prompt: "PRIVATE USER PROMPT" })).rejects.toThrow("socket failure");
+    expect(log).toHaveBeenCalledTimes(1);
+    const event = JSON.parse(String(log.mock.calls[0][0]));
+    expect(event).toMatchObject({ event: "AI_CORE_UPSTREAM_FAILURE", failureType: "network_or_response", errorName: "TypeError" });
+    expect(event.correlationId).toBeTruthy();
+    expect(JSON.stringify(event)).not.toContain("PRIVATE USER PROMPT");
   });
 
   it("fails closed when tenant context is missing", async () => {
