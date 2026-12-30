@@ -13,7 +13,7 @@ type OrganizationMembership = { id: string; status: string; organization: { id: 
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
 function renderInline(text: string) {
-  return text.split(/(\\*\\*[^*]+\\*\\*)/g).map((part, index) =>
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
     part.startsWith("**") && part.endsWith("**")
       ? <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>
       : <span key={index}>{part}</span>,
