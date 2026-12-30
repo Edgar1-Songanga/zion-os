@@ -76,7 +76,7 @@ export default function SpiritualChat() {
         if (activeMemberships.length === 1) setSelectedOrganizationId(activeMemberships[0].organization!.id);
       })
       .catch(() => {
-        if (active) setAiNotice("Não foi possível validar a tua organização. A pesquisa local continua disponível.");
+        // Institutional context is optional. Personal spiritual chat remains available.
       });
     return () => { active = false; };
   }, []);
@@ -139,9 +139,8 @@ export default function SpiritualChat() {
       const availableMemberships = memberships.filter((item) => item.organization?.id);
       const organizationId = selectedOrganizationId || (availableMemberships.length === 1 ? availableMemberships[0].organization!.id : "");
 
-      {
-        // Use the AI assistant for every question when an authorized organization
-        // is selected; local knowledge remains the safe fallback if inference fails.
+      // Every authenticated RESA/ZION user can use personal spiritual AI.
+      // An organization is optional and is sent only when explicitly selected/available.
         const generated = await resaRequest<{ content: string; references?: string[]; provider?: string }>(
           "/v1/ai/chat",
           {
@@ -164,7 +163,7 @@ export default function SpiritualChat() {
           references: Array.isArray(generated.references) ? generated.references : [],
           found: true,
         };
-        responseSource = "ai";
+      responseSource = "ai";
 
       setResponse(finalResponse);
       setMessages((current) => [...current, {
