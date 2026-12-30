@@ -12,62 +12,131 @@ type Conversation = { id: string; title: string; organization_id: string | null;
 type OrganizationMembership = { id: string; status: string; organization: { id: string; name: string } | null };
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
+function CodeSnippet({ language, code }: { language: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <div className="my-4 overflow-hidden rounded-xl border border-white/10 bg-[#080b12] text-left">
+      <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.035] px-3 py-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{language || "Código"}</span>
+        <button type="button" onClick={() => void copyCode()} className="rounded-md border border-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-[#d7b45e]/40 hover:text-[#f1d99b]" aria-label="Copiar bloco de código">{copied ? "Copiado" : "Copiar código"}</button>
+      </div>
+      <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:text-[13px]"><code>{code}</code></pre>
+    </div>
+  );
+}
+
 function renderInline(text: string) {
-  const tokenPattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  const tokenPattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<]+)/g;
   return text.split(tokenPattern).filter(Boolean).map((part, index) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith("*") && part.endsWith("*")) {
-      return <em key={index}>{part.slice(1, -1)}</em>;
-    }
-    if (part.startsWith("\x60") && part.endsWith("\x60")) {
-      return <code key={index} className="rounded-md border border-white/10 bg-black/20 px-1.5 py-0.5 text-[0.92em]">{part.slice(1, -1)}</code>;
-    }
-    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-    if (link) {
-      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="font-medium text-[#e5bd63] underline decoration-[#e5bd63]/40 underline-offset-4 hover:decoration-current">{link[1]}</a>;
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+    if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
+    if (part.startsWith("\x60") && part.endsWith("\x60")) return <code key={index} className="rounded-md border border-white/10 bg-black/20 px-1.5 py-0.5 text-[0.92em]">{part.slice(1, -1)}</code>;
+    const markdownLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    const bareUrl = part.match(/^https?:\/\/[^\s<]+$/);
+    const href = markdownLink?.[2] ?? bareUrl?.[0];
+    if (href) {
+      try {
+        const parsed = new URL(href);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return <a key={index} href={parsed.href} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-medium text-[#e5bd63] underline decoration-[#e5bd63]/40 underline-offset-4 hover:decoration-current">{markdownLink?.[1] ?? href}</a>;
+        }
+      } catch { /* Render malformed URLs as plain text. */ }
     }
     return <span key={index}>{part}</span>;
   });
 }
+
 function renderAnswer(content: string) {
   const lines = content.replace(/\r/g, "").split("\n");
   const blocks: React.ReactNode[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
-  const flushList = () => {
-    if (!list) return;
-    const current = list;
-    blocks.push(current.ordered
-      ? <ol key={"list-" + blocks.length} className="my-3 list-decimal space-y-2 pl-5 marker:text-[#d7b45e]">{current.items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ol>
-      : <ul key={"list-" + blocks.length} className="my-3 list-disc space-y-2 pl-5 marker:text-[#d7b45e]">{current.items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ul>);
-    list = null;
-  };
-  lines.forEach((raw, index) => {
-    const line = raw.trim();
-    if (!line) { flushList(); return; }
-    const bullet = line.match(/^[-*]\s+(.+)$/);
-    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
-    if (bullet || numbered) {
-      const ordered = Boolean(numbered);
-      if (list && list.ordered !== ordered) flushList();
-      if (!list) list = { ordered, items: [] };
-      list.items.push((bullet ?? numbered)![1]);
-      return;
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index].trim();
+    if (!line) { index += 1; continue; }
+
+    if (line.startsWith("\x60\x60\x60")) {
+      const language = line.slice(3).trim().split(/\s+/)[0] ?? "";
+      const codeLines: string[] = [];
+      index += 1;
+      while (index < lines.length && !lines[index].trim().startsWith("\x60\x60\x60")) {
+        codeLines.push(lines[index]);
+        index += 1;
+      }
+      if (index < lines.length) index += 1;
+      blocks.push(<CodeSnippet key={"code-" + blocks.length} language={language} code={codeLines.join("\n")} />);
+      continue;
     }
-    flushList();
+
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
     if (heading) {
       const Tag = heading[1].length === 1 ? "h3" : "h4";
       blocks.push(<Tag key={"heading-" + index} className="mb-2 mt-5 text-base font-semibold tracking-tight text-[#f1d99b] first:mt-0">{renderInline(heading[2])}</Tag>);
-      return;
+      index += 1;
+      continue;
     }
-    blocks.push(<p key={"paragraph-" + index} className="mb-3 last:mb-0">{renderInline(line)}</p>);
-  });
-  flushList();
+    if (/^(---+|___+|\*\*\*+)$/.test(line)) {
+      blocks.push(<hr key={"rule-" + index} className="my-5 border-white/10" />);
+      index += 1;
+      continue;
+    }
+    if (line.startsWith(">")) {
+      const quote: string[] = [];
+      while (index < lines.length && lines[index].trim().startsWith(">")) {
+        quote.push(lines[index].trim().replace(/^>\s?/, ""));
+        index += 1;
+      }
+      blocks.push(<blockquote key={"quote-" + index} className="my-4 border-l-2 border-[#d7b45e]/60 pl-4 text-slate-300">{quote.map((part, i) => <p key={i} className="mb-2 last:mb-0">{renderInline(part)}</p>)}</blockquote>);
+      continue;
+    }
+
+    const isBullet = /^[-*+]\s+/.test(line), isNumbered = /^\d+[.)]\s+/.test(line);
+    if (isBullet || isNumbered) {
+      const ordered = isNumbered, items: string[] = [];
+      while (index < lines.length) {
+        const candidate = lines[index].trim();
+        const match = ordered ? candidate.match(/^\d+[.)]\s+(.+)$/) : candidate.match(/^[-*+]\s+(.+)$/);
+        if (!match) break;
+        items.push(match[1]);
+        index += 1;
+      }
+      blocks.push(ordered
+        ? <ol key={"list-" + index} className="my-3 list-decimal space-y-2 pl-5 marker:text-[#d7b45e]">{items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ol>
+        : <ul key={"list-" + index} className="my-3 list-disc space-y-2 pl-5 marker:text-[#d7b45e]">{items.map((item, i) => <li key={i} className="pl-1">{renderInline(item)}</li>)}</ul>);
+      continue;
+    }
+
+    const isTableRow = (value: string) => value.trim().startsWith("|") && value.trim().endsWith("|");
+    if (isTableRow(line) && index + 1 < lines.length && /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(lines[index + 1].trim())) {
+      const cells = (value: string) => value.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+      const headers = cells(line);
+      index += 2;
+      const rows: string[][] = [];
+      while (index < lines.length && isTableRow(lines[index])) { rows.push(cells(lines[index])); index += 1; }
+      blocks.push(<div key={"table-" + index} className="my-4 overflow-x-auto rounded-xl border border-white/10"><table className="w-full min-w-[360px] border-collapse text-left text-xs"><thead className="bg-white/[0.05]"><tr>{headers.map((cell, i) => <th key={i} className="border-b border-white/10 px-3 py-2.5 font-semibold text-[#f1d99b]">{renderInline(cell)}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={rowIndex} className="even:bg-white/[0.025]">{headers.map((_, cellIndex) => <td key={cellIndex} className="border-b border-white/[0.06] px-3 py-2.5 align-top text-slate-200">{renderInline(row[cellIndex] ?? "")}</td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
+
+    const paragraph = [line];
+    index += 1;
+    while (index < lines.length) {
+      const next = lines[index].trim();
+      if (!next || /^#{1,3}\s+/.test(next) || next.startsWith("\x60\x60\x60") || next.startsWith(">") || /^[-*+]\s+/.test(next) || /^\d+[.)]\s+/.test(next) || /^(---+|___+|\*\*\*+)$/.test(next) || isTableRow(next)) break;
+      paragraph.push(next);
+      index += 1;
+    }
+    blocks.push(<p key={"paragraph-" + index} className="mb-3 last:mb-0">{renderInline(paragraph.join(" "))}</p>);
+  }
   return blocks;
 }
-
 export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidian" | "minimal" }) {
   const [message, setMessage] = useState("");
   const [response, setResponse] = useState<SpiritualResponse | null>(null);
