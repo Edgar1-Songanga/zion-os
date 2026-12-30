@@ -1,4 +1,4 @@
-import { SpiritualAiService } from "./spiritual-ai.service";
+import { SpiritualAiService, routeSpiritualRequest } from "./spiritual-ai.service";
 import { AiOrchestrator, type AiRequest } from "./ai.orchestrator";
 
 describe("SpiritualAiService", () => {
