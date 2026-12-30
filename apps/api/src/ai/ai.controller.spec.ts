@@ -100,4 +100,21 @@ describe("AiController.chat", () => {
     }));
   });
 
+
+  it("recognizes multiword Bible book names and verse ranges", async () => {
+    bible.search.mockResolvedValue([{
+      reference: { book: "1 Corinthians", chapter: 13, verseStart: 4, verseEnd: 7 },
+      text: "O amor é paciente...",
+      translation: "almeida-livre",
+      relevance: 1,
+    }]);
+
+    await controller.chat("Bearer valid-token", { prompt: "Explica 1 Coríntios 13:4-7." });
+
+    expect(bible.search).toHaveBeenCalledWith("1 Coríntios 13:4-7", "almeida-livre");
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      canonicalReferences: ["1 Corinthians 13:4-7"],
+    }));
+  });
+
 });
