@@ -93,7 +93,12 @@ const stopWords = new Set([
 export function searchKnowledge(query: string): KnowledgeItem | undefined {
   const normalizedQuery = normalize(query);
   if (!normalizedQuery) return undefined;
-  const queryTokens = normalizedQuery.split(" ").filter((token) => token.length > 1 && !stopWords.has(token));
+
+  // Numeric fragments in Bible references (e.g. the "16" in João 3:16)
+  // must never create a match against an unrelated passage such as Lucas 4:16.
+  const queryTokens = normalizedQuery
+    .split(" ")
+    .filter((token) => token.length > 1 && !/^\d+$/.test(token) && !stopWords.has(token));
   if (!queryTokens.length) return undefined;
 
   const ranked = knowledgeBase.map((item) => {
@@ -111,5 +116,7 @@ export function searchKnowledge(query: string): KnowledgeItem | undefined {
     return { item, score };
   }).sort((a, b) => b.score - a.score);
 
-  return ranked[0]?.score > 0 ? ranked[0].item : undefined;
+  // A weak incidental overlap is not enough to answer a user's question.
+  // Require at least one strong title/keyword match before using local content.
+  return ranked[0]?.score >= 4 ? ranked[0].item : undefined;
 }
