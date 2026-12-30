@@ -47,6 +47,12 @@ export class SpiritualAiService {
         "Do not fabricate Bible text, doctrine, official statements, or source citations.",
       ].filter(Boolean).join("\n"),
     });
-    return { ...result, canonicalReferences: references };
+    // When the platform supplied verified canonical references, never expose
+    // additional model-generated citations as if they were independently verified.
+    return {
+      ...result,
+      ...(request.canonicalReferences?.length ? { references } : {}),
+      canonicalReferences: references,
+    };
   }
 }
