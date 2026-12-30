@@ -74,7 +74,7 @@ export default function SpiritualChat() {
         if (!active) return;
         const activeMemberships = (context.memberships ?? []).filter((item) => item.status === "ACTIVE" && item.organization?.id);
         setMemberships(activeMemberships);
-        if (activeMemberships.length === 1) setSelectedOrganizationId(activeMemberships[0].organization!.id);
+        // Personal context is the default; institutional scope requires an explicit choice.
       })
       .catch(() => {
         // Institutional context is optional. Personal spiritual chat remains available.
@@ -332,7 +332,7 @@ export default function SpiritualChat() {
         </main>
       </div>
 
-      {memberships.length>1&&<div className="relative border-t border-white/[0.07] px-4 py-3 sm:px-7"><label className="block text-xs text-slate-400">Contexto institucional opcional<select value={selectedOrganizationId} onChange={(event)=>setSelectedOrganizationId(event.target.value)} className="mt-2 w-full max-w-md rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-white"><option value="">Conversa pessoal</option>{memberships.map((membership)=>membership.organization&&<option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>)}</select></label></div>}
+      {memberships.length>0&&<div className="relative border-t border-white/[0.07] px-4 py-3 sm:px-7"><label className="block text-xs text-slate-400">Âmbito da conversa<select value={selectedOrganizationId} onChange={(event)=>setSelectedOrganizationId(event.target.value)} className="mt-2 w-full max-w-md rounded-xl border border-white/10 bg-[#111923] p-3 text-sm text-white"><option value="">Conversa pessoal · privada</option>{memberships.map((membership)=>membership.organization&&<option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>)}</select><span className="mt-1 block text-[10px] text-slate-500">A conversa pessoal é a opção predefinida. Só é usado contexto institucional quando o seleccionas.</span></label></div>}
 
       <form onSubmit={(event)=>send(event)} className="relative border-t border-white/[0.08] bg-[#070b13]/95 p-3 backdrop-blur-2xl sm:p-5">
         <div className="mx-auto max-w-4xl">
