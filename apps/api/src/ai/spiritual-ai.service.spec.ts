@@ -5,7 +5,7 @@ describe("SpiritualAiService", () => {
   const makeAi = () => ({
     generate: jest.fn(async (_request: AiRequest) => ({
       content: "João 3:16 apresenta o amor de Deus.",
-      references: ["João 3:16"],
+      references: ["João 3:16", "Mateus 5:1"],
       provider: "test-provider",
     })),
   });
@@ -20,6 +20,7 @@ describe("SpiritualAiService", () => {
     });
 
     expect(result.canonicalReferences).toEqual(["João 3:16", "Romanos 5:8"]);
+    expect(result.references).toEqual(["João 3:16", "Romanos 5:8"]);
     expect(ai.generate).toHaveBeenCalledWith(
       expect.objectContaining({
         prompt: "Explica João 3:16.",
