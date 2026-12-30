@@ -226,7 +226,7 @@ export class AiController {
         }));
         const selectedRecords = [
           ...matches.map(({ record }) => record),
-          ...relatedRecords.filter((record) => record?.status === "published"),
+          ...relatedRecords.filter((record): record is NonNullable<typeof record> => record !== null && record.status === "published"),
         ];
         sections.push("ZION ADVENTIST CANONICAL SOURCES (retrieved from the platform repository):");
         for (const record of selectedRecords) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\n"));
