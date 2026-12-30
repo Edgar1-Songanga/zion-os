@@ -5,16 +5,18 @@ describe("AiController.chat", () => {
   const identity = { getCurrentUser: jest.fn() };
   const db = { get: jest.fn() };
   const spiritualAi = { enhance: jest.fn() };
+  const bible = { search: jest.fn() };
   let controller: AiController;
 
   beforeEach(() => {
     process.env.AI_FREE_MODE = "true";
     process.env.AI_FREE_PROVIDER = "cloudflare-workers-ai";
     jest.clearAllMocks();
-    controller = new AiController(identity as any, db as any, spiritualAi as any);
+    controller = new AiController(identity as any, db as any, spiritualAi as any, bible as any);
     identity.getCurrentUser.mockResolvedValue({ id: "user-1", email: "member@example.test" });
     db.get.mockResolvedValue([{ id: "membership-1", organization_id: "church-1", role_id: "role-1", roles: { key: "member", name: "Member" } }]);
     spiritualAi.enhance.mockResolvedValue({ content: "Resposta", references: [], provider: "test" });
+    bible.search.mockResolvedValue([]);
   });
 
   it("validates active membership before forwarding a prompt", async () => {
