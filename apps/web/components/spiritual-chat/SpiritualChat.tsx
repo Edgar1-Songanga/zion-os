@@ -91,7 +91,29 @@ export default function SpiritualChat() {
       setMessages(result.items ?? []);
       const lastAssistant = [...(result.items ?? [])].reverse().find((item) => item.role === "assistant");
       const savedResponse = lastAssistant?.payload?.response as SpiritualResponse | undefined;
-      if (savedResponse?.answer) setResponse(savedResponse);
+      if (savedResponse?.answer) {
+        setResponse(savedResponse);
+        const references = Array.isArray(savedResponse.references) ? savedResponse.references.slice(0, 4) : [];
+        if (references.length) {
+          const passageResults = await Promise.allSettled(
+            references.map(async (reference) => {
+              const found = await resaRequest<BiblePassage[]>(
+                `/v1/spiritual/bible/search?q=${encodeURIComponent(reference)}&translation=almeida-livre`,
+              );
+              return found[0];
+            }),
+          );
+          const availablePassages = passageResults.flatMap((entry) => {
+            if (entry.status !== "fulfilled") return [];
+            const passage = entry.value;
+            return passage && (passage.text || passage.verses?.length) ? [passage] : [];
+          });
+          setPassages(availablePassages);
+          if (!availablePassages.length) {
+            setPassageNotice("As referências foram guardadas, mas o texto bíblico não está disponível neste momento.");
+          }
+        }
+      }
       setPersistenceStatus("saved");
     } catch {
       setPersistenceStatus("local");
