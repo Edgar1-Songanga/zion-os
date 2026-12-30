@@ -1,17 +1,61 @@
 import { Injectable } from "@nestjs/common";
 import { AiOrchestrator, type AiRequest } from "./ai.orchestrator";
 
+type SpiritualRoute =
+  | "exact_scripture" | "bible_interpretation" | "adventist_doctrine"
+  | "prayer" | "spiritual_practice" | "emotional_support"
+  | "relationships_and_family" | "ethics_and_decisions"
+  | "conversational_follow_up" | "general_question";
+
+function routeSpiritualRequest(prompt: string, hasConversationContext: boolean): SpiritualRoute {
+  const value = prompt.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim();
+  const hasReference = /\\b[1-3]?\\s*[a-z]{2,}\\s+\\d{1,3}\\s*:\\s*\\d{1,3}/i.test(value);
+  if (hasReference) return "exact_scripture";
+  if (/\\b(crenca fundamental|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\\b/.test(value)) return "adventist_doctrine";
+  if (/\\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\\b/.test(value)) return "bible_interpretation";
+  if (/\\b(orar|oracao|interceder|pedido de oracao|como falar com deus)\\b/.test(value)) return "prayer";
+  if (/\\b(devocional|meditar|reflexao espiritual|habito espiritual|crescimento espiritual|discipulado|fe no dia a dia)\\b/.test(value)) return "spiritual_practice";
+  if (/\\b(ansioso|ansiedade|medo|triste|solidao|desanimado|desesperado|luto|sofrimento|culpa|perdoar a mim|sem esperanca|estou a sofrer)\\b/.test(value)) return "emotional_support";
+  if (/\\b(casamento|namoro|familia|filhos|pais|amizade|conflito|relacionamento|traicao|divorcio)\\b/.test(value)) return "relationships_and_family";
+  if (/\\b(decidir|decisao|certo ou errado|etica|honestidade|tentacao|mentir|justica|consciencia)\\b/.test(value)) return "ethics_and_decisions";
+  if (hasConversationContext && value.split(/\\s+/).filter(Boolean).length <= 9 &&
+      /^(e |mas |entao|por que|porque|como assim|explica|continua|e na pratica|o que queres dizer|isso|essa|nesse caso|podes aprofundar)/.test(value)) {
+    return "conversational_follow_up";
+  }
+  return "general_question";
+}
+
+function spiritualRoutingPolicy(route: SpiritualRoute): string {
+  const policies: Record<SpiritualRoute, string> = {
+    exact_scripture: "EXACT SCRIPTURE ROUTE: Explain the exact requested reference first, using retrieved canonical passage text when supplied. Explain immediate literary and historical context, key meaning and practical implication. Never replace it with a more familiar verse. If the text was not retrieved, disclose that and do not reconstruct it.",
+    bible_interpretation: "BIBLE ROUTE: Answer the actual biblical question, identify relevant passages only when genuinely relevant, distinguish the text from interpretation, and explain context. Do not force an Adventist doctrinal answer unless the user asks for that perspective or it is essential to the question.",
+    adventist_doctrine: "ADVENTIST DOCTRINE ROUTE: Explain the relevant Seventh-day Adventist teaching accurately and fairly. Distinguish official belief statements from personal interpretation and other Christian views. Do not invent official wording or references.",
+    prayer: "PRAYER ROUTE: Respond warmly and practically. Offer a short prayer only when appropriate; do not assume the user wants the assistant to pray or turn every answer into a prayer.",
+    spiritual_practice: "SPIRITUAL PRACTICE ROUTE: Give realistic, actionable spiritual guidance grounded in Scripture where relevant. Offer a manageable next step rather than generic religious slogans.",
+    emotional_support: "EMOTIONAL SUPPORT ROUTE: First acknowledge the user's expressed feeling without judgement. Listen, clarify only if necessary, offer grounded support and one manageable next step. Spiritual encouragement may help but must not replace practical, medical or crisis support when needed. Never shame the user or imply distress proves weak faith.",
+    relationships_and_family: "RELATIONSHIPS ROUTE: Address the concrete relationship situation with empathy, boundaries, safety and practical communication. Use biblical principles when relevant, but do not excuse abuse, coercion or danger in the name of forgiveness or submission.",
+    ethics_and_decisions: "ETHICS ROUTE: Clarify the decision and competing values, then give a balanced framework and practical options. Use biblical principles when relevant and distinguish them from personal judgement.",
+    conversational_follow_up: "FOLLOW-UP ROUTE: Resolve the user's short follow-up against the recent conversation history. Answer the implied question directly; do not restart the topic or ask them to repeat context already available.",
+    general_question: "GENERAL ROUTE: Treat this as a genuine general question. Answer it directly and accurately instead of forcing a Bible study, church doctrine or spiritual application. Add a spiritual perspective only when requested or clearly relevant.",
+  };
+  return policies[route];
+}
+
+
 @Injectable()
 export class SpiritualAiService {
   constructor(private readonly ai: AiOrchestrator) {}
 
   async enhance(request: AiRequest & { canonicalReferences?: string[] }) {
     const references = [...new Set(request.canonicalReferences ?? request.references ?? [])];
+    const route = routeSpiritualRequest(request.prompt, Boolean(request.systemContext?.includes("RECENT CONVERSATION HISTORY")));
     const result = await this.ai.generate({
       ...request,
       references,
       systemContext: [
         request.systemContext ?? "",
+        "REQUEST ROUTING: " + route,
+        spiritualRoutingPolicy(route),
         "PLATFORM KNOWLEDGE BASELINE (verified repository architecture):",
         "ZION OS is the institutional operating platform. RESA is its connected community/social experience with a separate public participation model. A RESA participant is not automatically a ZION institutional member or administrator.",
         "The current web application is Next.js under apps/web. The backend is NestJS under apps/api. Shared packages are under packages, Supabase/PostgreSQL assets under supabase, documentation under docs and documentation, scripts under scripts, and tests under tests.",
