@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers
 import { getSupabaseUser } from "../identity/infrastructure/supabase-auth.client";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 
-type ConversationRow = { id: string; user_id: string; organization_id: string | null; title: string; created_at: string; updated_at: string };
+type ConversationRow = { id: string; user_id: string; organization_id: string | null; context_scope: "legacy_unclassified" | "personal" | "organization"; title: string; created_at: string; updated_at: string };
 type MessageRow = { id: string; conversation_id: string; user_id: string; role: "user" | "assistant"; content: string; payload: Record<string, unknown>; created_at: string };
 
 @Controller("v1/spiritual/chat")
@@ -32,7 +32,7 @@ export class SpiritualChatController {
     if (organizationId?.trim()) await this.assertOrganizationMembership(token, user.id, organizationId.trim());
     const rows = await this.db.get<ConversationRow[]>(
       "spiritual_chat_conversations", token,
-      "?user_id=eq." + encodeURIComponent(user.id) + (organizationId?.trim() ? "&organization_id=eq." + encodeURIComponent(organizationId.trim()) : "&organization_id=is.null") + "&order=updated_at.desc&limit=50",
+      "?user_id=eq." + encodeURIComponent(user.id) + (organizationId?.trim() ? "&organization_id=eq." + encodeURIComponent(organizationId.trim()) + "&context_scope=eq.organization" : "&organization_id=is.null&context_scope=eq.personal") + "&order=updated_at.desc&limit=50",
     );
     const term = typeof query === "string" ? query.trim().slice(0, 120) : "";
     if (!term) return { items: rows };
@@ -57,7 +57,7 @@ export class SpiritualChatController {
     const organizationId = typeof body?.organizationId === "string" ? body.organizationId.trim() : "";
     if (organizationId) await this.assertOrganizationMembership(token, user.id, organizationId);
     const rows = await this.db.post<ConversationRow[]>("spiritual_chat_conversations", token, {
-      user_id: user.id, title, organization_id: organizationId || null,
+      user_id: user.id, title, organization_id: organizationId || null, context_scope: organizationId ? "organization" : "personal",
     });
     return rows[0];
   }
