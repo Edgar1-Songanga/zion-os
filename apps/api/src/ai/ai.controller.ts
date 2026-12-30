@@ -18,9 +18,34 @@ interface ChatBody {
   conversationId?: string;
 }
 
+const BIBLE_BOOK_NAMES = new Set([
+  "Génesis", "Êxodo", "Levítico", "Números", "Deuteronómio", "Josué", "Juízes", "Rute",
+  "1 Samuel", "2 Samuel", "1 Reis", "2 Reis", "1 Crónicas", "2 Crónicas", "Esdras", "Neemias",
+  "Ester", "Job", "Salmos", "Provérbios", "Eclesiastes", "Cântico dos Cânticos", "Cantares",
+  "Isaías", "Jeremias", "Lamentações", "Ezequiel", "Daniel", "Oseias", "Joel", "Amós",
+  "Obadias", "Jonas", "Miqueias", "Naum", "Habacuque", "Sofonias", "Ageu", "Zacarias",
+  "Malaquias", "Mateus", "Marcos", "Lucas", "João", "Atos", "Romanos", "1 Coríntios",
+  "2 Coríntios", "Gálatas", "Efésios", "Filipenses", "Colossenses", "1 Tessalonicenses",
+  "2 Tessalonicenses", "1 Timóteo", "2 Timóteo", "Tito", "Filemom", "Hebreus", "Tiago",
+  "1 Pedro", "2 Pedro", "1 João", "2 João", "3 João", "Judas", "Apocalipse",
+].map((book) => book.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase()));
+
+function normalizeBibleBook(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+}
+
 function extractBibleReference(prompt: string): string | undefined {
-  const match = prompt.match(/(?:\b[1-3]\s*)?\p{L}+(?:\s+\p{L}+){0,2}\s+\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?/u);
-  return match?.[0]?.replace(/\s*:\s*/, ":").replace(/\s*[-–]\s*/, "-").trim();
+  const match = prompt.match(/([\p{L}\d]+(?:\s+[\p{L}\d]+){0,4})\s+(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/u);
+  if (!match) return undefined;
+
+  const words = match[1].trim().split(/\s+/);
+  for (let length = Math.min(words.length, 3); length >= 1; length -= 1) {
+    const book = words.slice(-length).join(" ");
+    if (!BIBLE_BOOK_NAMES.has(normalizeBibleBook(book))) continue;
+    const range = match[4] ? "-" + match[4] : "";
+    return book + " " + match[2] + ":" + match[3] + range;
+  }
+  return undefined;
 }
 interface ActiveMembership {
   id: string;
