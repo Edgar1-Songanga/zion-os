@@ -106,7 +106,7 @@ describe("AiController.chat", () => {
       prompt: "Continua.",
     })).rejects.toBeInstanceOf(ForbiddenException);
 
-    expect(db.get).toHaveBeenCalledTimes(1);
+    expect(db.get).toHaveBeenCalledTimes(2);
     expect(spiritualAi.enhance).not.toHaveBeenCalled();
   });
 
