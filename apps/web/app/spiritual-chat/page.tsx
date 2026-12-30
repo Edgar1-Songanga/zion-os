@@ -69,7 +69,7 @@ export default function SpiritualChatPage() {
               <span className={"text-xs " + (obsidian ? "text-slate-500" : "text-slate-500")}>ZION OS · Assistente espiritual</span>
               <a href="/resa" className={"text-xs font-medium " + (obsidian ? "text-[#e5b84b]" : "text-blue-700")}>Voltar ao início</a>
             </div>
-            <SpiritualChat />
+            <SpiritualChat theme={theme} />
           </div>
         </div>
       </div>
