@@ -371,53 +371,51 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
       }
     } catch {
       if (local.found) {
-        setAiNotice("A IA está temporariamente indisponível. É apresentada a resposta da base local, sem a complementar com conteúdo não verificado.");
+        // A local result is a valid, explicitly limited fallback. Keep it visible,
+        // but clearly disclose that the AI service did not complete the request.
+        setAiNotice("A IA está temporariamente indisponível. Esta resposta vem apenas da base local do ZION e não foi complementada pela IA.");
         finalResponse = local;
         responseSource = "local";
         setResponse(local);
-      } else {
-        setAiNotice("A pesquisa local não encontrou uma resposta e a IA está temporariamente indisponível. Não foi gerada uma resposta sem fundamentação.");
-        finalResponse = {
-          ...local,
-          answer: "Não encontrei uma resposta suficientemente fundamentada na base local. A IA não está disponível neste momento; tenta novamente mais tarde.",
-        };
-        setResponse(finalResponse);
-      }
-
-      // Keep the fallback answer in the visible transcript and private history too.
-      setMessages((current) => [...current, {
-        id: "local-assistant-" + crypto.randomUUID(),
-        role: "assistant",
-        content: finalResponse.answer,
-        payload: { response: finalResponse, source: responseSource },
-        created_at: new Date().toISOString(),
-      }]);
-      try {
-        if (!activeConversationId) {
-          const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
-            method: "POST",
-            body: JSON.stringify({ title: question.slice(0, 120), ...(organizationId ? { organizationId } : {}) }),
-          });
-          activeConversationId = created.id;
-          setConversationId(created.id);
-          setConversations((current) => [created, ...current]);
+        setMessages((current) => [...current, {
+          id: "local-assistant-" + crypto.randomUUID(),
+          role: "assistant",
+          content: finalResponse.answer,
+          payload: { response: finalResponse, source: responseSource },
+          created_at: new Date().toISOString(),
+        }]);
+        try {
+          if (!activeConversationId) {
+            const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
+              method: "POST",
+              body: JSON.stringify({ title: question.slice(0, 120), ...(organizationId ? { organizationId } : {}) }),
+            });
+            activeConversationId = created.id;
+            setConversationId(created.id);
+            setConversations((current) => [created, ...current]);
+          }
+          await resaRequest(
+            "/v1/spiritual/chat/conversations/" + encodeURIComponent(activeConversationId) + "/messages",
+            {
+              method: "POST",
+              body: JSON.stringify({
+                question,
+                answer: finalResponse.answer,
+                payload: { response: finalResponse, source: responseSource },
+              }),
+            },
+          );
+          setPersistenceStatus("saved");
+          const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations" + (organizationId ? "?organizationId=" + encodeURIComponent(organizationId) : ""));
+          setConversations(refreshed.items ?? []);
+        } catch {
+          setPersistenceStatus("local");
         }
-        await resaRequest(
-          "/v1/spiritual/chat/conversations/" + encodeURIComponent(activeConversationId) + "/messages",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              question,
-              answer: finalResponse.answer,
-              payload: { response: finalResponse, source: responseSource },
-            }),
-          },
-        );
-        setPersistenceStatus("saved");
-        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations" + (organizationId ? "?organizationId=" + encodeURIComponent(organizationId) : ""));
-        setConversations(refreshed.items ?? []);
-      } catch {
-        setPersistenceStatus("local");
+      } else {
+        // Do not manufacture an assistant answer or save an error as if it were
+        // spiritual guidance. The notice is the only visible result on failure.
+        setResponse(null);
+        setAiNotice("Não foi possível obter uma resposta fundamentada: a base local não encontrou conteúdo adequado e o serviço de IA está temporariamente indisponível. A tua pergunta permanece na conversa; tenta novamente.");
       }
     } finally {
       setLoading(false);
