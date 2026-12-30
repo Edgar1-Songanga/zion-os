@@ -96,7 +96,9 @@ describe("AiController.chat", () => {
   });
 
   it("rejects a personal conversation when a different organization context is selected", async () => {
-    db.get.mockResolvedValueOnce([{ id: "conversation-1", organization_id: null }]);
+    db.get
+      .mockResolvedValueOnce([{ id: "membership-1" }])
+      .mockResolvedValueOnce([{ id: "conversation-1", organization_id: null }]);
 
     await expect(controller.chat("Bearer valid-token", {
       organizationId: "church-1",
