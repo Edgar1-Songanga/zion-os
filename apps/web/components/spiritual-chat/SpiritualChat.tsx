@@ -197,11 +197,18 @@ export default function SpiritualChat() {
         if (!available.length) setPassageNotice("A resposta inclui referências, mas não foi possível carregar o texto bíblico neste momento.");
       }
     } catch {
-      setAiNotice("A pesquisa local não encontrou uma resposta e a IA está temporariamente indisponível. Não foi gerada uma resposta sem fundamentação.");
-      setResponse({
-        ...local,
-        answer: "Não encontrei uma resposta suficientemente fundamentada na base local. A IA não está disponível neste momento; tenta novamente mais tarde.",
-      });
+      if (local.found) {
+        setAiNotice("A IA está temporariamente indisponível. É apresentada a resposta da base local, sem a complementar com conteúdo não verificado.");
+        finalResponse = local;
+        responseSource = "local";
+        setResponse(local);
+      } else {
+        setAiNotice("A pesquisa local não encontrou uma resposta e a IA está temporariamente indisponível. Não foi gerada uma resposta sem fundamentação.");
+        setResponse({
+          ...local,
+          answer: "Não encontrei uma resposta suficientemente fundamentada na base local. A IA não está disponível neste momento; tenta novamente mais tarde.",
+        });
+      }
     } finally {
       setLoading(false);
     }
