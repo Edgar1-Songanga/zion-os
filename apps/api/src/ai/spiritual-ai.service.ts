@@ -12,7 +12,12 @@ function routeSpiritualRequest(prompt: string, hasConversationContext: boolean):
   const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
   const hasReference = /\b[1-3]?\s*[a-z]{2,}\s+\d{1,3}\s*:\s*\d{1,3}/i.test(value);
   if (hasReference) return "exact_scripture";
-  if (/\b(crencas? fundamenta(is)?|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
+  if (/\b(transferir membro|transferencia de membro|pedido de transferencia|carta de transferencia|receber membro transferido)\b/.test(value)) return "member_transfer";
+  if (/\b(ata|pre-ata|pre ata|secretario da igreja|secretaria da igreja|manual da igreja|comissao da igreja|conselho da igreja)\b/.test(value)) return "church_administration";
+  if (/\b(sermao|pregacao|pregador|esboco de sermao|homiletica|dogmatica|espirito de profecia|ellen white|historia da igreja)\b/.test(value)) return "sermon_preparation";
+  if (/\b(hino|hinario|louvor|musica para culto|cantor|cantar)\b/.test(value)) return "hymn_recommendation";
+  if (/\b(crencas? fundamenta(is)?|doutrina adventista|doutrinas|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
+  if (/\b(ansioso|ansiedade|medo|triste|solidao|desanimado|desesperado|luto|sofrimento|culpa|perdoar a mim|sem esperanca|estou a sofrer|estou em baixo|espiritualmente fraco|fraqueza espiritual|sem forcas)\b/.test(value)) return "spiritual_encouragement";
   if (/\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\b/.test(value)) return "bible_interpretation";
   if (/\b(orar|oracao|interceder|pedido de oracao|como falar com deus)\b/.test(value)) return "prayer";
   if (/\b(devocional|meditar|reflexao espiritual|habito espiritual|crescimento espiritual|discipulado|fe no dia a dia)\b/.test(value)) return "spiritual_practice";
