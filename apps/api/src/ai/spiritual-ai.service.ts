@@ -8,17 +8,17 @@ type SpiritualRoute =
   | "conversational_follow_up" | "general_question";
 
 function routeSpiritualRequest(prompt: string, hasConversationContext: boolean): SpiritualRoute {
-  const value = prompt.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim();
-  const hasReference = /\\b[1-3]?\\s*[a-z]{2,}\\s+\\d{1,3}\\s*:\\s*\\d{1,3}/i.test(value);
+  const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+  const hasReference = /\b[1-3]?\s*[a-z]{2,}\s+\d{1,3}\s*:\s*\d{1,3}/i.test(value);
   if (hasReference) return "exact_scripture";
-  if (/\\b(crenca fundamental|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\\b/.test(value)) return "adventist_doctrine";
-  if (/\\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\\b/.test(value)) return "bible_interpretation";
-  if (/\\b(orar|oracao|interceder|pedido de oracao|como falar com deus)\\b/.test(value)) return "prayer";
-  if (/\\b(devocional|meditar|reflexao espiritual|habito espiritual|crescimento espiritual|discipulado|fe no dia a dia)\\b/.test(value)) return "spiritual_practice";
-  if (/\\b(ansioso|ansiedade|medo|triste|solidao|desanimado|desesperado|luto|sofrimento|culpa|perdoar a mim|sem esperanca|estou a sofrer)\\b/.test(value)) return "emotional_support";
-  if (/\\b(casamento|namoro|familia|filhos|pais|amizade|conflito|relacionamento|traicao|divorcio)\\b/.test(value)) return "relationships_and_family";
-  if (/\\b(decidir|decisao|certo ou errado|etica|honestidade|tentacao|mentir|justica|consciencia)\\b/.test(value)) return "ethics_and_decisions";
-  if (hasConversationContext && value.split(/\\s+/).filter(Boolean).length <= 9 &&
+  if (/\b(crenca fundamental|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
+  if (/\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\b/.test(value)) return "bible_interpretation";
+  if (/\b(orar|oracao|interceder|pedido de oracao|como falar com deus)\b/.test(value)) return "prayer";
+  if (/\b(devocional|meditar|reflexao espiritual|habito espiritual|crescimento espiritual|discipulado|fe no dia a dia)\b/.test(value)) return "spiritual_practice";
+  if (/\b(ansioso|ansiedade|medo|triste|solidao|desanimado|desesperado|luto|sofrimento|culpa|perdoar a mim|sem esperanca|estou a sofrer)\b/.test(value)) return "emotional_support";
+  if (/\b(casamento|namoro|familia|filhos|pais|amizade|conflito|relacionamento|traicao|divorcio)\b/.test(value)) return "relationships_and_family";
+  if (/\b(decidir|decisao|certo ou errado|etica|honestidade|tentacao|mentir|justica|consciencia)\b/.test(value)) return "ethics_and_decisions";
+  if (hasConversationContext && value.split(/\s+/).filter(Boolean).length <= 9 &&
       /^(e |mas |entao|por que|porque|como assim|explica|continua|e na pratica|o que queres dizer|isso|essa|nesse caso|podes aprofundar)/.test(value)) {
     return "conversational_follow_up";
   }
