@@ -11,7 +11,7 @@ function routeSpiritualRequest(prompt: string, hasConversationContext: boolean):
   const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
   const hasReference = /\b[1-3]?\s*[a-z]{2,}\s+\d{1,3}\s*:\s*\d{1,3}/i.test(value);
   if (hasReference) return "exact_scripture";
-  if (/\b(crenca fundamental|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
+  if (/\b(crencas? fundamenta(is)?|doutrina adventista|doutrinas|manual da igreja|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
   if (/\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\b/.test(value)) return "bible_interpretation";
   if (/\b(orar|oracao|interceder|pedido de oracao|como falar com deus)\b/.test(value)) return "prayer";
   if (/\b(devocional|meditar|reflexao espiritual|habito espiritual|crescimento espiritual|discipulado|fe no dia a dia)\b/.test(value)) return "spiritual_practice";
