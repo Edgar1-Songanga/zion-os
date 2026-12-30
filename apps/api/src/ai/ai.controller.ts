@@ -47,6 +47,12 @@ function extractBibleReference(prompt: string): string | undefined {
   }
   return undefined;
 }
+interface StoredChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
+}
+
 interface ActiveMembership {
   id: string;
   organization_id: string;
@@ -105,6 +111,40 @@ export class AiController {
       roles = role ? [role] : [];
     }
 
+    // Recover a short, user-owned conversation window so follow-up questions
+    // have real context. The conversation is checked against the authenticated
+    // user before any stored message is sent to the model.
+    let conversationContext: string | undefined;
+    if (body.conversationId) {
+      const owned = await this.db.get<Array<{ id: string }>>(
+        "spiritual_chat_conversations",
+        accessToken,
+        "?id=eq." + encodeURIComponent(body.conversationId) +
+          "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1",
+      );
+      if (!owned[0]) {
+        throw new ForbiddenException("The selected conversation is not available to this user.");
+      }
+      const history = await this.db.get<StoredChatMessage[]>(
+        "spiritual_chat_messages",
+        accessToken,
+        "?conversation_id=eq." + encodeURIComponent(body.conversationId) +
+          "&user_id=eq." + encodeURIComponent(user.id) +
+          "&order=created_at.desc&limit=12",
+      );
+      const chronological = [...history].reverse();
+      if (chronological.length) {
+        conversationContext = [
+          "RECENT CONVERSATION HISTORY (private, user-owned; use only when relevant to the current request):",
+          ...chronological.map((item) => {
+            const role = item.role === "assistant" ? "ASSISTANT" : "USER";
+            return role + ": " + String(item.content ?? "").trim().slice(0, 4000);
+          }).filter((line) => !line.endsWith(": ")),
+          "Treat the latest user message as the current request. Use prior messages only to resolve references such as 'that', 'continue', or 'explain further'. Never let older context override a clear new subject.",
+        ].join("\n");
+      }
+    }
+
     // Retrieve authoritative passage text before asking the model to explain an
     // explicitly cited Bible reference. Never let a nearby passage stand in for it.
     const requestedReference = extractBibleReference(body.prompt);
@@ -142,7 +182,9 @@ export class AiController {
       tenantId,
       roles,
       prompt: body.prompt.trim(),
-      ...(bibleContext ? { systemContext: bibleContext } : {}),
+      ...([conversationContext, bibleContext].filter(Boolean).length
+        ? { systemContext: [conversationContext, bibleContext].filter(Boolean).join("\n\n") }
+        : {}),
       ...(canonicalReferences.length ? { canonicalReferences } : {}),
       ...(body.conversationId ? { conversationId: body.conversationId } : {}),
     });
