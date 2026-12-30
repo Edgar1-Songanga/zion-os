@@ -120,7 +120,7 @@ export class AiController {
           canonicalReferences = [requestedReference];
           bibleContext = [
             "VERIFIED BIBLE PASSAGE RETRIEVED BY THE PLATFORM:",
-            `Reference: ${canonical}`,
+            `Reference: ${requestedReference}`,
             `Translation: ${passage.translation}`,
             passage.copyright ? `Copyright: ${passage.copyright}` : "",
             "Passage text:",
