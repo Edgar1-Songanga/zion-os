@@ -396,7 +396,7 @@ export default function SpiritualChat() {
             <div className={"grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-[1rem] border sm:h-10 sm:w-10 "+(item.role==="user"?"border-white/15 bg-slate-700/70":"border-[#d7b45e]/30 bg-gradient-to-br from-[#d7b45e]/20 to-[#142033] text-[#f4d98e]")}>{item.role==="user"&&viewer.avatarUrl?<img src={viewer.avatarUrl} alt="" className="h-full w-full object-cover"/>:item.role==="user"?<span className="text-xs font-semibold">{viewer.name.slice(0,1).toUpperCase()}</span>:<span className="text-lg">✦</span>}</div>
             <div className={"max-w-[88%] rounded-[1.35rem] border px-4 py-3.5 shadow-lg sm:max-w-[78%] sm:px-5 "+(item.role==="user"?"rounded-br-md border-[#d7b45e]/20 bg-gradient-to-br from-[#8b6b2d]/20 to-[#121a27]":"rounded-bl-md border-white/[0.09] bg-[#111a28]/90")}>
               <div className={"mb-1.5 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em] "+(item.role==="user"?"justify-end text-slate-400":"text-[#d7b45e]")}>{item.role==="user"?viewer.name:"ZION IA"}{item.role==="assistant"&&<span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-0.5 text-[8px] tracking-normal text-emerald-300">Assistente</span>}</div>
-              <p className="whitespace-pre-line break-words text-[13px] leading-7 text-slate-100 sm:text-sm">{item.content}</p>
+              {item.role === "assistant" ? <div className="max-w-[72ch] break-words text-[13px] leading-7 text-slate-100 sm:text-sm">{renderAnswer(item.content)}</div> : <p className="whitespace-pre-line break-words text-[13px] leading-7 text-slate-100 sm:text-sm">{item.content}</p>}
             </div>
           </div>)}
 
