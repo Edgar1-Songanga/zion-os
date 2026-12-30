@@ -94,29 +94,41 @@ export function searchKnowledge(query: string): KnowledgeItem | undefined {
   const normalizedQuery = normalize(query);
   if (!normalizedQuery) return undefined;
 
-  // Numeric fragments in Bible references (e.g. the "16" in João 3:16)
-  // must never create a match against an unrelated passage such as Lucas 4:16.
-  const queryTokens = normalizedQuery
-    .split(" ")
-    .filter((token) => token.length > 1 && !/^\d+$/.test(token) && !stopWords.has(token));
-  if (!queryTokens.length) return undefined;
+  // A named Bible reference must match an explicitly stored reference.
+  // Never answer a request for João 3:16 with another passage sharing "16".
+  const hasBibleReference = /\\b\\d+\\s*[:.]\\s*\\d+\\b/.test(normalizedQuery);
+  if (hasBibleReference) {
+    const reference = normalizedQuery.replace(/\\s+/g, " ");
+    return knowledgeBase.find((item) =>
+      item.references.some((entry) => normalize(entry).replace(/\\s+/g, " ") === reference),
+    );
+  }
 
+  // Local fallback is deliberately conservative. Generic overlaps such as
+  // "fé", "igreja", "vida" or "Deus" are not sufficient to answer a question.
+  const preciseTerms = new Set([
+    "sabado", "oracao", "arquitetura", "supabase", "postgresql", "nestjs",
+    "nextjs", "discipulado", "devocional", "esperanca", "sabbath",
+  ]);
+  const queryTokens = normalizedQuery.split(" ").filter((token) => token.length > 2);
   const ranked = knowledgeBase.map((item) => {
     const title = normalize(item.title);
-    const content = normalize(item.content);
-    const keywords = (item.keywords ?? []).map(normalize);
+    const keywordPhrases = (item.keywords ?? []).map(normalize);
     let score = 0;
-    for (const token of queryTokens) {
-      if (title.split(" ").includes(token)) score += 5;
-      if (keywords.some((keyword) => keyword === token || keyword.split(" ").includes(token))) score += 4;
-      if (content.split(" ").includes(token)) score += 1;
+
+    if (title.length > 4 && normalizedQuery.includes(title)) score += 12;
+    for (const keyword of keywordPhrases) {
+      if (!keyword) continue;
+      const isPreciseSingleTerm = !keyword.includes(" ") && preciseTerms.has(keyword);
+      const isSpecificPhrase = keyword.includes(" ") && normalizedQuery.includes(keyword);
+      if (isPreciseSingleTerm && queryTokens.includes(keyword)) score += 8;
+      else if (isSpecificPhrase) score += 8;
     }
-    if (normalizedQuery.includes("sabado") && item.id === "bible-sabbath") score += 8;
-    if (normalizedQuery.includes("setimo dia") && item.id === "bible-sabbath") score += 8;
+
+    // A direct question about the Sabbath is a supported local topic.
+    if (item.id === "bible-sabbath" && /\\b(sabado|setimo dia|quarto mandamento)\\b/.test(normalizedQuery)) score += 8;
     return { item, score };
   }).sort((a, b) => b.score - a.score);
 
-  // A weak incidental overlap is not enough to answer a user's question.
-  // Require at least one strong title/keyword match before using local content.
-  return ranked[0]?.score >= 4 ? ranked[0].item : undefined;
+  return ranked[0]?.score >= 8 ? ranked[0].item : undefined;
 }
