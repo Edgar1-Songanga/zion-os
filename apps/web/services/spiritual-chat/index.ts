@@ -1,6 +1,6 @@
 import { searchKnowledge } from "@/data/knowledge";
 
-export type SpiritualIntent = "prayer" | "bible" | "adventist_canon" | "sabbath_school" | "devotion" | "discipleship" | "general_spiritual";
+export type SpiritualIntent = "prayer" | "bible" | "adventist_canon" | "sabbath_school" | "devotion" | "discipleship" | "platform" | "general_spiritual";
 
 function normalize(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
@@ -8,6 +8,7 @@ function normalize(value: string) {
 
 function classify(question: string): SpiritualIntent {
   const value = normalize(question);
+  if (/\\b(zion|resa|plataforma|modulo|modulos|arquitetura|funcionalidade|funcionalidades|tecnologia|sistema)\\b/.test(value)) return "platform";
   if (/\boracao\b|\borar\b|\bore\b/.test(value)) return "prayer";
   if (value.includes("escola sabatina") || value.includes("licao")) return "sabbath_school";
   if (value.includes("doutrina") || value.includes("crenca fundamental") || value.includes("manual da igreja")) return "adventist_canon";
