@@ -51,6 +51,50 @@ describe("AiController.chat", () => {
     await expect(controller.chat("Bearer valid-token", { organizationId: "church-1", prompt: " " })).rejects.toThrow("prompt");
   });
 
+  it("loads only the authenticated user's recent conversation history for contextual follow-ups", async () => {
+    db.get
+      .mockResolvedValueOnce([{ id: "conversation-1" }])
+      .mockResolvedValueOnce([
+        { role: "assistant", content: "Estávamos a analisar João 3:16.", created_at: "2026-12-30T10:01:00Z" },
+        { role: "user", content: "Explica melhor o significado de amor.", created_at: "2026-12-30T10:02:00Z" },
+      ]);
+
+    await controller.chat("Bearer valid-token", {
+      conversationId: "conversation-1",
+      prompt: "E como se aplica hoje?",
+    });
+
+    expect(db.get).toHaveBeenNthCalledWith(
+      1,
+      "spiritual_chat_conversations",
+      "valid-token",
+      expect.stringContaining("user_id=eq.user-1"),
+    );
+    expect(db.get).toHaveBeenNthCalledWith(
+      2,
+      "spiritual_chat_messages",
+      "valid-token",
+      expect.stringContaining("conversation_id=eq.conversation-1"),
+    );
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      conversationId: "conversation-1",
+      prompt: "E como se aplica hoje?",
+      systemContext: expect.stringContaining("Estávamos a analisar João 3:16."),
+    }));
+  });
+
+  it("rejects a conversation that is not owned by the authenticated user", async () => {
+    db.get.mockResolvedValueOnce([]);
+
+    await expect(controller.chat("Bearer valid-token", {
+      conversationId: "someone-elses-conversation",
+      prompt: "Continua.",
+    })).rejects.toBeInstanceOf(ForbiddenException);
+
+    expect(spiritualAi.enhance).not.toHaveBeenCalled();
+    expect(db.get).toHaveBeenCalledTimes(1);
+  });
+
   it("retrieves the exact requested Bible passage and forwards it as grounded context", async () => {
     bible.search.mockResolvedValue([{
       reference: { book: "João", chapter: 3, verseStart: 16 },
