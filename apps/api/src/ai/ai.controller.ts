@@ -115,11 +115,9 @@ export class AiController {
         const passages = await this.bible.search(requestedReference, "almeida-livre");
         const passage = passages[0];
         if (passage?.text?.trim()) {
-          const ref = passage.reference;
-          const canonical = ref.verseStart
-            ? `${ref.book} ${ref.chapter}:${ref.verseStart}${ref.verseEnd && ref.verseEnd !== ref.verseStart ? "-" + ref.verseEnd : ""}`
-            : `${ref.book} ${ref.chapter}`;
-          canonicalReferences = [canonical];
+          // Keep the user's canonical reference (including Portuguese book names)
+          // rather than leaking an upstream provider's internal book slug.
+          canonicalReferences = [requestedReference];
           bibleContext = [
             "VERIFIED BIBLE PASSAGE RETRIEVED BY THE PLATFORM:",
             `Reference: ${canonical}`,
