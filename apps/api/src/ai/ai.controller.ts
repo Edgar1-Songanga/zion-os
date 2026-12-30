@@ -116,14 +116,19 @@ export class AiController {
     // user before any stored message is sent to the model.
     let conversationContext: string | undefined;
     if (body.conversationId) {
-      const owned = await this.db.get<Array<{ id: string }>>(
+      const owned = await this.db.get<Array<{ id: string; organization_id: string | null }>>(
         "spiritual_chat_conversations",
         accessToken,
-        "?id=eq." + encodeURIComponent(body.conversationId) +
+        "?select=id,organization_id&id=eq." + encodeURIComponent(body.conversationId) +
           "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1",
       );
       if (!owned[0]) {
         throw new ForbiddenException("The selected conversation is not available to this user.");
+      }
+      const storedOrganizationId = owned[0].organization_id ?? null;
+      const requestedOrganizationId = body.organizationId?.trim() || null;
+      if (storedOrganizationId !== requestedOrganizationId) {
+        throw new ForbiddenException("The selected conversation belongs to a different chat context.");
       }
       const history = await this.db.get<StoredChatMessage[]>(
         "spiritual_chat_messages",
