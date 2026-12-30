@@ -27,7 +27,17 @@ describe("AiController.chat", () => {
     expect(result.content).toBe("Resposta");
   });
 
-  it("does not call the model when the user is not an active member", async () => {
+  it("allows authenticated personal chat without institutional membership", async () => {
+    const result = await controller.chat("Bearer valid-token", { prompt: "Oi?" });
+    expect(identity.getCurrentUser).toHaveBeenCalledWith("valid-token");
+    expect(db.get).not.toHaveBeenCalled();
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      userId: "user-1", tenantId: "personal:user-1", roles: ["authenticated_user"], prompt: "Oi?",
+    }));
+    expect(result.content).toBe("Resposta");
+  });
+
+  it("does not call the model when the user is not an active member of a selected organization", async () => {
     db.get.mockResolvedValue([]);
     await expect(controller.chat("Bearer valid-token", { organizationId: "church-2", prompt: "Olá" }))
       .rejects.toBeInstanceOf(ForbiddenException);
