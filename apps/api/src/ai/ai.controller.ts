@@ -11,6 +11,8 @@ import { IdentityService } from "../identity/application/identity.service";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
 import { SpiritualAiService } from "./spiritual-ai.service";
 import { BibleService } from "../spiritual/bible/bible.service";
+import { AdventistCanonService } from "../spiritual/adventist/adventist-canon.service";
+import { SabbathSchoolService } from "../spiritual/adventist/sabbath-school.service";
 
 interface ChatBody {
   organizationId?: string;
@@ -67,6 +69,8 @@ export class AiController {
     private readonly db: SupabaseRestClient,
     private readonly spiritualAi: SpiritualAiService,
     private readonly bible: BibleService,
+    private readonly canon: AdventistCanonService,
+    private readonly sabbathSchool: SabbathSchoolService,
   ) {}
 
   @Post("chat")
@@ -181,6 +185,8 @@ export class AiController {
       }
     }
 
+    const platformSourceContext = await this.retrievePlatformSources(accessToken, body.prompt);
+
     // Provider configuration and transport security are validated by AiCoreProvider.
     // Personal RESA access must not depend on institutional membership or a UI-only free-mode flag.
     return this.spiritualAi.enhance({
@@ -188,11 +194,45 @@ export class AiController {
       tenantId,
       roles,
       prompt: body.prompt.trim(),
-      ...([conversationContext, bibleContext].filter(Boolean).length
-        ? { systemContext: [conversationContext, bibleContext].filter(Boolean).join("\n\n") }
+      ...([conversationContext, bibleContext, platformSourceContext].filter(Boolean).length
+        ? { systemContext: [conversationContext, bibleContext, platformSourceContext].filter(Boolean).join("\n\n") }
         : {}),
       ...(canonicalReferences.length ? { canonicalReferences } : {}),
       ...(body.conversationId ? { conversationId: body.conversationId } : {}),
     });
+  }
+  private async retrievePlatformSources(token: string, prompt: string): Promise<string | undefined> {
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase();
+    const terms = normalize(prompt).split(/[^a-z0-9]+/).filter((term) => term.length >= 4);
+    if (!terms.length) return undefined;
+    const score = (value: string) => {
+      const haystack = normalize(value);
+      return terms.reduce((total, term) => total + (haystack.includes(term) ? 1 : 0), 0);
+    };
+    const sections: string[] = [];
+    try {
+      const records = await this.canon.list(token, undefined, "pt");
+      const matches = records.filter((record) => record.status === "published")
+        .map((record) => ({ record, relevance: score([record.title, record.summary ?? "", ...record.tags, ...record.bibleReferences].join(" ")) }))
+        .filter((entry) => entry.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 4);
+      if (matches.length) {
+        sections.push("ZION ADVENTIST CANONICAL SOURCES (retrieved from the platform repository):");
+        for (const { record } of matches) sections.push(["Title: " + record.title, "Type: " + record.type, "Authority: " + record.source.authority, "Source: " + record.source.url, record.summary ? "Repository summary: " + record.summary : "", record.bibleReferences.length ? "Bible references: " + record.bibleReferences.join(", ") : "", "Rights: " + record.source.rights].filter(Boolean).join("\\n"));
+        sections.push("These are repository records and summaries, not full document text. Do not claim to have read sections that were not retrieved. Distinguish summary from original wording.");
+      }
+    } catch { sections.push("ZION canonical repository unavailable for this request; do not claim to have consulted it."); }
+    if (/(licao|escola sabatina|classe biblica|estudo desta semana)/i.test(normalize(prompt))) {
+      try {
+        const lessons = await this.sabbathSchool.list(token, { language: "pt" });
+        const matches = lessons.map((lesson) => ({ lesson, relevance: score([lesson.title, lesson.memoryVerseReference ?? "", ...lesson.bibleReferences, ...lesson.dailySections.flatMap((day) => [day.title ?? "", day.focus ?? "", day.summary ?? ""]), ...lesson.discussionQuestions].join(" ")) }))
+          .filter((entry) => entry.relevance > 0).sort((a, b) => b.relevance - a.relevance).slice(0, 2);
+        if (matches.length) {
+          sections.push("SABBATH SCHOOL LESSONS (retrieved from ZION repository):");
+          for (const { lesson } of matches) sections.push(["Lesson: " + lesson.title + " (" + lesson.quarter + " " + lesson.year + ", lesson " + lesson.lessonNumber + ")", lesson.memoryVerseReference ? "Memory verse: " + lesson.memoryVerseReference : "", "Bible references: " + lesson.bibleReferences.join(", "), ...lesson.dailySections.slice(0, 7).map((day) => [day.day, day.title, day.focus, day.summary].filter(Boolean).join(" — ")), ...lesson.discussionQuestions.slice(0, 5).map((question) => "Discussion: " + question), "Source: " + lesson.sourceUrl, "Rights: " + lesson.rights].filter(Boolean).join("\\n"));
+          sections.push("Use only retrieved lesson details; do not invent lesson content.");
+        }
+      } catch { sections.push("ZION Sabbath School repository unavailable for this request; do not claim to have consulted it."); }
+    }
+    return sections.length ? sections.join("\\n\\n") : undefined;
   }
 }
