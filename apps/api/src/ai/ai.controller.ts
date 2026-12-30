@@ -19,7 +19,7 @@ interface ChatBody {
 }
 
 function extractBibleReference(prompt: string): string | undefined {
-  const match = prompt.match(/(?:\b[1-3]\s*)?[A-Za-zÀ-ÿ]+(?:\s+[A-Za-zÀ-ÿ]+)?\s+\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?/u);
+  const match = prompt.match(/(?:\b[1-3]\s*)?\p{L}+(?:\s+\p{L}+){0,2}\s+\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?/u);
   return match?.[0]?.replace(/\s*:\s*/, ":").replace(/\s*[-–]\s*/, "-").trim();
 }
 interface ActiveMembership {
