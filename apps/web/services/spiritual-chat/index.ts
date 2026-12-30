@@ -19,7 +19,7 @@ function classify(question: string): SpiritualIntent {
 
 export function spiritualSearch(question: string) {
   const normalized = question.trim();
-  if (!normalized) return { title: "Comece uma conversa", answer: "Escreva uma pergunta para começarmos.", references: [], type: "", intent: "general_spiritual" as SpiritualIntent, nextSteps: [] };
+  if (!normalized) return { title: "Comece uma conversa", answer: "Escreva uma pergunta para começarmos.", references: [], type: "", intent: "general_spiritual" as SpiritualIntent, nextSteps: [], found: false };
 
   const result = searchKnowledge(normalized);
   const intent = classify(normalized);
@@ -33,7 +33,7 @@ export function spiritualSearch(question: string) {
           ? ["Continuar o estudo", "Ler as passagens bíblicas no seu contexto"]
           : ["Explorar um estudo relacionado"];
 
-  if (result) return { title: result.title, answer: result.content, references: result.references, type: result.type, intent, nextSteps };
+  if (result) return { title: result.title, answer: result.content, references: result.references, type: result.type, intent, nextSteps, found: true };
   return {
     title: "Pesquisa espiritual",
     answer: "Ainda não encontrei uma resposta suficientemente fundamentada na base bíblica disponível. Experimenta indicar um tema ou uma passagem (por exemplo, «sábado», «oração» ou «Salmo 23»). Esta versão usa pesquisa bíblica local; não está a gerar respostas por IA.",
@@ -41,5 +41,6 @@ export function spiritualSearch(question: string) {
     type: "",
     intent,
     nextSteps,
+    found: false,
   };
 }
