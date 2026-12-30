@@ -27,6 +27,8 @@ export default function SpiritualChat() {
   const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ name: string; avatarUrl: string | null }>({ name: "Tu", avatarUrl: null });
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState("");
 
   async function openConversation(conversation: Conversation) {
     setHistoryLoading(true);
@@ -239,9 +241,20 @@ export default function SpiritualChat() {
           <div className="flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />{loading ? "A preparar resposta" : "Assistente disponível"}</div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">{persistenceStatus === "loading" || historyLoading ? "A carregar histórico…" : persistenceStatus === "saved" ? "Histórico sincronizado na tua conta" : "Sessão local · não sincronizada"}</p>
-          {conversations.length > 0 && <div className="flex max-w-full flex-wrap gap-2">{conversations.slice(0,3).map((item)=><button key={item.id} type="button" onClick={()=>void openConversation(item)} aria-pressed={conversationId===item.id} className={"max-w-44 truncate rounded-full border px-3 py-1.5 text-xs "+(conversationId===item.id?"border-[#d7b45e]/60 bg-[#d7b45e]/10 text-[#f3d98d]":"border-white/10 bg-white/[0.03] text-slate-400")}>{item.title}</button>)}<button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setAiNotice(null);setPersistenceStatus("saved");}} className="rounded-full border border-dashed border-white/15 px-3 py-1.5 text-xs text-slate-400">+ Nova conversa</button></div>}
+          <p className="text-xs text-slate-500">{persistenceStatus === "loading" || historyLoading ? "A carregar histórico…" : persistenceStatus === "saved" ? "Conversas guardadas na tua conta" : "Sessão local · não sincronizada"}</p>
+          <button type="button" onClick={()=>setHistoryOpen((open)=>!open)} aria-expanded={historyOpen} aria-controls="zion-spiritual-history" className="inline-flex items-center gap-2 rounded-full border border-[#d7b45e]/30 bg-[#d7b45e]/[0.07] px-4 py-2 text-xs font-medium text-[#f0d99e] transition hover:bg-[#d7b45e]/15">
+            <span aria-hidden="true">◷</span> {historyOpen ? "Fechar histórico" : "Histórico de conversas"} <span aria-hidden="true">{historyOpen ? "⌃" : "⌄"}</span>
+          </button>
         </div>
+        {historyOpen && <section id="zion-spiritual-history" className="mt-4 rounded-3xl border border-white/10 bg-[#0b111c]/95 p-4 shadow-2xl backdrop-blur-2xl" aria-label="Histórico privado de conversas">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-semibold text-slate-100">As tuas conversas</h3><p className="mt-1 text-xs text-slate-500">O histórico só aparece quando abres esta área.</p></div><button type="button" onClick={()=>{setConversationId(null);setMessages([]);setResponse(null);setPassages([]);setAiNotice(null);setHistoryOpen(false);setPersistenceStatus("saved");}} className="rounded-full border border-[#d7b45e]/35 px-3 py-2 text-xs text-[#f0d99e] hover:bg-[#d7b45e]/10">+ Nova conversa</button></div>
+          <input value={historyQuery} onChange={(event)=>setHistoryQuery(event.target.value)} placeholder="Procurar nas conversas…" aria-label="Procurar no histórico de conversas" className="mt-4 w-full rounded-xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#d7b45e]/50" />
+          <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
+            {conversations.filter((item)=>item.title.toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase())).map((item)=><button key={item.id} type="button" onClick={()=>{void openConversation(item);setHistoryOpen(false);setHistoryQuery("");}} aria-pressed={conversationId===item.id} className={"flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-3 text-left text-sm transition "+(conversationId===item.id?"border-[#d7b45e]/40 bg-[#d7b45e]/10 text-[#f0d99e]":"border-white/[0.07] bg-white/[0.025] text-slate-300 hover:border-white/20 hover:bg-white/[0.05]")}><span className="min-w-0 truncate">{item.title}</span><span className="shrink-0 text-[10px] text-slate-500">{new Date(item.updated_at).toLocaleDateString()}</span></button>)}
+            {!historyLoading&&conversations.length===0&&<p className="py-5 text-center text-xs text-slate-500">Ainda não existem conversas guardadas.</p>}
+            {!historyLoading&&conversations.length>0&&conversations.filter((item)=>item.title.toLocaleLowerCase().includes(historyQuery.trim().toLocaleLowerCase())).length===0&&<p className="py-5 text-center text-xs text-slate-500">Nenhuma conversa encontrada.</p>}
+          </div>
+        </section>}
       </header>
       <div className="relative grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:p-8">
         <main className="min-w-0">
