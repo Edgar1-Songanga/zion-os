@@ -116,10 +116,10 @@ export class AiController {
     // user before any stored message is sent to the model.
     let conversationContext: string | undefined;
     if (body.conversationId) {
-      const owned = await this.db.get<Array<{ id: string; organization_id: string | null }>>(
+      const owned = await this.db.get<Array<{ id: string; organization_id: string | null; context_scope: "legacy_unclassified" | "personal" | "organization" }>>(
         "spiritual_chat_conversations",
         accessToken,
-        "?select=id,organization_id&id=eq." + encodeURIComponent(body.conversationId) +
+        "?select=id,organization_id,context_scope&id=eq." + encodeURIComponent(body.conversationId) +
           "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1",
       );
       if (!owned[0]) {
@@ -127,8 +127,9 @@ export class AiController {
       }
       const storedOrganizationId = owned[0].organization_id ?? null;
       const requestedOrganizationId = body.organizationId?.trim() || null;
-      if (storedOrganizationId !== requestedOrganizationId) {
-        throw new ForbiddenException("The selected conversation belongs to a different chat context.");
+      const expectedScope = requestedOrganizationId ? "organization" : "personal";
+      if (owned[0].context_scope !== expectedScope || storedOrganizationId !== requestedOrganizationId) {
+        throw new ForbiddenException("The selected conversation belongs to a different or unclassified chat context.");
       }
       const history = await this.db.get<StoredChatMessage[]>(
         "spiritual_chat_messages",
