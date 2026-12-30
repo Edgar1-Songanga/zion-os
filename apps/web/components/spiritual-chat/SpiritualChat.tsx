@@ -8,6 +8,7 @@ import { resaRequest } from "@/lib/resa/api";
 type SpiritualResponse = ReturnType<typeof spiritualSearch>;
 type BiblePassage = { reference: { book: string; chapter: number; verseStart?: number; verseEnd?: number }; text: string; verses?: string[]; translation: string; copyright?: string };
 type Conversation = { id: string; title: string; created_at: string; updated_at: string };
+type OrganizationMembership = { id: string; status: string; organization: { id: string; name: string } | null };
 type StoredMessage = { id: string; role: "user" | "assistant"; content: string; payload?: Record<string, unknown>; created_at: string };
 
 export default function SpiritualChat() {
@@ -21,6 +22,9 @@ export default function SpiritualChat() {
   const [messages, setMessages] = useState<StoredMessage[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [persistenceStatus, setPersistenceStatus] = useState<"loading" | "saved" | "local">("loading");
+  const [memberships, setMemberships] = useState<OrganizationMembership[]>([]);
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState("");
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   async function openConversation(conversation: Conversation) {
     setHistoryLoading(true);
@@ -45,6 +49,21 @@ export default function SpiritualChat() {
 
   useEffect(() => {
     let active = true;
+    void resaRequest<{ memberships?: OrganizationMembership[] }>("/v1/identity/profile/access")
+      .then((context) => {
+        if (!active) return;
+        const activeMemberships = (context.memberships ?? []).filter((item) => item.status === "ACTIVE" && item.organization?.id);
+        setMemberships(activeMemberships);
+        if (activeMemberships.length === 1) setSelectedOrganizationId(activeMemberships[0].organization!.id);
+      })
+      .catch(() => {
+        if (active) setAiNotice("Não foi possível validar a tua organização. A pesquisa local continua disponível.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     void (async () => {
       try {
         const result = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
@@ -65,60 +84,124 @@ export default function SpiritualChat() {
     event?.preventDefault();
     const question = message.trim();
     if (!question || loading) return;
-    const answer = spiritualSearch(question);
-    setResponse(answer);
+
+    const local = spiritualSearch(question);
+    setMessage("");
     setPassages([]);
     setPassageNotice(null);
-    setMessages((current) => [...current, {
-      id: "local-user-" + Date.now(), role: "user", content: question, created_at: new Date().toISOString(),
-    }, {
-      id: "local-assistant-" + Date.now(), role: "assistant", content: answer.answer,
-      payload: { response: answer }, created_at: new Date().toISOString(),
-    }]);
-    setMessage("");
-
-    try {
-      let activeConversationId = conversationId;
-      if (!activeConversationId) {
-        const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
-          method: "POST",
-          body: JSON.stringify({ title: question.slice(0, 120) }),
-        });
-        activeConversationId = created.id;
-        setConversationId(created.id);
-        setConversations((current) => [created, ...current]);
-      }
-      await resaRequest("/v1/spiritual/chat/conversations/" + encodeURIComponent(activeConversationId) + "/messages", {
-        method: "POST",
-        body: JSON.stringify({ question, answer: answer.answer, payload: { response: answer } }),
-      });
-      setPersistenceStatus("saved");
-      const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
-      setConversations(refreshed.items ?? []);
-    } catch {
-      setPersistenceStatus("local");
-    }
-
-    if (!answer.references.length) return;
+    setAiNotice(null);
+    setResponse(local);
     setLoading(true);
+
+    let finalResponse = local;
+    let responseSource: "local" | "ai" = "local";
+    let activeConversationId = conversationId;
+
     try {
-      const results = await Promise.allSettled(
-        answer.references.slice(0, 4).map(async (reference) => {
-          const found = await resaRequest<BiblePassage[]>(
-            `/v1/spiritual/bible/search?q=${encodeURIComponent(reference)}&translation=almeida-livre`,
-          );
-          return found[0];
-        }),
-      );
-      const available = results.flatMap((result) => {
-        if (result.status !== "fulfilled") return [];
-        const passage = result.value;
-        return passage && (passage.text || passage.verses?.length) ? [passage] : [];
-      });
-      setPassages(available);
-      if (!available.length) setPassageNotice("A resposta inclui referências bíblicas, mas não foi possível carregar o texto dos versículos neste momento.");
+      if (!local.found) {
+        const availableMemberships = memberships.filter((item) => item.organization?.id);
+        const organizationId = selectedOrganizationId || (availableMemberships.length === 1 ? availableMemberships[0].organization!.id : "");
+        if (!organizationId) {
+          setAiNotice(availableMemberships.length > 1
+            ? "Seleciona a organização em que estás a atuar para permitir que a IA responda com as permissões corretas."
+            : "A pesquisa local não encontrou uma resposta e não foi possível validar uma organização ativa para consultar a IA.");
+          setResponse({
+            ...local,
+            answer: "Não encontrei uma resposta suficientemente fundamentada na pesquisa local. A consulta à IA requer uma organização ativa e autorizada.",
+          });
+          return;
+        }
+
+        const generated = await resaRequest<{ content: string; references?: string[]; provider?: string }>(
+          "/v1/ai/chat",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              organizationId,
+              prompt: question,
+              ...(activeConversationId ? { conversationId: activeConversationId } : {}),
+            }),
+          },
+        );
+
+        if (typeof generated.content !== "string" || !generated.content.trim()) {
+          throw new Error("A IA não devolveu uma resposta válida.");
+        }
+        finalResponse = {
+          ...local,
+          title: "Resposta do ZION",
+          answer: generated.content.trim(),
+          references: Array.isArray(generated.references) ? generated.references : [],
+          found: true,
+        };
+        responseSource = "ai";
+      }
+
+      setResponse(finalResponse);
+      setMessages((current) => [...current, {
+        id: "local-user-" + Date.now(),
+        role: "user",
+        content: question,
+        created_at: new Date().toISOString(),
+      }, {
+        id: "local-assistant-" + Date.now(),
+        role: "assistant",
+        content: finalResponse.answer,
+        payload: { response: finalResponse, source: responseSource },
+        created_at: new Date().toISOString(),
+      }]);
+
+      try {
+        if (!activeConversationId) {
+          const created = await resaRequest<Conversation>("/v1/spiritual/chat/conversations", {
+            method: "POST",
+            body: JSON.stringify({ title: question.slice(0, 120) }),
+          });
+          activeConversationId = created.id;
+          setConversationId(created.id);
+          setConversations((current) => [created, ...current]);
+        }
+        await resaRequest(
+          "/v1/spiritual/chat/conversations/" + encodeURIComponent(activeConversationId) + "/messages",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              question,
+              answer: finalResponse.answer,
+              payload: { response: finalResponse, source: responseSource },
+            }),
+          },
+        );
+        setPersistenceStatus("saved");
+        const refreshed = await resaRequest<{ items: Conversation[] }>("/v1/spiritual/chat/conversations");
+        setConversations(refreshed.items ?? []);
+      } catch {
+        setPersistenceStatus("local");
+      }
+
+      if (finalResponse.references.length) {
+        const results = await Promise.allSettled(
+          finalResponse.references.slice(0, 4).map(async (reference) => {
+            const found = await resaRequest<BiblePassage[]>(
+              `/v1/spiritual/bible/search?q=${encodeURIComponent(reference)}&translation=almeida-livre`,
+            );
+            return found[0];
+          }),
+        );
+        const available = results.flatMap((result) => {
+          if (result.status !== "fulfilled") return [];
+          const passage = result.value;
+          return passage && (passage.text || passage.verses?.length) ? [passage] : [];
+        });
+        setPassages(available);
+        if (!available.length) setPassageNotice("A resposta inclui referências, mas não foi possível carregar o texto bíblico neste momento.");
+      }
     } catch {
-      setPassageNotice("A resposta inclui referências bíblicas. O texto integral das passagens não ficou disponível nesta consulta.");
+      setAiNotice("A pesquisa local não encontrou uma resposta e a IA está temporariamente indisponível. Não foi gerada uma resposta sem fundamentação.");
+      setResponse({
+        ...local,
+        answer: "Não encontrei uma resposta suficientemente fundamentada na base local. A IA não está disponível neste momento; tenta novamente mais tarde.",
+      });
     } finally {
       setLoading(false);
     }
@@ -164,6 +247,19 @@ export default function SpiritualChat() {
           ))}
         </div>
       )}
+
+      {memberships.length > 1 && (
+        <label className="mt-5 block text-sm text-[var(--zion-muted)]">
+          Organização para consulta da IA
+          <select value={selectedOrganizationId} onChange={(event) => setSelectedOrganizationId(event.target.value)} className="mt-2 w-full rounded-xl border border-[var(--zion-border)] bg-white p-3 text-[var(--zion-dark)]">
+            <option value="">Seleciona uma organização</option>
+            {memberships.map((membership) => membership.organization && (
+              <option key={membership.id} value={membership.organization.id}>{membership.organization.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {aiNotice && <p role="status" className="mt-3 rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-3 text-sm text-[var(--zion-muted)]">{aiNotice}</p>}
 
       <form onSubmit={(event) => send(event)} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={500}
