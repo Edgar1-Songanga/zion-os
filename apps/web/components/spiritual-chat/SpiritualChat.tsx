@@ -275,7 +275,7 @@ export default function SpiritualChat() {
         <div aria-live="polite" className="mt-8 rounded-2xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-5 sm:p-6">
           <h3 className="text-xl font-bold text-[var(--zion-dark)]">{response.title}</h3>
           <span className="mt-2 inline-flex rounded-full border border-[var(--zion-border)] bg-white px-3 py-1 text-xs text-[var(--zion-muted)]">
-            {response.intent === "bible" ? "Estudo bíblico" : response.intent === "prayer" ? "Oração" : response.intent === "sabbath_school" ? "Escola Sabatina" : "Estudo espiritual"}
+            {response.intent === "bible" ? "Estudo bíblico" : response.intent === "prayer" ? "Oração" : response.intent === "sabbath_school" ? "Escola Sabatina" : response.intent === "platform" ? "Conhecimento da plataforma" : "Estudo espiritual"}
           </span>
           <p className="mt-4 whitespace-pre-line leading-7 text-[var(--zion-dark)]">{response.answer}</p>
 
