@@ -8,7 +8,7 @@ describe("AiController.chat", () => {
   const db = { get: jest.fn() };
   const spiritualAi = { enhance: jest.fn() };
   const bible = { search: jest.fn() };
-  const canon = { list: jest.fn() };
+  const canon = { list: jest.fn(), get: jest.fn() };
   const sabbathSchool = { list: jest.fn() };
   let controller: AiController;
 
@@ -22,6 +22,7 @@ describe("AiController.chat", () => {
     spiritualAi.enhance.mockResolvedValue({ content: "Resposta", references: [], provider: "test" });
     bible.search.mockResolvedValue([]);
     canon.list.mockResolvedValue([]);
+    canon.get.mockResolvedValue(null);
     sabbathSchool.list.mockResolvedValue([]);
   });
 
@@ -214,6 +215,35 @@ describe("AiController.chat", () => {
     expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
       canonicalReferences: ["1 Coríntios 13:4-7"],
     }));
+  });
+
+  it("expands a small set of explicitly related published Adventist sources", async () => {
+    canon.list.mockResolvedValue([{
+      id: "belief-1", type: "fundamental_belief", title: "A Bíblia",
+      summary: "A Bíblia é a norma de fé.", status: "published",
+      source: { id: "gc", title: "Igreja Adventista", url: "https://www.adventist.org/beliefs/", authority: "general_conference", language: "pt", rights: "public_reference" },
+      bibleReferences: ["2 Timóteo 3:16"], tags: ["bíblia", "escrituras"],
+      relatedContentIds: ["statement-1", "archived-1"],
+    }]);
+    canon.get.mockImplementation(async (_token: string, id: string) => id === "statement-1" ? ({
+      id: "statement-1", type: "official_statement", title: "Autoridade das Escrituras",
+      summary: "Declaração oficial relacionada.", status: "published",
+      source: { id: "gc", title: "Igreja Adventista", url: "https://gc.adventist.org/", authority: "general_conference", language: "pt", rights: "public_reference" },
+      bibleReferences: [], tags: ["escrituras"], relatedContentIds: [],
+    }) : ({
+      id: "archived-1", type: "official_statement", title: "Registo arquivado",
+      summary: "Não deve ser usado.", status: "archived",
+      source: { id: "gc", title: "Igreja Adventista", url: "https://gc.adventist.org/", authority: "general_conference", language: "pt", rights: "public_reference" },
+      bibleReferences: [], tags: [], relatedContentIds: [],
+    }));
+    await controller.chat("Bearer valid-token", { prompt: "Explica a Bíblia e as Escrituras." });
+    expect(canon.get).toHaveBeenCalledWith("valid-token", "statement-1");
+    expect(canon.get).toHaveBeenCalledWith("valid-token", "archived-1");
+    expect(spiritualAi.enhance).toHaveBeenCalledWith(expect.objectContaining({
+      systemContext: expect.stringContaining("Autoridade das Escrituras"),
+    }));
+    const context = spiritualAi.enhance.mock.calls[0][0].systemContext;
+    expect(context).not.toContain("Registo arquivado");
   });
 
 });
