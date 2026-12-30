@@ -53,7 +53,7 @@ describe("AiController.chat", () => {
 
   it("loads only the authenticated user's recent conversation history for contextual follow-ups", async () => {
     db.get
-      .mockResolvedValueOnce([{ id: "conversation-1" }])
+      .mockResolvedValueOnce([{ id: "conversation-1", organization_id: null, context_scope: "personal" }])
       .mockResolvedValueOnce([
         { role: "assistant", content: "Estávamos a analisar João 3:16.", created_at: "2026-12-30T10:01:00Z" },
         { role: "user", content: "Explica melhor o significado de amor.", created_at: "2026-12-30T10:02:00Z" },
@@ -84,7 +84,7 @@ describe("AiController.chat", () => {
   });
 
   it("rejects a conversation when its persisted organization scope differs from the selected context", async () => {
-    db.get.mockResolvedValueOnce([{ id: "conversation-1", organization_id: "church-1" }]);
+    db.get.mockResolvedValueOnce([{ id: "conversation-1", organization_id: "church-1", context_scope: "organization" }]);
 
     await expect(controller.chat("Bearer valid-token", {
       conversationId: "conversation-1",
@@ -98,7 +98,7 @@ describe("AiController.chat", () => {
   it("rejects a personal conversation when a different organization context is selected", async () => {
     db.get
       .mockResolvedValueOnce([{ id: "membership-1" }])
-      .mockResolvedValueOnce([{ id: "conversation-1", organization_id: null }]);
+      .mockResolvedValueOnce([{ id: "conversation-1", organization_id: null, context_scope: "personal" }]);
 
     await expect(controller.chat("Bearer valid-token", {
       organizationId: "church-1",
