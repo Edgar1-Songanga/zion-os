@@ -6,6 +6,7 @@ import {
   Post,
   UnauthorizedException,
   BadRequestException,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { IdentityService } from "../identity/application/identity.service";
 import { SupabaseRestClient } from "../common/supabase/supabase-rest.client";
@@ -39,6 +40,12 @@ export class AiController {
   ) {
     const accessToken = authorization?.replace(/^Bearer\s+/i, "").trim();
     if (!accessToken) throw new UnauthorizedException("Bearer token is required.");
+
+    // Fail closed until a verified zero-cost inference provider is configured.
+    // This prevents accidental calls to a metered fallback provider.
+    if (process.env.AI_FREE_MODE !== "true") {
+      throw new ServiceUnavailableException("A IA está temporariamente indisponível enquanto o fornecedor gratuito não estiver configurado.");
+    }
 
     if (typeof body?.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 12000) {
       throw new BadRequestException("prompt must contain between 1 and 12000 characters.");
