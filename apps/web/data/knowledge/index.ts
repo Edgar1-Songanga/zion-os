@@ -127,7 +127,9 @@ export function searchKnowledge(query: string): KnowledgeItem | undefined {
 
     if (item.id === "bible-sabbath" && /\b(sabado|setimo dia|quarto mandamento)\b/.test(normalizedQuery)) score += 8;
     return { item, score };
-  }).sort((a, b) => b.score - a.score);
+  }).filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score);
 
-  return ranked[0]?.score >= 8 ? ranked[0].item : undefined;
+  // Equal top scores mean the question overlaps multiple topics. Do not guess.
+  if (!ranked.length || (ranked[1] && ranked[1].score === ranked[0].score)) return undefined;
+  return ranked[0].score >= 8 ? ranked[0].item : undefined;
 }
