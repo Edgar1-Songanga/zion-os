@@ -70,7 +70,7 @@ export default function MinistryResaPublicationComposer({ ministryId, organizati
         </p>
       </div>
 
-      <form onSubmit={publish} className="mt-4 space-y-3">
+      <form onSubmit={publish} className="zion-form mt-4 space-y-3">
         <label className="block text-sm font-medium text-slate-700">
           Título
           <input
