@@ -35,7 +35,7 @@
   "canon": "Cânone",
   "ai": "IA",
   "growthCommunity": "Crescimento e Comunidade",
-  "open": "Abrir",
+  "open": "okuyulula",
   "engineAvailable": "Motor existente · experiência disponível",
   "apiIntegrated": "API integrada · experiência disponível",
   "contentRepository": "API integrada · conteúdo depende do repositório",
@@ -186,5 +186,6 @@
   "topOpenNav": "okuyulula",
   "topCloseNav": "okuyika",
   "profileFollow": "okukoha",
-  "topRoleMember": "ukuahongele"
+  "topRoleMember": "ukuahongele",
+  "close": "okuyika"
 }
