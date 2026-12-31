@@ -594,7 +594,7 @@ export default function ResaGroupMeetingRoom({
               ))}
               {!chat.length && <p className="text-xs text-slate-500">Ainda não há mensagens.</p>}
             </div>
-            <form onSubmit={sendMessage} className="flex gap-2 border-t border-white/10 p-3">
+            <form onSubmit={sendMessage} className="zion-form flex gap-2 border-t border-white/10 p-3">
               <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={10000} placeholder="Escreve uma mensagem..." className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white outline-none placeholder:text-slate-500 focus:border-sky-400" />
               <button disabled={!draft.trim() || busy === "chat"} className="rounded-xl bg-sky-400 px-3 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">Enviar</button>
             </form>
