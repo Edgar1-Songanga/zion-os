@@ -308,7 +308,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
         }
         finalResponse = {
           ...local,
-          title: "Resposta do ZION",
+          title: "Resposta de ELIOR",
           answer: generated.content.trim(),
           references: Array.isArray(generated.references) ? generated.references : [],
           found: true,
@@ -438,8 +438,8 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
               <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-[3px] border-[#080d17] bg-emerald-400" />
             </div>
             <div className="min-w-0">
-              <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#d7b45e] sm:text-[10px]">ZION · Assistência espiritual</p>
-              <h2 className="mt-0.5 truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">Conversa com o ZION</h2>
+              <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#d7b45e] sm:text-[10px]">ZION · ELIOR · Guia espiritual</p>
+              <h2 className="mt-0.5 truncate text-xl font-semibold tracking-tight text-white sm:text-2xl">Conversa com ELIOR</h2>
               <p className="mt-1 text-xs text-slate-400 sm:text-sm">Um espaço para perguntar, compreender e crescer na fé.</p>
             </div>
           </div>
@@ -526,7 +526,7 @@ export default function SpiritualChat({ theme = "obsidian" }: { theme?: "obsidia
               <button type="submit" disabled={!message.trim()||loading} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#edcf79] to-[#b88a39] px-4 py-2.5 text-xs font-bold text-[#17120a] shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"><span>{loading?"A responder…":"Enviar pergunta"}</span><span aria-hidden="true">↗</span></button>
             </div>
           </div>
-          <p className="mt-2 text-center text-[9px] text-slate-600">O ZION ajuda-te a explorar e compreender. Confirma sempre as referências nas Escrituras.</p>
+          <p className="mt-2 text-center text-[9px] text-slate-600">ELIOR é um guia espiritual digital com IA. Ajuda-te a explorar e compreender; confirma sempre as referências nas Escrituras.</p>
         </div>
       </form>
     </section>
