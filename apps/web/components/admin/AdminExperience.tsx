@@ -19,7 +19,7 @@ const administrationAreas = [
 
 export default function AdminExperience() {
   return (
-    <main className="zion-page min-h-screen bg-[#F4F6F9] px-4 py-5 sm:px-7 sm:py-8">
+    <main className="zion-page zion-theme-content min-h-screen bg-[var(--zion-canvas)] px-4 py-5 text-[var(--zion-text)] sm:px-7 sm:py-8">
       <div className="mx-auto max-w-[1440px] space-y-7">
         <AdministrationHero />
 
