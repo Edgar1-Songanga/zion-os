@@ -142,6 +142,7 @@ function SabbathOperations({ ministry, organizationId, retention, userId, busy, 
   ministry: Ministry; organizationId: string; retention: RetentionPolicy | null; userId: string; busy: boolean;
   setBusy: (value: boolean) => void; setError: (value: string | null) => void; setNotice: (value: string | null) => void;
 }) {
+  const { t } = useTranslation();
   const [classes, setClasses] = useState<SabbathClass[]>([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [roster, setRoster] = useState<RosterMember[]>([]);
