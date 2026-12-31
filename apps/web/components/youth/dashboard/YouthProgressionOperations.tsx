@@ -264,7 +264,7 @@ export default function YouthProgressionOperations() {
                   </div>
                 ))}
               </div>
-              <form onSubmit={saveCatalogItem} className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+              <form onSubmit={saveCatalogItem} className="zion-form mt-5 space-y-3 border-t border-slate-100 pt-5">
                 <h4 className="font-semibold text-[#0C1A3D]">{editingCatalogId ? "Editar elemento curricular" : "Adicionar classe ou especialidade"}</h4>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm font-medium text-slate-700">Tipo<select disabled={Boolean(editingCatalogId)} value={catalogForm.kind} onChange={(event) => setCatalogForm({ ...catalogForm, kind: event.target.value as "CLASS" | "SPECIALTY" })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 disabled:bg-slate-100"><option value="CLASS">Classe</option><option value="SPECIALTY">Especialidade</option></select></label>
@@ -282,7 +282,7 @@ export default function YouthProgressionOperations() {
 
             <div className="rounded-2xl border border-slate-200 p-5">
               <h3 className="text-lg font-semibold text-[#0C1A3D]">Progresso individual</h3>
-              <form onSubmit={assignProgress} className="mt-4 space-y-3">
+              <form onSubmit={assignProgress} className="zion-form mt-4 space-y-3">
                 <label className="block text-sm font-medium text-slate-700">Membro ativo<select required value={memberId} onChange={(event) => setMemberId(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2"><option value="">Selecione um membro</option>{activeMembers.map((member) => <option key={member.userId} value={member.userId}>{displayName(profiles[member.userId])}</option>)}</select></label>
                 <label className="block text-sm font-medium text-slate-700">Classe ou especialidade<select required value={catalogItemId} onChange={(event) => setCatalogItemId(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2"><option value="">Selecione um item</option>{activeCatalog.map((item) => <option key={item.id} value={item.id}>{item.kind === "CLASS" ? "Classe" : "Especialidade"} · {item.name}</option>)}</select></label>
                 <button type="submit" disabled={saving || !activeMembers.length || !activeCatalog.length} className="rounded-xl border border-[#C8A24A] px-4 py-2.5 text-sm font-semibold text-[#0C1A3D] disabled:opacity-50">Atribuir progresso</button>
@@ -308,7 +308,7 @@ export default function YouthProgressionOperations() {
               <div>
                 <h3 className="text-lg font-semibold text-[#0C1A3D]">Investiduras</h3>
                 <p className="mt-1 text-sm leading-6 text-slate-500">Registe pedidos de investidura, acompanhe aprovação e mantenha o histórico associado ao clube e à classe.</p>
-                <form onSubmit={requestInvestiture} className="mt-4 space-y-3">
+                <form onSubmit={requestInvestiture} className="zion-form mt-4 space-y-3">
                   <label className="block text-sm font-medium text-slate-700">Membro<select required value={investitureForm.user_id} onChange={(event) => setInvestitureForm({ ...investitureForm, user_id: event.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2"><option value="">Selecione um membro ativo</option>{activeMembers.map((member) => <option key={member.userId} value={member.userId}>{displayName(profiles[member.userId])}</option>)}</select></label>
                   <label className="block text-sm font-medium text-slate-700">Classe a investir<select required value={investitureForm.class_catalog_id} onChange={(event) => setInvestitureForm({ ...investitureForm, class_catalog_id: event.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2"><option value="">Selecione uma classe ativa</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.level ? ` · ${item.level}` : ""}</option>)}</select></label>
                   <div className="grid gap-3 sm:grid-cols-2">
