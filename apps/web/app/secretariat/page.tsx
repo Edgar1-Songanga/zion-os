@@ -813,9 +813,9 @@ export default function SecretariatPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F6FA] px-4 py-6 text-[#101B35] sm:px-8 sm:py-10">
+    <main className="zion-theme-content min-h-screen px-4 py-6 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-7xl space-y-7">
-        <header className="relative isolate overflow-hidden rounded-[2rem] bg-[#071126] px-6 py-8 text-white shadow-[0_28px_90px_rgba(7,17,38,0.16)] sm:px-10 sm:py-10">
+        <header className="zion-theme-hero relative isolate overflow-hidden rounded-[2rem] bg-[#071126] px-6 py-8 text-white shadow-[0_28px_90px_rgba(7,17,38,0.16)] sm:px-10 sm:py-10">
           <div aria-hidden="true" className="absolute -right-12 -top-28 h-80 w-80 rounded-full border border-white/10" />
           <div aria-hidden="true" className="absolute right-16 top-16 h-40 w-40 rounded-full border border-[#D6B66B]/20" />
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
