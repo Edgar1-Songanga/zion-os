@@ -1,1 +1,23 @@
-{}
+{
+  "navPrimary": "Home",
+  "navSpiritualLife": "Study and spiritual life",
+  "navMinistriesParticipation": "Ministries and participation",
+  "navAdministrationSection": "Administration",
+  "navResaCommunity": "RESA Community",
+  "navYouthMinistry": "Youth Ministry",
+  "navChristianStewardship": "Christian Stewardship",
+  "navGlobalAdministration": "Global Administration",
+  "navPlatformUsers": "Platform users",
+  "navAccountVerification": "Account verification",
+  "navChurchAdministration": "Church administration",
+  "navMinistriesDepartments": "Ministries and departments",
+  "navSecretariat": "Secretariat",
+  "navFinance": "Finance",
+  "navHumanResources": "Human resources",
+  "navPayroll": "Payroll processing",
+  "navReports": "Reports",
+  "navSignOut": "Sign out",
+  "navSignOutLoading": "Signing out…",
+  "navPermissionsHint": "Navigation only shows the areas available to your role.",
+  "navSignOutError": "Could not sign out. Please try again."
+}
