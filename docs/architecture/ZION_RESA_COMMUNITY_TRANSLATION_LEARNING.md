@@ -74,3 +74,55 @@ submission interface, reviewer queue, promotion workflow, and automated catalogu
 coverage tests are follow-up implementation work. Until those are implemented
 and deployed, do not claim that the platform is already learning from user
 corrections.
+
+## Angolan and regional language expansion — 31 December 2026
+
+The following beta catalogues now have structural parity with the English
+source catalogue: 155 keys each, with no missing or extra keys at the time of
+the repository check:
+
+- `umb` — Umbundu
+- `kmb` — Kimbundu
+- `kj` — Kwanyama / Oshikwanyama (the existing locale code is retained)
+
+This is catalogue coverage, not a claim of native-speaker certification. The
+new dashboard strings are provisional working translations. They must remain
+marked Beta and must not be treated as approved wording for doctrine, Scripture,
+legal notices, safeguarding, moderation, or institutional governance until
+reviewed by qualified speakers.
+
+### Research references used
+
+- Umbundu: Mundumbundu's free Portuguese–Umbundu dictionary, grammar notes,
+  phrase examples, and guidance on regional variants:
+  https://www.mundumbundu.ao/sobre
+  https://www.mundumbundu.ao/temas/frases-comuns
+  https://www.mundumbundu.ao/como-ler
+- Kimbundu: Kimbundu.org dictionary and learning material, including greetings
+  and thanks; additional grammar and usage context from Ciberdúvidas and
+  educational material from the Methodist language programme:
+  https://www.kimbundu.org/en/about
+  https://www.kimbundu.org/en/learn/greetings
+  https://ciberduvidas.iscte-iul.pt/artigos/rubricas/diversidades/a-lingua-kimbundu/351
+  https://www.universidademetodista.ao/static/media/KMB.d52e466b.pdf
+- Kwanyama: the openly accessible beginner guide *Hai ti! A Beginner's Guide to
+  Oshikwanyama*, plus phrase and dialect references:
+  https://www.wingolog.org/pub/hai-ti/hai-ti.pdf
+  https://www.namibiana.de/en/oshikwanyama-oshiwambo-common-expressions-phrases-9789994573691-978-99945-73-69-l.html
+
+These sources are research aids, not blanket authorization to copy a dictionary
+or phrasebook. New catalogue text is authored for the interface, and every
+term should be checked for dialect, register, orthography, and meaning by
+speakers before being promoted from Beta.
+
+### Quality gates before official status
+
+1. Native or highly proficient speaker review for every user-facing string.
+2. Separate review by content class; spiritual and doctrinal language receives
+   review by a competent Adventist language reviewer as well.
+3. Preserve dialect labels and record alternatives rather than silently
+   flattening variants.
+4. Run the catalogue checker and application build in CI.
+5. Only after review, merge approved wording into the canonical catalogue and
+   record reviewer, date, locale, and catalogue version.
+
