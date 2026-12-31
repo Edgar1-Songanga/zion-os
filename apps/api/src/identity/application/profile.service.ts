@@ -86,7 +86,7 @@ export class ProfileService {
       const prefix = `/storage/v1/object/public/resa-media/${userId}/`;
       if (!avatar.pathname.startsWith(prefix)) return false;
       const filename = avatar.pathname.slice(prefix.length);
-      return /^avatar-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|jpeg|png|webp|gif)$/i.test(filename);
+      return /^avatar-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|jpeg|png|webp|gif)$/i.test(filename);
     } catch {
       return false;
     }
