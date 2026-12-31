@@ -336,7 +336,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-[var(--zion-dark)]">Fotografia de perfil</p>
-                  <p className="mt-1 text-xs text-[var(--zion-muted)]">Escolha uma fotografia real. JPG, PNG ou WebP até 5 MB.</p>
+                  <p className="mt-1 text-xs text-[var(--zion-muted)]">Escolha uma fotografia real. JPG, PNG, WebP ou GIF até 5 MB.</p>
                 </div>
                 <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => { selectAvatar(e.target.files?.[0]); e.currentTarget.value = ""; }} />
                 <button type="button" onClick={() => avatarInputRef.current?.click()} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{avatarFile ? "Escolher outra" : "Alterar fotografia"}</button>
