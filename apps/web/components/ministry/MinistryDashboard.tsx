@@ -433,7 +433,7 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
             <p className="mt-2 text-sm leading-6 text-slate-500">{t("ministryProfileSaveDesc")}</p>
           </div>
           {saveError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveError}</p>}
-          <form onSubmit={saveProfile} className="mt-6 grid gap-4 md:grid-cols-2">
+          <form onSubmit={saveProfile} className="zion-form mt-6 grid gap-4 md:grid-cols-2">
             <label className="block text-sm font-medium text-slate-700">Nome do ministério
               <input required minLength={2} maxLength={160} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#C8A24A] focus:ring-2 focus:ring-[#C8A24A]/20" />
             </label>
@@ -495,7 +495,7 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
             )) : <p className="text-sm text-slate-500">Nenhuma liderança registada.</p>}
           </div>
           {canManageLeaders && (
-            <form onSubmit={assignLeader} className="mt-6 space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <form onSubmit={assignLeader} className="zion-form mt-6 space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
               <h3 className="font-semibold text-[#0C1A3D]">Atribuir dirigente</h3>
               <p className="text-xs leading-5 text-slate-500">Introduza o identificador de um membro ativo da organização. Para Mordomia, a conta também tem de ter a função institucional de Mordomia atribuída.</p>
               <select value={leaderUserId} onChange={(event) => setLeaderUserId(event.target.value)} aria-label="Selecionar membro dirigente" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#C8A24A]" required><option value="">Selecionar membro com função compatível</option>{eligibleMembers.map((member) => <option key={member.id} value={member.user_id}>{member.user_id}</option>)}</select>
@@ -512,7 +512,7 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
           <h2 className="text-lg font-semibold text-[#0C1A3D]">Programas e atividades</h2>
           <p className="mt-2 text-sm leading-6 text-slate-500">Registe planos e atividades do departamento. A gravação exige a permissão de gestão da organização; não inclua dados pessoais, informações de interessados ou valores de ofertas.</p>
           <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <form onSubmit={saveProgram} className="space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <form onSubmit={saveProgram} className="zion-form space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
               <h3 className="font-semibold text-[#0C1A3D]">{editingProgramId ? "Editar programa" : "Novo programa"}</h3>
               {programError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{programError}</p>}
               <label className="block text-sm font-medium text-slate-700">Nome
