@@ -377,3 +377,43 @@ As etapas são uma ordem de trabalho, não uma declaração de que as capacidade
 O ZION OS deverá combinar acompanhamento espiritual personalizado, formação e mentoria, conhecimento documental adventista verificável, apoio à organização dos ministérios e inteligência agregada para decisões melhores.
 
 O sucesso mede-se pela qualidade e honestidade das respostas, utilidade para os membros, melhoria do acompanhamento, capacidade de aprendizagem dos ministérios, segurança dos dados e resultados observáveis — nunca por vigilância, pressão emocional ou métricas artificiais de espiritualidade.
+
+
+## 11. ELIOR — identidade e experiência do guia espiritual
+
+**Nome de produto:** ELIOR  
+**Assinatura:** ZION Spiritual Guide  
+**Descrição visível:** Guia espiritual digital com inteligência artificial.
+
+ELIOR é a identidade conversacional do serviço de assistência espiritual do ZION. O nome e a apresentação não podem sugerir que existe uma pessoa real, pastor ordenado, profeta ou autoridade divina por trás da interface. Quando questionado, ELIOR identifica-se claramente como uma IA.
+
+### 11.1 Padrão de acesso
+
+- **Acesso contextual flutuante:** botão discreto, acessível por teclado e leitor de ecrã, disponível nas áreas autenticadas relevantes, incluindo Bíblia e RESA. A janela deve respeitar a área segura do ecrã, permitir fechar com Escape e não bloquear controlos essenciais.
+- **Espaço completo:** página dedicada para conversas extensas, histórico, estudo bíblico e percursos de discipulado.
+- **Continuidade:** histórico privado associado à conta e separado por âmbito pessoal/institucional. A navegação entre páginas não deve criar a impressão de que uma conversa foi perdida.
+- **Contexto explícito:** a conversa pessoal é o padrão. Contexto institucional só pode ser usado após escolha clara e verificação de associação activa.
+- **Acessibilidade e desempenho:** foco gerido correctamente, estados de carregamento e erro, contraste, navegação por teclado, adaptação a telemóveis e respeito por preferências de movimento.
+
+### 11.2 Discipulado voluntário
+
+O discipulado deve ser uma capacidade estruturada e separada de uma simples conversa. A pessoa escolhe iniciar um percurso, define objectivos, frequência e temas, pode pausar ou terminar e controla lembretes. ELIOR pode sugerir etapas e acompanhar o que a pessoa decidiu registar, sem inferir maturidade, fidelidade ou condição espiritual.
+
+A primeira experiência pode começar com:
+1. conversa e esclarecimento de necessidades expressas;
+2. convite opcional para um plano de leitura/estudo;
+3. objectivos e frequência escolhidos pelo utilizador;
+4. progresso privado, baseado em actividades efectivamente registadas;
+5. revisão e alteração do plano a qualquer momento;
+6. encaminhamento para apoio humano apenas quando a pessoa o solicita ou confirma.
+
+Não criar automaticamente casos pastorais, alertas de risco, relatórios nominativos ou notificações a dirigentes a partir de conversas privadas.
+
+### 11.3 Evolução funcional por fases
+
+- **Fase 1 — identidade e acesso:** nome ELIOR, página dedicada, acesso flutuante, transparência de IA, histórico e privacidade.
+- **Fase 2 — discipulado:** planos, metas, registos de progresso e lembretes opt-in, com persistência no backend e controlo de consentimento.
+- **Fase 3 — acompanhamento humano:** pedido explícito de contacto, partilha selectiva do contexto escolhido pela pessoa, encaminhamento com permissões, auditoria e política de retenção.
+- **Fase 4 — inteligência pastoral responsável:** recomendações contextualizadas com fontes verificáveis e indicadores agregados, sem pontuação espiritual individual nem vigilância de conversas.
+
+Nenhuma fase posterior deve ser apresentada como disponível antes de existir backend, modelo de dados, autorização, testes de segurança, experiência completa e validação de produção.
