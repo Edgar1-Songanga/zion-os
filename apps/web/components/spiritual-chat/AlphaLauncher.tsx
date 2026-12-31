@@ -87,6 +87,8 @@ export default function AlphaLauncher() {
     if (!drag.moved) return;
     const left = Math.max(8, Math.min(drag.left + dx, window.innerWidth - 84));
     const top = Math.max(8, Math.min(drag.top + dy, window.innerHeight - 84));
+    drag.left = left;
+    drag.top = top;
     setPosition({ left, top });
   }
 
@@ -95,9 +97,9 @@ export default function AlphaLauncher() {
     if (!drag) return;
     suppressClickRef.current = drag.moved;
     dragRef.current = null;
-    if (drag.moved && position) {
+    if (drag.moved) {
       try {
-        window.localStorage.setItem("zion-alpha-launcher-position", JSON.stringify(position));
+        window.localStorage.setItem("zion-alpha-launcher-position", JSON.stringify({ left: drag.left, top: drag.top }));
       } catch {
         // Position remains usable for this session if storage is unavailable.
       }
@@ -117,7 +119,7 @@ export default function AlphaLauncher() {
           aria-modal="false"
           id="zion-alpha-panel"
           aria-label="Conversa privada com ALPHA, guia espiritual do ZION"
-          className="absolute bottom-[calc(100%+14px)] right-0 flex h-[min(760px,calc(100dvh_-_112px))] max-h-[min(760px,calc(100dvh_-_112px))] w-[min(440px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-[26px] border border-white/20 bg-slate-950/65 shadow-[0_28px_100px_rgba(0,0,0,0.38)] backdrop-blur-2xl"
+          className={`absolute ${position && position.top < 420 ? "top-[calc(100%+14px)]" : "bottom-[calc(100%+14px)]"} ${position && position.left < 460 ? "left-0" : "right-0"} flex h-[min(760px,calc(100dvh_-_112px))] max-h-[min(760px,calc(100dvh_-_112px))] w-[min(440px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-[26px] border border-white/20 bg-slate-950/65 shadow-[0_28px_100px_rgba(0,0,0,0.38)] backdrop-blur-2xl`}
         >
           <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur-xl">
             <div className="flex items-center gap-3">
