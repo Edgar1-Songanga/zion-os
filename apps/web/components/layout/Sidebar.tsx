@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/components/i18n";
+import { LocalizedText } from "@/components/i18n/LocalizedText";
 import { createClient } from "@/lib/supabase/client";
 import { resaRequest } from "@/lib/resa/api";
 
@@ -179,13 +180,13 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
         <nav id="primary-navigation-list" className="mt-5 min-h-0 overflow-y-auto overscroll-contain pr-1 md:mt-7 [scrollbar-color:rgba(203,213,225,0.35)_transparent] [scrollbar-width:thin]" aria-label="Navegação principal">
           {sections.map((section, sectionIndex) => (
             <section key={section.title} className="mb-4 last:mb-0 md:mb-5">
-              <h2 className={["mb-2 px-2 text-[8px] md:px-3 md:text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400", collapsed ? "md:hidden" : ""].join(" ")}>{section.title}</h2>
+              <h2 className={["mb-2 px-2 text-[8px] md:px-3 md:text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400", collapsed ? "md:hidden" : ""].join(" ")}><LocalizedText text={section.title} contentType="ui" /></h2>
               <div className="space-y-1">
                 {section.items.map((item, itemIndex) => {
                   const active = pathname === item.path || (nested.has(item.path) && pathname.startsWith(item.path + "/"));
                   return <Link key={item.path} href={item.path} onClick={onClose} aria-label={item.name} title={collapsed ? item.name : undefined} aria-current={active ? "page" : undefined} className={["group flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-[11px] transition-colors md:min-h-10 md:rounded-xl md:py-2.5 md:text-[13px]", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3", active ? "bg-white font-semibold text-[#0B2D4D] shadow-[0_6px_18px_rgba(0,0,0,0.12)]" : "text-slate-200 hover:bg-white/[0.08] hover:text-white"].join(" ")}>
                     <span className={active ? "text-[#C8A24A]" : "text-slate-400 group-hover:text-[#E0B85A]"}><NavIcon index={sectionIndex * 4 + itemIndex} /></span>
-                    <span className={["truncate", collapsed ? "md:hidden" : ""].join(" ")}>{item.name}</span>
+                    <span className={["truncate", collapsed ? "md:hidden" : ""].join(" ")}><LocalizedText text={item.name} contentType="ui" /></span>
                   </Link>;
                 })}
               </div>
@@ -194,12 +195,12 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
         </nav>
 
         <div className="mt-2 shrink-0 border-t border-white/10 px-1 pt-2 md:mt-4 md:px-2 md:pt-3">
-          {!collapsed && <p className="px-1 pb-2 text-[9px] leading-3 text-slate-300 md:px-2 md:text-[10px] md:leading-4">A navegação apresenta apenas as áreas disponíveis para a tua função.</p>}
+          {!collapsed && <p className="px-1 pb-2 text-[9px] leading-3 text-slate-300 md:px-2 md:text-[10px] md:leading-4"><LocalizedText text="A navegação apresenta apenas as áreas disponíveis para a tua função." contentType="ui" /></p>}
           <button type="button" onClick={() => void signOut()} disabled={signingOut} className={["flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold md:min-h-11 md:rounded-xl md:py-2.5 md:text-[13px] text-red-200 transition hover:bg-red-500/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B85A] disabled:cursor-wait disabled:opacity-60", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3"].join(" ")} title="Terminar sessão">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M21 4v16" /></svg>
-            <span className={collapsed ? "md:hidden" : ""}>{signingOut ? "A terminar sessão…" : "Terminar sessão"}</span>
+            <span className={collapsed ? "md:hidden" : ""}><LocalizedText text={signingOut ? "A terminar sessão…" : "Terminar sessão"} contentType="ui" /></span>
           </button>
-          {signOutError && <p role="alert" className="px-3 pt-2 text-[11px] text-red-200">Não foi possível terminar a sessão. Tente novamente.</p>}
+          {signOutError && <p role="alert" className="px-3 pt-2 text-[11px] text-red-200"><LocalizedText text="Não foi possível terminar a sessão. Tente novamente." contentType="ui" /></p>}
         </div>
       </aside>
 
