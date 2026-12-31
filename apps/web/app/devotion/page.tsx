@@ -23,11 +23,28 @@ export default function DevotionPage() {
     finally { setLoading(false); }
   }
 
-  useEffect(() => { void (async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) { setError("É necessário iniciar sessão."); setLoading(false); return; }
-    setUserId(data.user.id); await load(data.user.id);
-  })(); }, []);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const { data, error: authError } = await supabase.auth.getUser();
+        if (!active) return;
+        if (authError || !data.user) {
+          setError("É necessário iniciar sessão para registar uma devoção.");
+          setLoading(false);
+          return;
+        }
+        setUserId(data.user.id);
+        await load(data.user.id);
+      } catch {
+        if (active) {
+          setError("Não foi possível validar a sessão. Verifique a ligação e tente novamente.");
+          setLoading(false);
+        }
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -51,14 +68,14 @@ export default function DevotionPage() {
       <p className="mt-4 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">Registe momentos reais de estudo, reflexão e oração. Cada entrada fica associada à sua conta e protegida por RLS.</p></div>
     </section>
     <div className="mt-7 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <form onSubmit={submit} className="zion-form rounded-[28px] border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)]">
+      <form onSubmit={submit} className="zion-form rounded-[28px] border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)]" aria-busy={saving}>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--zion-muted)]">Nova reflexão</p><h2 className="mt-2 text-xl font-semibold text-[var(--zion-primary)]">Concluir uma devoção</h2>
         <div className="mt-6 space-y-4">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Título" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
-          <input value={scripture} onChange={(e) => setScripture(e.target.value)} placeholder="Referências bíblicas, separadas por vírgula" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
-          <textarea value={reflection} onChange={(e) => setReflection(e.target.value)} maxLength={10000} rows={7} placeholder="O que aprendeu, compreendeu ou decidiu?" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
-          <textarea value={prayer} onChange={(e) => setPrayer(e.target.value)} rows={4} placeholder="Oração pessoal (opcional)" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
-          {error && <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Título</span><input required minLength={2} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Título" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
+          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Referências bíblicas</span><input required value={scripture} onChange={(e) => setScripture(e.target.value)} placeholder="Separadas por vírgula" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
+          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Reflexão</span><textarea required minLength={2} value={reflection} onChange={(e) => setReflection(e.target.value)} maxLength={10000} rows={7} placeholder="O que aprendeu, compreendeu ou decidiu?" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
+          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Oração pessoal (opcional)</span><textarea value={prayer} onChange={(e) => setPrayer(e.target.value)} maxLength={5000} rows={4} placeholder="Escreva uma oração pessoal" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
+          {error && <p role="alert" aria-live="assertive" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           <button disabled={saving || !title.trim() || !scripture.trim() || !reflection.trim()} className="w-full rounded-2xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-40">{saving ? "A guardar…" : "Guardar devoção"}</button>
         </div>
       </form>
