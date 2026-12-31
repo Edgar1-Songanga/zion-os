@@ -3,6 +3,7 @@
 import { LocalizedText } from "@/components/i18n/LocalizedText";
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import Link from "next/link";
 
 type PlatformUser = {
@@ -31,6 +32,7 @@ function shortId(value: string) {
 }
 
 export default function PlatformUsersManager({ users, error }: { users: PlatformUser[] | null; error: string | null }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const filtered = useMemo(() => {
@@ -61,8 +63,8 @@ export default function PlatformUsersManager({ users, error }: { users: Platform
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Directório global" contentType="ui" /></p><h2 className="mt-2 text-xl font-semibold">Perfis registados <span className="ml-2 text-sm font-normal text-slate-500">{users ? users.length : "—"}</span></h2></div>
             <div className="flex flex-wrap gap-2">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar nome ou UUID" aria-label="Pesquisar utilizadores" className="min-w-56 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-200/50" />
-              <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filtrar por verificação" className="rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-sm text-slate-200">
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("usersSearchPlaceholder")} aria-label={t("usersSearchLabel")} className="min-w-56 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-200/50" />
+              <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={t("usersFilterLabel")} className="rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-sm text-slate-200">
                 <option value="all">Todos os estados</option>
                 <option value="not_verified">Não verificados</option>
                 <option value="pending">Em verificação</option>
