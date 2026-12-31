@@ -13,6 +13,10 @@ declare
   deceased_candidate uuid;
   same_church_candidate uuid;
   destination_member uuid;
+  legacy_source_member uuid;
+  legacy_destination_member uuid;
+  legacy_identity uuid;
+  legacy_transfer_id uuid;
   transfer_id uuid;
   active_identity uuid;
   deceased_identity uuid;
@@ -210,6 +214,58 @@ begin
   exception when unique_violation then
     null;
   end;
+
+  -- New memberships cannot omit date of birth, even when bypassing the API.
+  begin
+    insert into public.church_member_records(
+      organization_id, first_name, last_name, birth_date, gender, membership_status
+    ) values (
+      source_org, 'New', 'WithoutDob', null, 'UNSPECIFIED', 'ACTIVE'
+    );
+    raise exception 'Database accepted a new membership without date of birth';
+  exception when check_violation then
+    null;
+  end;
+
+  -- Legacy records with unknown DOB remain transferable without fabricating data.
+  insert into public.church_member_records(
+    organization_id, first_name, last_name, birth_date, gender, membership_status
+  ) values (
+    history_org, 'Legacy', 'Member', date '1970-01-01', 'UNSPECIFIED', 'ACTIVE'
+  ) returning id, person_identity_id into legacy_source_member, legacy_identity;
+
+  update public.church_member_records
+     set birth_date = null
+   where id = legacy_source_member;
+
+  insert into public.church_member_transfers(
+    member_record_id, origin_organization_id, destination_organization_id,
+    status, request_date, requested_by
+  ) values (
+    legacy_source_member, history_org, destination_org,
+    'PENDING', current_date, actor_authorized
+  ) returning id into legacy_transfer_id;
+
+  update public.church_member_transfers
+     set status = 'ACCEPTED', decided_by = actor_authorized, decided_at = now()
+   where id = legacy_transfer_id;
+
+  select id into legacy_destination_member
+    from public.church_member_records
+   where organization_id = destination_org
+     and person_identity_id = legacy_identity;
+
+  if legacy_destination_member is null then
+    raise exception 'Legacy transfer with unknown DOB did not create destination membership';
+  end if;
+
+  if (select birth_date from public.church_member_records where id = legacy_destination_member) is not null then
+    raise exception 'Legacy transfer fabricated a missing date of birth';
+  end if;
+
+  if (select membership_status from public.church_member_records where id = legacy_source_member) <> 'TRANSFERRED' then
+    raise exception 'Legacy source membership was not marked TRANSFERRED';
+  end if;
 
   perform set_config('request.jwt.claim.sub', '', true);
   begin
