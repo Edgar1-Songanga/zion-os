@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { resaRequest } from "@/lib/resa/api";
 import { resolveResaMediaUrls } from "@/lib/resa/media";
+import { useTranslation } from "@/components/i18n";
 
 type Profile = {
   id: string;
@@ -45,6 +46,7 @@ function initialsFor(name: string) {
 }
 
 export default function ResaMemberProfile({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const [data, setData] = useState<Result | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -101,7 +103,7 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
       : items;
 
   if (loading) return <main className="mx-auto max-w-5xl p-4 sm:p-8"><div className="animate-pulse overflow-hidden rounded-[32px] border border-slate-200 bg-white"><div className="h-48 bg-slate-100 sm:h-64" /><div className="p-8"><div className="h-20 w-20 rounded-3xl bg-slate-100" /><div className="mt-5 h-6 w-48 rounded bg-slate-100" /><div className="mt-3 h-4 w-72 rounded bg-slate-100" /></div></div></main>;
-  if (!data || !profile) return <main className="mx-auto max-w-4xl p-4 sm:p-8"><div role="alert" className="rounded-3xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold text-slate-900">Perfil indisponível</h1><p className="mt-2 text-sm text-slate-600">{error || "Este perfil não está disponível para a sua conta."}</p><Link href="/resa" className="mt-5 inline-flex rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white">Voltar ao RESA</Link></div></main>;
+  if (!data || !profile) return <main className="mx-auto max-w-4xl p-4 sm:p-8"><div role="alert" className="rounded-3xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold text-slate-900">{t("profileUnavailable")}</h1><p className="mt-2 text-sm text-slate-600">{error || t("profileUnavailableDesc")}</p><Link href="/resa" className="mt-5 inline-flex rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white">{t("profileBackResa")}</Link></div></main>;
 
   return (
     <main className="mx-auto max-w-6xl space-y-5 p-3 pb-12 sm:p-6">
@@ -132,13 +134,13 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
                 {profile.avatar_url ? <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" /> : initials}
               </div>
               <div className="min-w-0 pb-1">
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">Perfil pessoal</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">{t("profilePersonal")}</p>
                 <h1 className="mt-1 truncate text-2xl font-semibold tracking-[-0.04em] text-[#0C1A3D] sm:text-3xl">{name}</h1>
                 {profile.country_code && <p className="mt-1 text-xs font-medium text-slate-400">{profile.country_code}</p>}
               </div>
             </div>
             {!profile.is_owner && <div className="flex flex-wrap gap-2 sm:pb-1">
-              {!profile.viewer_has_blocked && profile.follow_allowed && <button type="button" disabled={busy} onClick={() => void performProfileAction("follow")} className="rounded-xl bg-[#10284a] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/10 transition hover:bg-[#1b416e] disabled:opacity-50">{busy ? "A actualizar…" : profile.is_following ? "A seguir ✓" : "Seguir perfil"}</button>}
+              {!profile.viewer_has_blocked && profile.follow_allowed && <button type="button" disabled={busy} onClick={() => void performProfileAction("follow")} className="rounded-xl bg-[#10284a] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/10 transition hover:bg-[#1b416e] disabled:opacity-50">{busy ? t("refreshing") : profile.is_following ? t("profileFollowing") : t("profileFollow")}</button>}
               {!profile.viewer_has_blocked && profile.message_allowed && <Link href={"/resa/messages?to=" + encodeURIComponent(userId)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-[#10284a] transition hover:bg-slate-50">Mensagem</Link>}
               {!profile.viewer_has_blocked && profile.call_allowed && <Link href={"/resa/messages?to=" + encodeURIComponent(userId) + "&call=audio"} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-[#10284a] transition hover:bg-slate-50">Ligar</Link>}
             </div>}
@@ -167,16 +169,16 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
             {profile.private_locked && <span className="rounded-full bg-amber-50 px-3 py-1.5 font-semibold text-amber-800">Perfil privado</span>}
             {profile.is_owner && <span className="font-semibold text-[#9a7836]">Este é o teu perfil</span>}
           </div>
-          {profile.private_locked && <p className="mt-4 rounded-2xl border border-amber-100 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-amber-900">Este perfil é privado. As publicações e os detalhes só serão apresentados depois de o pedido de seguimento ser aceite.</p>}
-          {profile.viewer_has_blocked && <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Bloqueaste este membro. As publicações e interacções entre as duas contas estão limitadas.</p>}
+          {profile.private_locked && <p className="mt-4 rounded-2xl border border-amber-100 bg-amber-50/70 px-4 py-3 text-sm leading-6 text-amber-900">{t("profilePrivate")}</p>}
+          {profile.viewer_has_blocked && <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{t("profileBlocked")}</p>}
           {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
           {!profile.is_owner && <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-            {!profile.viewer_has_blocked && <button type="button" disabled={busy} onClick={() => void performProfileAction("mute")} className="text-xs font-semibold text-slate-500 hover:text-[#0C1A3D] disabled:opacity-50">{profile.viewer_has_muted ? "Reactivar publicações" : "Silenciar perfil"}</button>}
-            <button type="button" disabled={busy} onClick={() => void performProfileAction("block")} className="text-xs font-semibold text-red-600 hover:text-red-800 disabled:opacity-50">{profile.viewer_has_blocked ? "Desbloquear perfil" : "Bloquear perfil"}</button>
+            {!profile.viewer_has_blocked && <button type="button" disabled={busy} onClick={() => void performProfileAction("mute")} className="text-xs font-semibold text-slate-500 hover:text-[#0C1A3D] disabled:opacity-50">{profile.viewer_has_muted ? t("profileReactivate") : t("profileMute")}</button>}
+            <button type="button" disabled={busy} onClick={() => void performProfileAction("block")} className="text-xs font-semibold text-red-600 hover:text-red-800 disabled:opacity-50">{profile.viewer_has_blocked ? t("profileUnblock") : t("profileBlock")}</button>
           </div>}
         </div>
 
-        <nav aria-label="Secções do perfil" className="flex overflow-x-auto border-t border-slate-100 px-3 sm:px-7">
+        <nav aria-label={t("profileSections")} className="flex overflow-x-auto border-t border-slate-100 px-3 sm:px-7">
           {([
             ["posts", "Publicações"],
             ["photos", "Fotografias"],
@@ -190,18 +192,18 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
 
       {tab === "about" ? (
         <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">Identidade</p>
-          <h2 className="mt-2 text-xl font-semibold text-[#0C1A3D]">Sobre {name}</h2>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">{profile.bio || "Este membro ainda não adicionou uma biografia."}</p>
-          {profile.country_code && <p className="mt-4 text-xs text-slate-500">País: {profile.country_code}</p>}
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">{t("profileIdentity")}</p>
+          <h2 className="mt-2 text-xl font-semibold text-[#0C1A3D]">{t("profileAbout")} {name}</h2>
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">{profile.bio || t("profileNoBio")}</p>
+          {profile.country_code && <p className="mt-4 text-xs text-slate-500">{t("profileCountry")} {profile.country_code}</p>}
         </section>
       ) : (
         <section className="space-y-4">
           <div className="flex items-end justify-between gap-3 px-1">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">Mural pessoal</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0C1A3D]">{tab === "photos" ? "Fotografias" : tab === "videos" ? "Vídeos e momentos" : "Publicações"}</h2></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9a7836]">{t("profileWall")}</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0C1A3D]">{tab === "photos" ? t("profilePhotos") : tab === "videos" ? t("profileVideos") : t("profilePosts")}</h2></div>
             <span className="text-xs text-slate-400">{visibleContents.length} recentes</span>
           </div>
-          {visibleContents.length === 0 && <div className="rounded-[26px] border border-dashed border-slate-200 bg-white p-10 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-xl">✦</div><p className="mt-3 text-sm font-semibold text-slate-700">{profile.private_locked ? "Conteúdo reservado" : tab === "photos" ? "Ainda não há fotografias" : tab === "videos" ? "Ainda não há vídeos" : "Ainda não existem publicações"}</p><p className="mt-1 text-xs text-slate-400">{profile.private_locked ? "Segue este perfil para solicitar acesso." : "Quando forem partilhados conteúdos, aparecerão aqui."}</p></div>}
+          {visibleContents.length === 0 && <div className="rounded-[26px] border border-dashed border-slate-200 bg-white p-10 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-xl">✦</div><p className="mt-3 text-sm font-semibold text-slate-700">{profile.private_locked ? t("profileReserved") : tab === "photos" ? t("profileNoPhotos") : tab === "videos" ? t("profileNoVideos") : t("profileNoPosts")}</p><p className="mt-1 text-xs text-slate-400">{profile.private_locked ? t("profileFollowForAccess") : t("profileContentWillAppear")}</p></div>}
           {visibleContents.map((item) => <article key={item.id} className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_12px_40px_rgba(12,26,61,0.045)]">
             <div className="flex items-center gap-3 px-5 py-4">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-xs font-bold text-[#10284a]">{profile.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : initials}</div>
