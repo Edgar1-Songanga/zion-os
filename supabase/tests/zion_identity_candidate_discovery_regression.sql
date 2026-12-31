@@ -8,6 +8,7 @@ declare
   candidate_org uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   restricted_org uuid := 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
   destination_org uuid := 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  history_org uuid := 'abababab-abab-4bab-8bab-abababababab';
   active_candidate uuid;
   deceased_candidate uuid;
   same_church_candidate uuid;
@@ -23,11 +24,13 @@ begin
     (source_org, 'Source Church'),
     (candidate_org, 'Authorized Candidate Church'),
     (restricted_org, 'Restricted Candidate Church'),
-    (destination_org, 'Destination Church');
+    (destination_org, 'Destination Church'),
+    (history_org, 'Historical Membership Church');
 
   insert into public.zion_test_org_permissions(actor_id, organization_id, permission_key) values
     (actor_authorized, source_org, 'church.members.manage'),
     (actor_authorized, candidate_org, 'church.members.manage'),
+    (actor_authorized, history_org, 'church.members.manage'),
     (actor_limited, source_org, 'church.members.manage');
 
   insert into public.church_member_records(
@@ -39,7 +42,7 @@ begin
   insert into public.church_member_records(
     organization_id, first_name, last_name, birth_date, gender, membership_status
   ) values (
-    candidate_org, 'Ana', 'Silva', date '1990-05-12', 'FEMALE', 'DECEASED'
+    history_org, 'Ana', 'Silva', date '1990-05-12', 'FEMALE', 'DECEASED'
   ) returning id, person_identity_id into deceased_candidate, deceased_identity;
 
   insert into public.church_member_records(
