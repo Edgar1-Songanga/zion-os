@@ -494,7 +494,19 @@ export function TranslationProvider({ children, countryCode }: { children: React
     ready,
   }), [locale, setLocale, t, translateText, dynamicTranslationUnavailable, ready]);
 
-  return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>;
+  return (
+    <TranslationContext.Provider value={value}>
+      {ready ? children : (
+        <div lang="en" className="flex min-h-[100dvh] items-center justify-center bg-[#09090B] text-white" role="status" aria-live="polite" aria-busy="true">
+          <div className="flex flex-col items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#C8A24A]/40 bg-white/[0.04] text-xl font-semibold text-[#E5B84B] shadow-[0_0_40px_rgba(200,162,74,0.12)]">Z</div>
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white/65">ZION OS</span>
+            <span className="h-px w-20 overflow-hidden bg-white/10"><span className="block h-px w-1/2 animate-pulse bg-[#C8A24A]" /></span>
+          </div>
+        </div>
+      )}
+    </TranslationContext.Provider>
+  );
 }
 
 export function useTranslation() {
