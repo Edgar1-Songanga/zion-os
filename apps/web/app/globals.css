@@ -337,3 +337,51 @@ html[data-zion-theme] .zion-theme-profile nav button[aria-pressed="true"],
 html[data-zion-theme] .zion-theme-profile nav button:focus-visible {
   color:var(--zion-accent)!important;
 }
+
+
+/* RESA-wide compatibility layer: legacy Tailwind surfaces resolve to the active theme. */
+html[data-zion-theme] .zion-theme-content [class~="bg-white"],
+html[data-zion-theme] .zion-theme-content [class*="bg-white/"],
+html[data-zion-theme] .zion-theme-content [class*="bg-slate-50"],
+html[data-zion-theme] .zion-theme-content [class*="bg-slate-100"],
+html[data-zion-theme] .zion-theme-content [class*="bg-blue-50"] {
+  background-color:var(--zion-surface-raised)!important;
+}
+html[data-zion-theme] .zion-theme-content [class*="border-slate-"],
+html[data-zion-theme] .zion-theme-content [class*="border-blue-"] {
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-content [class*="text-slate-400"],
+html[data-zion-theme] .zion-theme-content [class*="text-slate-500"],
+html[data-zion-theme] .zion-theme-content [class*="text-slate-600"] {
+  color:var(--zion-muted)!important;
+}
+html[data-zion-theme] .zion-theme-content [class*="text-slate-700"],
+html[data-zion-theme] .zion-theme-content [class*="text-slate-800"],
+html[data-zion-theme] .zion-theme-content [class*="text-slate-900"],
+html[data-zion-theme] .zion-theme-content [class*="text-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-content [class*="text-[#10284a]"] {
+  color:var(--zion-text)!important;
+}
+html[data-zion-theme] .zion-theme-content [class*="bg-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-content [class*="bg-[#10284a]"],
+html[data-zion-theme] .zion-theme-content [class*="bg-[#102653]"] {
+  background-color:var(--zion-accent)!important;
+  color:var(--zion-accent-text)!important;
+}
+html[data-zion-theme] .zion-theme-content [class*="bg-[#0C1A3D]"] *,
+html[data-zion-theme] .zion-theme-content [class*="bg-[#10284a]"] *,
+html[data-zion-theme] .zion-theme-content [class*="bg-[#102653]"] * {
+  color:inherit!important;
+}
+html[data-zion-theme] .zion-theme-content input,
+html[data-zion-theme] .zion-theme-content textarea,
+html[data-zion-theme] .zion-theme-content select {
+  color:var(--zion-text);
+  background-color:var(--zion-surface-raised);
+  border-color:var(--zion-border);
+}
+html[data-zion-theme] .zion-theme-content input::placeholder,
+html[data-zion-theme] .zion-theme-content textarea::placeholder {
+  color:var(--zion-muted);
+}
