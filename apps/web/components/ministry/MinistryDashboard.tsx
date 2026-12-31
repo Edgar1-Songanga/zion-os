@@ -334,7 +334,7 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
   }
 
   return (
-    <div className="space-y-6">
+    <div className="zion-theme-content space-y-6">
       <Card>
         <div className="overflow-hidden rounded-2xl border border-slate-100">
           {coverImage && (
