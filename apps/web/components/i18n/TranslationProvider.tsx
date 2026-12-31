@@ -234,6 +234,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
   const [translations, setTranslations] = useState<Record<string, Record<string, string>>>(readCached);
   const [ready, setReady] = useState(false);
   const [dynamicTranslationUnavailable, setDynamicTranslationUnavailable] = useState(false);
+  const [authRevision, setAuthRevision] = useState(0);
   const warmedLocales = useRef(new Set<ZionLocale>());
 
   useEffect(() => {
@@ -282,6 +283,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
     const supabase = createClient();
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "USER_UPDATED" && event !== "TOKEN_REFRESHED") return;
+      setAuthRevision((revision) => revision + 1);
       const preferred = session?.user?.user_metadata?.preferred_locale;
       if (isLocale(preferred)) {
         setLocaleState(preferred);
@@ -322,6 +324,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
         const token = data.session?.access_token;
         const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL;
         if (!token || !apiUrl) {
+          warmedLocales.current.delete(locale);
           if (active) setDynamicTranslationUnavailable(true);
           return;
         }
@@ -372,7 +375,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
     })();
 
     return () => { active = false; };
-  }, [locale, ready]);
+  }, [locale, ready, authRevision]);
 
   const setLocale = useCallback((next: ZionLocale) => {
     setDynamicTranslationUnavailable(false);
