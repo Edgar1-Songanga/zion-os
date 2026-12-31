@@ -260,3 +260,80 @@ html[data-zion-theme] header.zion-resa-chrome { background:color-mix(in srgb,var
 html[data-zion-theme] .zion-resa-chrome [role="menu"] { background:var(--zion-surface)!important; border-color:var(--zion-border)!important; }
 html[data-zion-theme] .zion-resa-chrome [role="menu"] > div { background:var(--zion-surface-raised)!important; color:var(--zion-text)!important; }
 html[data-zion-theme] .zion-resa-chrome [role="menu"] a { color:var(--zion-text)!important; }
+
+
+/* RESA content surfaces consume the active Signature palette, not fixed light utilities. */
+html[data-zion-theme] .zion-theme-card,
+html[data-zion-theme] .zion-theme-profile section {
+  color:var(--zion-text);
+  background-color:var(--zion-surface);
+  border-color:var(--zion-border);
+}
+html[data-zion-theme] .zion-theme-card [class~="bg-white"],
+html[data-zion-theme] .zion-theme-card [class*="bg-white/"],
+html[data-zion-theme] .zion-theme-profile [class~="bg-white"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-white/"],
+html[data-zion-theme] .zion-theme-card [class*="bg-slate-50"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-slate-50"],
+html[data-zion-theme] .zion-theme-card [class*="bg-slate-100"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-slate-100"] {
+  background-color:var(--zion-surface-raised)!important;
+}
+html[data-zion-theme] .zion-theme-card [class*="border-slate-"],
+html[data-zion-theme] .zion-theme-profile [class*="border-slate-"],
+html[data-zion-theme] .zion-theme-profile [class*="border-[#dfe8f3]"] {
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-card [class*="text-slate-"],
+html[data-zion-theme] .zion-theme-profile [class*="text-slate-"] {
+  color:var(--zion-muted)!important;
+}
+html[data-zion-theme] .zion-theme-card [class*="text-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-card [class*="text-[#10284a]"],
+html[data-zion-theme] .zion-theme-profile [class*="text-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-profile [class*="text-[#10284a]"],
+html[data-zion-theme] .zion-theme-profile [class*="text-slate-700"],
+html[data-zion-theme] .zion-theme-profile [class*="text-slate-800"],
+html[data-zion-theme] .zion-theme-profile [class*="text-slate-900"] {
+  color:var(--zion-text)!important;
+}
+html[data-zion-theme] .zion-theme-card [class*="bg-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-card [class*="bg-[#10284a]"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-[#0C1A3D]"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-[#10284a]"] {
+  background-color:var(--zion-accent)!important;
+  color:var(--zion-accent-text)!important;
+}
+html[data-zion-theme] .zion-theme-card [class*="bg-blue-50"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-blue-50"],
+html[data-zion-theme] .zion-theme-profile [class*="bg-[linear-gradient(145deg"] {
+  background:var(--zion-surface-raised)!important;
+}
+html[data-zion-theme] .zion-theme-card input,
+html[data-zion-theme] .zion-theme-card textarea,
+html[data-zion-theme] .zion-theme-card select,
+html[data-zion-theme] .zion-theme-profile input,
+html[data-zion-theme] .zion-theme-profile textarea,
+html[data-zion-theme] .zion-theme-profile select {
+  color:var(--zion-text)!important;
+  background-color:var(--zion-surface-raised)!important;
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-card input::placeholder,
+html[data-zion-theme] .zion-theme-card textarea::placeholder {
+  color:var(--zion-muted)!important;
+}
+html[data-zion-theme] .zion-theme-card button:focus-visible,
+html[data-zion-theme] .zion-theme-profile button:focus-visible,
+html[data-zion-theme] .zion-theme-card a:focus-visible,
+html[data-zion-theme] .zion-theme-profile a:focus-visible {
+  outline:2px solid var(--zion-accent);
+  outline-offset:3px;
+}
+html[data-zion-theme] .zion-theme-profile nav {
+  border-color:var(--zion-border);
+}
+html[data-zion-theme] .zion-theme-profile nav button[aria-pressed="true"],
+html[data-zion-theme] .zion-theme-profile nav button:focus-visible {
+  color:var(--zion-accent)!important;
+}
