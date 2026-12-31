@@ -355,7 +355,7 @@ setLogoPreview("");
           <div className="rounded-2xl border border-slate-200 bg-[#F8F9FB] p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B7A34]">{editingId ? "Editar registo" : "Novo registo"}</p>
             <h3 className="mt-2 text-lg font-semibold text-[#0C1A3D]">{editingId ? "Atualizar clube" : "Registar um clube"}</h3>
-            <form onSubmit={saveClub} className="mt-5 space-y-4">
+            <form onSubmit={saveClub} className="zion-form mt-5 space-y-4">
               <label className="block text-sm font-medium text-slate-700">Nome do clube
                 <input required minLength={2} maxLength={160} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-[#C8A24A]" placeholder="Ex.: Clube Monte Sinai" />
               </label>
