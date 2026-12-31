@@ -1,109 +1,26 @@
 "use client";
 
-
-import {
-
-ZionTheme,
-
-getTheme
-
-} from "./ThemeEngine";
-
-
+import { getTheme, type ZionTheme } from "./ThemeEngine";
 
 interface GlassPanelProps {
-
-children:React.ReactNode;
-
-theme?:ZionTheme;
-
-className?:string;
-
+  children: React.ReactNode;
+  theme?: ZionTheme;
+  className?: string;
 }
 
+export default function GlassPanel({ children, theme = "core", className = "" }: GlassPanelProps) {
+  const themeConfig = getTheme(theme);
 
-
-export default function GlassPanel({
-
-children,
-
-theme="core",
-
-className=""
-
-}:GlassPanelProps){
-
-
-
-const themeConfig=getTheme(theme);
-
-
-
-return (
-
-<div
-
-className={`
-relative
-overflow-hidden
-rounded-[32px]
-backdrop-blur-2xl
-bg-white/10
-border
-border-white/20
-shadow-2xl
-transition-all
-duration-500
-hover:scale-[1.01]
-
-${className}
-
-`}
-
->
-
-
-{/* Ambient Glow */}
-
-<div
-
-className="
-absolute
-inset-0
-opacity-30
-pointer-events-none
-"
-
-style={{
-
-background:
-
-`radial-gradient(circle at top left, ${themeConfig.secondary}, transparent 45%)`
-
-}}
-
-/>
-
-
-
-{/* Content */}
-
-<div
-
-className="
-relative
-z-10
-"
-
->
-
-{children}
-
-</div>
-
-
-</div>
-
-);
-
+  return (
+    <section
+      className={`relative isolate overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/95 shadow-[0_12px_34px_rgba(9,27,47,0.07)] backdrop-blur-xl transition-[border-color,box-shadow] duration-200 hover:border-slate-300 hover:shadow-[0_18px_44px_rgba(9,27,47,0.10)] ${className}`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-80"
+        style={{ background: `linear-gradient(90deg, transparent, ${themeConfig.secondary}, transparent)` }}
+      />
+      <div className="relative z-10">{children}</div>
+    </section>
+  );
 }
