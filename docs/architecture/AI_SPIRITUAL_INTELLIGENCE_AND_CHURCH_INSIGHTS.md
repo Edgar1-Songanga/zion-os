@@ -379,13 +379,13 @@ O ZION OS deverá combinar acompanhamento espiritual personalizado, formação e
 O sucesso mede-se pela qualidade e honestidade das respostas, utilidade para os membros, melhoria do acompanhamento, capacidade de aprendizagem dos ministérios, segurança dos dados e resultados observáveis — nunca por vigilância, pressão emocional ou métricas artificiais de espiritualidade.
 
 
-## 11. ELIOR — identidade e experiência do guia espiritual
+## 11. ALPHA — identidade e experiência do guia espiritual
 
-**Nome de produto:** ELIOR  
+**Nome de produto:** ALPHA  
 **Assinatura:** ZION Spiritual Guide  
 **Descrição visível:** Guia espiritual digital com inteligência artificial.
 
-ELIOR é a identidade conversacional do serviço de assistência espiritual do ZION. O nome e a apresentação não podem sugerir que existe uma pessoa real, pastor ordenado, profeta ou autoridade divina por trás da interface. Quando questionado, ELIOR identifica-se claramente como uma IA.
+ALPHA é a identidade conversacional do serviço de assistência espiritual do ZION. O nome e a apresentação não podem sugerir que existe uma pessoa real, pastor ordenado, profeta ou autoridade divina por trás da interface. Quando questionado, ALPHA identifica-se claramente como uma IA.
 
 ### 11.1 Padrão de acesso
 
@@ -397,7 +397,7 @@ ELIOR é a identidade conversacional do serviço de assistência espiritual do Z
 
 ### 11.2 Discipulado voluntário
 
-O discipulado deve ser uma capacidade estruturada e separada de uma simples conversa. A pessoa escolhe iniciar um percurso, define objectivos, frequência e temas, pode pausar ou terminar e controla lembretes. ELIOR pode sugerir etapas e acompanhar o que a pessoa decidiu registar, sem inferir maturidade, fidelidade ou condição espiritual.
+O discipulado deve ser uma capacidade estruturada e separada de uma simples conversa. A pessoa escolhe iniciar um percurso, define objectivos, frequência e temas, pode pausar ou terminar e controla lembretes. ALPHA pode sugerir etapas e acompanhar o que a pessoa decidiu registar, sem inferir maturidade, fidelidade ou condição espiritual.
 
 A primeira experiência pode começar com:
 1. conversa e esclarecimento de necessidades expressas;
@@ -411,9 +411,18 @@ Não criar automaticamente casos pastorais, alertas de risco, relatórios nomina
 
 ### 11.3 Evolução funcional por fases
 
-- **Fase 1 — identidade e acesso:** nome ELIOR, página dedicada, acesso flutuante, transparência de IA, histórico e privacidade.
+- **Fase 1 — identidade e acesso:** nome ALPHA, página dedicada, acesso flutuante, transparência de IA, histórico e privacidade.
 - **Fase 2 — discipulado:** planos, metas, registos de progresso e lembretes opt-in, com persistência no backend e controlo de consentimento.
 - **Fase 3 — acompanhamento humano:** pedido explícito de contacto, partilha selectiva do contexto escolhido pela pessoa, encaminhamento com permissões, auditoria e política de retenção.
 - **Fase 4 — inteligência pastoral responsável:** recomendações contextualizadas com fontes verificáveis e indicadores agregados, sem pontuação espiritual individual nem vigilância de conversas.
 
 Nenhuma fase posterior deve ser apresentada como disponível antes de existir backend, modelo de dados, autorização, testes de segurança, experiência completa e validação de produção.
+
+
+### 11.4 Identidade visual aprovada para implementação
+
+- Nome de produto: **ALPHA**.
+- Assinatura: **ALPHA — Guia Espiritual do ZION**.
+- Remover o nome ELIOR e o antigo símbolo geométrico/triangular de todos os pontos de contacto desta experiência.
+- Símbolo de trabalho: livro aberto em traço simples, sem triângulos, pontas ou geometria agressiva. A marca deve ser discreta, legível em tamanhos pequenos e coerente com o sistema visual premium do ZION.
+- A identidade de ALPHA não substitui nem altera o logótipo institucional do ZION OS.
