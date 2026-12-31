@@ -98,7 +98,9 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError || !sessionData.session) throw new Error(t("sessionUnavailable"));
 
-        const tusEndpoint = "https://wwdchvadowqakvrxcnkz.storage.supabase.co/storage/v1/upload/resumable";
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        if (!supabaseUrl) throw new Error("A configuração do Storage não está disponível.");
+        const tusEndpoint = new URL("/storage/v1/upload/resumable", supabaseUrl).toString();
         const chunkSize = 6 * 1024 * 1024;
         const encodeMetadata = (value: string) => {
           const bytes = new TextEncoder().encode(value);
@@ -216,7 +218,7 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
       // Persist hashtag discovery links after the canonical publication exists.
       // A topic indexing failure must not turn a successful publication into a failed post.
       const hashtags = [...new Set(
-        Array.from(body.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]{2,80})/gu), (match) => match[1].toLowerCase()),
+        Array.from(body.matchAll(/(?:^|\\s)#([\\p{L}\\p{N}_-]{2,80})/gu), (match) => match[1].toLowerCase()),
       )];
       await Promise.allSettled(hashtags.map(async (name) => {
         const topic = await resaRequest<{ id: string }>("/v1/resa/topics", {
@@ -284,57 +286,35 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
         )}
         {preview && media?.type.startsWith("video/") && (
           <div className="relative mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
-            <video src={preview} controls playsInline className="max-h-[420px] w-full" />
+            <video src={preview} controls playsInline className="max-h-[420px] w-full object-contain" />
           </div>
         )}
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <span>Quem pode ver esta publicação</span>
-            <select
-              value={visibility}
-              onChange={(e) => setVisibility(e.target.value as "public" | "followers")}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[#0C1A3D]/30"
-            >
-              <option value="public">Todos</option>
-              <option value="followers" disabled={Boolean(media)}>Apenas seguidores (sem media)</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {types.map((item) => {
-              const active = type === item.value;
-              return (
-                <button key={item.value} type="button" onClick={() => setType(item.value)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${active ? "border-[#0C1A3D] bg-[#0C1A3D] text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
-                  <ResaIcon name={item.icon} size={15} />
-                  {item.value === "story" ? "Story" : t(item.labelKey as Parameters<typeof t>[0])}
-                </button>
-              );
-            })}
-            <input ref={inputRef} type="file" accept={mediaAccept} className="hidden" onChange={(e) => selectMedia(e.target.files?.[0])} />
-            <button type="button" onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">
-              <ResaIcon name="send" size={15} />
-              Imagem / vídeo
+        {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {types.map((item) => (
+            <button key={item.value} type="button" onClick={() => setType(item.value)} aria-pressed={type === item.value}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${type === item.value ? "border-[#0C1A3D] bg-[#0C1A3D] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}>
+              <ResaIcon name={item.icon as never} size={15} />{t(item.labelKey)}
             </button>
-            {media && (
-              <button type="button" onClick={() => setMedia(null)} className="rounded-xl px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50">
-                Remover media
-              </button>
-            )}
+          ))}
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <label className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              <input ref={inputRef} type="file" accept={mediaAccept} onChange={(e) => selectMedia(e.target.files?.[0])} className="sr-only" />
+              <ResaIcon name="image" size={15} /> Anexar media
+            </label>
+            <select value={visibility} onChange={(e) => setVisibility(e.target.value as "public" | "followers")} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">
+              <option value="public">Público</option>
+              <option value="followers">Seguidores</option>
+            </select>
           </div>
-
           <button type="button" onClick={() => void publish()} disabled={saving || (!body.trim() && !media)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0C1A3D] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40">
-            <ResaIcon name="send" size={15} />
-            {uploadProgress !== null ? `${t("publishing")} ${uploadProgress}%` : saving ? t("publishing") : t("publish")}
+            className="rounded-xl bg-[#0C1A3D] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#15376e] disabled:cursor-not-allowed disabled:opacity-50">
+            {saving ? "A publicar…" : t("publish")}
           </button>
         </div>
-
-        {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {uploadProgress !== null && <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-sky-600 transition-all" style={{ width: `${uploadProgress}%` }} /></div>}
       </div>
     </section>
   );
