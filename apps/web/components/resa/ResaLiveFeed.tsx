@@ -236,17 +236,17 @@ export default function ResaLiveFeed() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{t("now")}</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0C1A3D]">{t("communityWall")}</h2>
-          <div className="mt-3 inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label="Tipo de feed">
-            <button type="button" aria-pressed={feedMode === "for_you"} onClick={() => setFeedMode("for_you")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "for_you" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>Para si</button>
-            <button type="button" aria-pressed={feedMode === "following"} onClick={() => setFeedMode("following")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "following" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>A seguir</button>
-            <button type="button" aria-pressed={feedMode === "latest"} onClick={() => setFeedMode("latest")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "latest" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>Mais recentes</button>
+          <div className="mt-3 inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label={t("feedType")}>
+            <button type="button" aria-pressed={feedMode === "for_you"} onClick={() => setFeedMode("for_you")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "for_you" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t("feedForYou")}</button>
+            <button type="button" aria-pressed={feedMode === "following"} onClick={() => setFeedMode("following")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "following" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t("feedFollowing")}</button>
+            <button type="button" aria-pressed={feedMode === "latest"} onClick={() => setFeedMode("latest")} className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${feedMode === "latest" ? "bg-white text-[#0C1A3D] shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{t("feedLatest")}</button>
           </div>
         </div>
         <div className="relative flex items-center" ref={feedOptionsRef}>
           <button
             type="button"
             onClick={() => setFeedOptionsOpen((open) => !open)}
-            aria-label="Opções do mural"
+            aria-label={t("feedOptions")}
             aria-haspopup="menu"
             aria-expanded={feedOptionsOpen}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0C1A3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
@@ -271,7 +271,7 @@ export default function ResaLiveFeed() {
                 disabled={resettingMemory}
                 className="flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
               >
-                {resettingMemory ? "A reiniciar…" : "Reiniciar memória do feed"}
+                {resettingMemory ? t("resetting") : t("feedResetMemory")}
               </button>
             </div>
           )}
@@ -329,7 +329,7 @@ export default function ResaLiveFeed() {
             disabled={loadingMore}
             className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-[#0C1A3D] shadow-sm transition hover:border-slate-300 disabled:cursor-wait disabled:opacity-60"
           >
-            {loadingMore ? "A carregar…" : "Carregar mais publicações"}
+            {loadingMore ? t("loading") : t("feedLoadMore")}
           </button>
         </div>
       )}
