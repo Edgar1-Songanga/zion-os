@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { ProfileService } from './profile.service';
 import { IdentityService } from './identity.service';
 import { SupabaseRestClient } from '../../common/supabase/supabase-rest.client';
+import { env } from '../../config/env';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const COVER_PATH = USER_ID + '/cover-22222222-2222-4222-8222-222222222222-1796657742974.webp';
@@ -13,6 +14,7 @@ describe('ProfileService private profile covers', () => {
   let signSpy: jest.SpyInstance;
 
   beforeEach(() => {
+    env.supabaseUrl = 'https://project.supabase.co';
     const identity = { getCurrentUser: jest.fn().mockResolvedValue({ id: USER_ID, email: 'member@example.test' }) };
     service = new ProfileService(identity as unknown as IdentityService);
     getSpy = jest.spyOn(SupabaseRestClient.prototype, 'get');
@@ -22,6 +24,25 @@ describe('ProfileService private profile covers', () => {
   });
 
   afterEach(() => jest.restoreAllMocks());
+
+  it('accepts an avatar URL only from the authenticated user public media namespace', async () => {
+    const avatarUrl = `https://project.supabase.co/storage/v1/object/public/resa-media/${USER_ID}/avatar-22222222-2222-4222-8222-222222222222.webp`;
+    patchSpy.mockResolvedValue([{ id: USER_ID, avatar_url: avatarUrl }] as never);
+
+    await service.update('session-token', { avatar_url: avatarUrl });
+
+    expect(patchSpy).toHaveBeenCalledWith('profiles', 'session-token', { avatar_url: avatarUrl }, '?id=eq.' + USER_ID);
+  });
+
+  it.each([
+    'https://attacker.example/avatar.png',
+    `https://project.supabase.co/storage/v1/object/public/resa-media/22222222-2222-4222-8222-222222222222/avatar-22222222-2222-4222-8222-222222222222.webp`,
+    `https://project.supabase.co/storage/v1/object/public/resa-media/${USER_ID}/other-file.webp`,
+    `https://project.supabase.co/storage/v1/object/public/resa-media/${USER_ID}/avatar-22222222-2222-4222-8222-222222222222.svg`,
+  ])('rejects an avatar URL outside the owned supported media namespace', async (avatarUrl) => {
+    await expect(service.update('session-token', { avatar_url: avatarUrl })).rejects.toBeInstanceOf(BadRequestException);
+    expect(patchSpy).not.toHaveBeenCalled();
+  });
 
   it('returns a short-lived signed URL for the authenticated member cover', async () => {
     getSpy.mockResolvedValue([{
