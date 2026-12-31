@@ -82,7 +82,7 @@
   "mediaTooLarge": "Ficheiro ulondje okuleka limite ya 50 MB.",
   "sessionUnavailable": "Sessão autenticada eti available.",
   "publishError": "Etu teta kusindika. Tenta ovingi.",
-  "share": "Partilhar",
+  "share": "okulitepela",
   "sharePrompt": "Kasi wanga ulisha kudiya na comunidade?",
   "globalCommunity": "Comunidade global",
   "sharePlaceholder": "Sangula okulondolola, okupandula, okwitumba kana estudio bíblico…",
@@ -99,7 +99,7 @@
   "message": "ukaliye",
   "call": "Chamada",
   "liked": "Gostou",
-  "like": "Gostar",
+  "like": "okusola",
   "saving": "A guardar…",
   "save": "okusoleka",
   "reposting": "A republicar…",
@@ -179,5 +179,11 @@
   "topSearch": "Esando",
   "feedComment": "okupotolola",
   "feedReply": "okutambulula",
-  "feedSend": "okutuma"
+  "feedSend": "okutuma",
+  "feedShare": "okulitepela",
+  "feedEditPost": "okupongolola",
+  "topCloseSearch": "okuyika",
+  "topOpenNav": "okuyulula",
+  "topCloseNav": "okuyika",
+  "profileFollow": "okukoha"
 }
