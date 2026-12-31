@@ -20,7 +20,6 @@ function SignInForm() {
       return "/dashboard";
     }
   })();
-  const isResaDestination = redirectPath === "/resa" || redirectPath.startsWith("/resa/");
   const [method, setMethod] = useState<"phone" | "email">("phone");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -164,6 +163,20 @@ function SignInForm() {
   );
 }
 
+function SignInHeading() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
+  const isResaDestination = next === "/resa" || Boolean(next?.startsWith("/resa/"));
+
+  return (
+    <>
+      <p className="text-sm font-semibold tracking-[0.22em] text-[var(--zion-muted)]">{isResaDestination ? "RESA" : "ZION OS"}</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--zion-dark)]">Entrar na conta</h1>
+      <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">{isResaDestination ? "Autentique-se para entrar directamente na comunidade RESA." : "Autentique-se para entrar directamente no ZION OS."}</p>
+    </>
+  );
+}
+
 export default function SignInPage() {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--zion-dark)] px-6 py-12">
@@ -172,9 +185,7 @@ export default function SignInPage() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,162,74,0.25),transparent_36%)]" />
       <section className="relative w-full max-w-md rounded-3xl border border-white/20 bg-white/95 p-8 shadow-[var(--zion-shadow-lg)] backdrop-blur-xl sm:p-9">
         <div className="mb-8 h-1 w-12 rounded-full bg-[var(--zion-gold)]" />
-        <p className="text-sm font-semibold tracking-[0.22em] text-[var(--zion-muted)]">{isResaDestination ? "RESA" : "ZION OS"}</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--zion-dark)]">Entrar na conta</h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">{isResaDestination ? "Autentique-se para entrar directamente na comunidade RESA." : "Autentique-se para entrar directamente no ZION OS."}</p>
+        <Suspense fallback={<div className="h-20 animate-pulse rounded-xl bg-[var(--zion-light)]" />}><SignInHeading /></Suspense>
         <Suspense fallback={<div className="mt-8 h-48 animate-pulse rounded-xl bg-[var(--zion-light)]" />}><SignInForm /></Suspense>
         <p className="mt-6 text-sm text-[var(--zion-muted)]">Ainda não tem conta?{" "}<Link href="/auth/sign-up" className="font-semibold text-[var(--zion-primary)] underline underline-offset-4">Criar conta</Link></p>
       </section>
