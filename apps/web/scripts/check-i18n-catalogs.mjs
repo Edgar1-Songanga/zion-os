@@ -57,17 +57,16 @@ const coverage = [];
 for (const locale of locales) {
   const catalog = JSON.parse(await readFile(resolve(catalogDir, `${locale}.json`), "utf8"));
   const missing = uniqueKeys.filter((key) => typeof catalog[key] !== "string" || !catalog[key].trim());
-  const translated = uniqueKeys.length - missing.length;
+  const englishFallback = uniqueKeys.filter((key) => typeof catalog[key] === "string" && catalog[key] === english[key]);
+  const translated = uniqueKeys.length - missing.length - englishFallback.length;
   const percent = Math.round((translated / uniqueKeys.length) * 100);
-  if (missing.length) coverage.push(`${locale}: ${translated}/${uniqueKeys.length} (${percent}%) catalog coverage; ${missing.length} use English fallback`);
+  coverage.push(`${locale}: ${translated}/${uniqueKeys.length} localized (${percent}%); ${englishFallback.length} English fallback; ${missing.length} missing`);
 }
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Validated ${locales.length} locale catalogs, registry entries, JSON integrity and ${uniqueKeys.length} English fallback messages. External translation is opt-in; offline mode is the default.`);
-  if (coverage.length) {
-    console.warn("Translation coverage (incomplete locales use the English fallback):");
-    console.warn(coverage.join("\n"));
-  }
+  console.log(`Validated ${locales.length} locale catalogs, registry entries, JSON integrity and ${uniqueKeys.length} English source keys. External translation is opt-in; offline mode is the default.`);
+  console.log("Per-locale localization coverage (exact English matches are counted as fallback):");
+  console.log(coverage.join("\n"));
 }
