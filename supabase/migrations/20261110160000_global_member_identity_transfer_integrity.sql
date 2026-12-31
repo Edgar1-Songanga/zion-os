@@ -19,9 +19,18 @@ create table if not exists public.zion_person_identities (
     check (legal_identifier_hmac is null or legal_identifier_hmac ~ '^[0-9a-f]{64}$')
 );
 
+alter table public.zion_person_identities
+  add constraint zion_person_identity_verified_identifier_pair_ck
+  check (
+    (legal_identifier_hmac is null and legal_identifier_verified_at is null)
+    or
+    (legal_identifier_hmac is not null and legal_identifier_verified_at is not null)
+  );
+
 create unique index if not exists zion_person_identity_verified_identifier_uq
   on public.zion_person_identities (legal_identifier_hmac)
-  where legal_identifier_hmac is not null;
+  where legal_identifier_hmac is not null
+    and legal_identifier_verified_at is not null;
 
 alter table public.church_member_records
   add column if not exists person_identity_id uuid;
