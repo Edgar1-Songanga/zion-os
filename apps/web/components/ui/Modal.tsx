@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
+
 interface ModalProps {
   open: boolean;
   title: string;
@@ -7,26 +9,70 @@ interface ModalProps {
   onClose: () => void;
 }
 
-export default function Modal({
-  open,
-  title,
-  children,
-  onClose,
-}: ModalProps) {
+export default function Modal({ open, title, children, onClose }: ModalProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusFirst = () => {
+      const first = dialog?.querySelector<HTMLElement>(focusableSelector);
+      (first ?? dialog)?.focus();
+    };
+    const frame = window.requestAnimationFrame(focusFirst);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
+        .filter((item) => item.getClientRects().length > 0);
+      if (!items.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#030508]/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#030508]/80 p-4 backdrop-blur-md"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="zion-modal-title"
-        className="relative my-auto max-h-[min(90vh,900px)] w-full max-w-lg overflow-y-auto rounded-[24px] border border-[var(--zion-border-strong)] bg-[linear-gradient(150deg,#1a202b,#10141c)] p-6 text-[var(--zion-text)] shadow-[0_32px_100px_rgba(0,0,0,.55)] sm:p-8"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative my-auto max-h-[min(90vh,900px)] w-full max-w-lg overflow-y-auto rounded-[24px] border border-[var(--zion-border-strong)] bg-[linear-gradient(150deg,#1a202b,#10141c)] p-6 text-[var(--zion-text)] shadow-[0_32px_100px_rgba(0,0,0,.55)] outline-none sm:p-8"
       >
         <button
           type="button"
@@ -36,14 +82,9 @@ export default function Modal({
         >
           ×
         </button>
-
-        <h2
-          id="zion-modal-title"
-          className="pr-12 text-xl font-semibold tracking-tight text-[var(--zion-text)] sm:text-2xl"
-        >
+        <h2 id={titleId} className="pr-12 text-xl font-semibold tracking-tight text-[var(--zion-text)] sm:text-2xl">
           {title}
         </h2>
-
         <div className="mt-6">{children}</div>
       </section>
     </div>
