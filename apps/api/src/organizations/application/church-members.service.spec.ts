@@ -277,6 +277,28 @@ describe('ChurchMembersService', () => {
     expect(postSpy).not.toHaveBeenCalled();
   });
 
+  it('requires a valid date of birth before creating a member', async () => {
+    await expect(service.create(accessToken, organizationId, {
+      first_name: 'Ana',
+      last_name: 'Silva',
+    })).rejects.toThrow('birth_date is required');
+    await expect(service.create(accessToken, organizationId, {
+      first_name: 'Ana',
+      last_name: 'Silva',
+      birth_date: '',
+    })).rejects.toThrow('birth_date is required');
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(rpcSpy).not.toHaveBeenCalled();
+  });
+
+  it('requires a date of birth for offline member creation too', async () => {
+    await expect(service.syncOffline(
+      accessToken, organizationId, 'e2c9d7f5-9a3b-4b1c-8d2e-1f3a5b7c9d11',
+      memberId, 'create', null, { first_name: 'Ana', last_name: 'Silva' },
+    )).rejects.toThrow('birth_date is required');
+    expect(rpcSpy).not.toHaveBeenCalled();
+  });
+
   it('rejects impossible calendar dates before writing to the database', async () => {
     await expect(service.create(accessToken, organizationId, {
       first_name: 'Ana',
