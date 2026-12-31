@@ -41,7 +41,7 @@ export default function RESA() {
               <Link key={item.href} href={item.href} className="group rounded-2xl border border-white bg-white/85 p-3 shadow-[0_5px_18px_rgba(15,35,65,0.04)] transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef4fb] text-[#12345a] transition group-hover:bg-[#10284a] group-hover:text-white"><ResaIcon name={item.icon} size={17} /></span>
                 <span className="mt-2 block text-xs font-bold text-[#10213d]">{item.label}</span>
-                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">{item.detail}</span>
+                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500"><LocalizedText text={item.detail} contentType="ui" /></span>
               </Link>
             ))}
           </div>
