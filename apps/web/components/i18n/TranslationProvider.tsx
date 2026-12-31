@@ -691,12 +691,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
   useEffect(() => {
     if (!ready || locale === SOURCE_LOCALE || warmedLocales.current.has(locale)) return;
     if (!ENABLE_EXTERNAL_TRANSLATION) {
-      const catalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
-      const missing = (Object.keys(sourceStrings) as TranslationKey[])
-        .some((key) => !catalog[key]);
-      // Keep offline mode honest: unsupported locales use the explicit English
-      // fallback and must show the coverage indicator instead of appearing translated.
-      setDynamicTranslationUnavailable(missing);
+      setDynamicTranslationUnavailable(false);
       return;
     }
     const catalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
