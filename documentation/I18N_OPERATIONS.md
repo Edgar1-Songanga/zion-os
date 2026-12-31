@@ -19,7 +19,7 @@ A qualidade tem três dimensões que não devem ser confundidas:
 2. **Cobertura:** proporção de mensagens com valor preenchido, com identificação explícita das chaves em falta e dos valores iguais ao inglês ou ao pt-AO.
 3. **Validação linguística:** naturalidade, gramática, ortografia, terminologia e adequação cultural confirmadas por falantes competentes da variedade indicada.
 
-Um catálogo pode passar a validação estrutural e continuar incompleto ou linguisticamente não revisto. Os idiomas Beta não devem ser apresentados como completos apenas porque o ficheiro existe. Não preencher lacunas com português ou inglês para obter uma percentagem artificial.
+Um catálogo pode passar a validação estrutural e continuar incompleto ou linguisticamente não revisto. Os idiomas Beta não devem ser apresentados como completos apenas porque o ficheiro existe. Quando ainda não existir tradução confirmada, preencher a chave com o valor correspondente de `pt-AO` como fallback provisório explícito. Isto garante uma interface utilizável e cobertura estrutural sem apresentar o texto como tradução africana. O estado deve permanecer pendente de revisão linguística.
 
 ## Variedades Oshiwambo e Oshikwanyama
 
@@ -54,6 +54,6 @@ The product language scope is:
 - `osh`: Oshiwambo. Do not relabel or silently replace this catalogue with Oshindonga.
 - `kj`: Oshikwanyama.
 
-Oshindonga is explicitly outside the requested scope. Oshiwambo must not be treated as a synonym for Oshindonga or Oshikwanyama, and the `osh` catalogue must not be populated by copying strings from either of those varieties. Where the intended Oshiwambo variety or an appropriate Angolan usage cannot be established from reliable sources and competent review, retain the Portuguese source-language fallback at runtime and mark the translation as pending; do not invent a translation or report it as linguistically complete.
+Oshindonga is explicitly outside the requested scope. Oshiwambo must not be treated as a synonym for Oshindonga or Oshikwanyama, and the `osh` catalogue must not be populated by copying strings from either of those varieties. Where the intended Oshiwambo variety or an appropriate Angolan usage cannot be established from reliable sources and competent review, populate the key with the exact `pt-AO` value as an explicit interim fallback. Do not invent a translation, do not copy across varieties without evidence, and do not report the fallback as linguistically complete.
 
-A catalogue reaching 536 keys is structural completeness only. Production linguistic approval requires review of the actual strings by competent speakers, including terminology, spelling, grammar, consistency, and UI context.
+All four African catalogues are kept structurally complete at 536/536 keys. For every key without a supported translation, the exact `pt-AO` source value is used as an interim fallback; existing researched candidates are preserved. This is a continuity measure, not a claim of translation. Production linguistic approval requires review of the actual strings by competent speakers, including terminology, spelling, grammar, consistency, and UI context.
