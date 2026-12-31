@@ -9,6 +9,7 @@
 - O script `node apps/web/scripts/check-i18n-catalogs.mjs` valida a estrutura, o JSON, o registo de locales e a integridade das chaves. Também apresenta, por idioma, as chaves em falta e correspondências exatas com inglês/pt-AO.
 - Para exigir cobertura de todas as chaves em todos os idiomas, executar `node apps/web/scripts/check-i18n-catalogs.mjs --strict`. Este modo deve ser usado antes de promover um catálogo para estado completo.
 - Correspondência diferente do inglês e do português não prova que uma tradução esteja correta. O relatório chama a esses valores "candidatos distintos", nunca "traduções aprovadas".
+- O exportador de revisão distingue explicitamente `temporary_pt_ao_fallback`, `temporary_en_fallback`, `existing_unreviewed` e `missing`. Assim, valores ingleses herdados não são confundidos com traduções existentes, e a revisão pode priorizar ambos os tipos de fallback.
 - Texto literal em páginas/componentes ainda não internacionalizados permanece na língua de origem e deve ser migrado gradualmente para chaves de mensagem.
 
 ## Estado e qualidade linguística
