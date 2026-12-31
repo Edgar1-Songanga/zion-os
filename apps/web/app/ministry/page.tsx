@@ -7,7 +7,7 @@ export default async function MinistryPage() {
     "/ministry",
   );
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
+    <main className="zion-theme-content min-h-screen p-8">
       <div className="mx-auto max-w-7xl">
         <MinistryLivePage />
       </div>
