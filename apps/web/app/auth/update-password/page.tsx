@@ -42,13 +42,28 @@ export default function UpdatePasswordPage() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setError(error.message);
-      } else {
-        setMessage("Palavra-passe atualizada. Pode entrar novamente.");
-        const { error: signOutError } = await supabase.auth.signOut();
-        if (signOutError) setError("A palavra-passe foi atualizada, mas não foi possível terminar a sessão automaticamente. Termine a sessão antes de voltar a entrar.");
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+
+      setReady(false);
+      setPassword("");
+      setConfirmPassword("");
+      setMessage("Palavra-passe atualizada com sucesso. A terminar as sessões anteriores…");
+
+      try {
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+        if (signOutError) {
+          setError("A palavra-passe foi atualizada, mas não foi possível encerrar todas as sessões. Termine a sessão manualmente antes de voltar a entrar.");
+          setMessage("A nova palavra-passe foi guardada. A segurança das outras sessões ainda precisa de ser confirmada.");
+          return;
+        }
+        setMessage("Palavra-passe atualizada e sessões anteriores encerradas. Já pode entrar novamente.");
+      } catch {
+        setError("A palavra-passe foi atualizada, mas o serviço não confirmou o encerramento das sessões. Termine a sessão manualmente antes de voltar a entrar.");
+        setMessage("A nova palavra-passe foi guardada. O encerramento das outras sessões não foi confirmado.");
       }
     } catch {
       setError("Não foi possível atualizar a palavra-passe. Verifique a ligação e tente novamente.");
