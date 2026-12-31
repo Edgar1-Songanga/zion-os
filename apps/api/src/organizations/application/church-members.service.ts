@@ -363,9 +363,9 @@ export class ChurchMembersService {
     }
     const today = new Date();
     const todayIso = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0'),
+      today.getUTCFullYear(),
+      String(today.getUTCMonth() + 1).padStart(2, '0'),
+      String(today.getUTCDate()).padStart(2, '0'),
     ].join('-');
     if (value > todayIso) {
       throw new BadRequestException('birth_date cannot be in the future.');
