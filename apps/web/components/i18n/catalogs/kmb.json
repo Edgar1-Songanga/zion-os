@@ -177,5 +177,9 @@
   "navSignOutError": "Could not sign out. Please try again.",
   "topOpenNav": "kujikula",
   "topSearch": "kusota",
-  "feedSend": "kutuma"
+  "feedSend": "kutuma",
+  "close": "kuxita",
+  "topCloseNav": "kuxita",
+  "topCloseSearch": "kuxita",
+  "profileFollow": "kubatesa"
 }
