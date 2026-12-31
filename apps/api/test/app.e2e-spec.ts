@@ -17,11 +17,10 @@ describe('ZION API (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  it('does not expose the removed demo root endpoint', () => {
     return request(app.getHttpServer())
       .get('/api/')
-      .expect(200)
-      .expect('Hello World!');
+      .expect(404);
   });
 
   it('/api/health (GET)', async () => {
