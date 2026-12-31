@@ -126,3 +126,43 @@ speakers before being promoted from Beta.
 5. Only after review, merge approved wording into the canonical catalogue and
    record reviewer, date, locale, and catalogue version.
 
+### Additional catalogue coverage — 31 December 2026
+
+The following catalogues were expanded from 111 to 155 keys to match the
+English source catalogue:
+
+- `kg` — Kikongo
+- `cjk` — Cokwe / Chokwe
+- `osh` — Oshiwambo
+- `nyk` — Olunyaneka / Nyaneka-Humbi
+
+Important: the 44 newly added dashboard values in these four files are copied
+from the English source strings as explicit source-language fallback, not
+represented as completed Kikongo, Cokwe, Oshiwambo, or Olunyaneka translations.
+This preserves complete key coverage without fabricating linguistic accuracy.
+The locale selectors must continue to show Beta. The translations must be
+replaced through qualified speaker review before these catalogues are described
+as fully localized.
+
+Research references for future native-language translation and reviewer
+verification:
+
+- Kikongo greetings, conversational phrases, and learning examples:
+  https://www.kikongo.mofeko.com/greetings.html
+  https://www.kikongo.mofeko.com/phrases.html
+  https://www.kiakongo.com/licao-01-ci01-kimbote/
+- Cokwe / Chokwe greetings and common phrases:
+  https://chokwe.mofeko.com/greetings.html
+  https://omniglot.com/language/phrases/chokwe.htm
+  https://lughayangu.com/post/common-chokwe-phrases
+- Oshiwambo / Oshikwanyama phrase references (dialect must be identified per
+  phrase; Oshindonga and Oshikwanyama must not be silently conflated):
+  https://www.omniglot.com/language/phrases/oshiwambo.htm
+  https://www.namtranslations.iway.na/page%20nine%20common%20expressions/oshindonga_page9.pdf
+- Nyaneka-Humbi / Olunyaneka phrase references:
+  https://nyaneka.mofeko.com/phrases.html
+
+These references are starting points only. Reviewers must confirm the relevant
+Angolan variety, dialect, orthography, register, and theological meaning. A
+phrasebook from another country or dialect is not automatically authoritative
+for Angolan usage.
