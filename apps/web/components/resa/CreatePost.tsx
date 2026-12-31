@@ -292,14 +292,14 @@ export default function CreatePost({ onPublished, initialType = "text" }: { onPu
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <span>Quem pode ver esta publicação</span>
+            <span>{t("postAudienceLabel")}</span>
             <select
               value={visibility}
               onChange={(e) => setVisibility(e.target.value as "public" | "followers")}
               className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[#0C1A3D]/30"
             >
-              <option value="public">Todos</option>
-              <option value="followers" disabled={Boolean(media)}>Apenas seguidores (sem media)</option>
+              <option value="public">{t("postEveryone")}</option>
+              <option value="followers" disabled={Boolean(media)}>{t("postFollowersOnly")}</option>
             </select>
           </label>
         </div>
