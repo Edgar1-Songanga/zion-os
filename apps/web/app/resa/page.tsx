@@ -20,7 +20,7 @@ export default function RESA() {
   return (
     <main className="mx-auto max-w-[1440px]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
-        <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#10213d] shadow-sm transition hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+        <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#10213d] shadow-sm transition hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
           <span aria-hidden="true">←</span> Voltar ao portal ZION OS
         </Link>
         <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">ZION OS · RESA</span>
