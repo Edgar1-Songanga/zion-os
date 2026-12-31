@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
   return (
     <main className="zion-page zion-theme-content min-h-screen bg-[var(--zion-canvas)] px-4 py-6 text-[var(--zion-text)] sm:px-8 sm:py-9">
       <div className="mx-auto max-w-6xl space-y-7">
-        <header className="relative isolate overflow-hidden rounded-[26px] border border-[#183A58] bg-[#071E35] px-6 py-8 text-white shadow-[0_22px_58px_rgba(7,30,53,0.16)] sm:px-10 sm:py-10">
+        <header className="zion-theme-hero relative isolate overflow-hidden rounded-[26px] border border-[#183A58] bg-[#071E35] px-6 py-8 text-white shadow-[0_22px_58px_rgba(7,30,53,0.16)] sm:px-10 sm:py-10">
           <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/10" />
           <div className="relative max-w-3xl">
             <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E2C477]">ZION OS · Product intelligence</p>
@@ -43,13 +43,13 @@ export default function AnalyticsPage() {
         {error && <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Não foi possível obter os dados de utilização. {error}</div>}
 
         <section aria-labelledby="usage-summary-title" className="grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
-          <article className="relative overflow-hidden rounded-[20px] border border-[#19385B] bg-[#0B2544] p-6 text-white shadow-[0_10px_28px_rgba(7,21,43,0.10)] sm:p-7">
+          <article className="zion-theme-card relative overflow-hidden rounded-[20px] border border-[#19385B] bg-[#0B2544] p-6 text-white shadow-[0_10px_28px_rgba(7,21,43,0.10)] sm:p-7">
             <p id="usage-summary-title" className="text-xs font-medium text-slate-300">{t("analyticsEvents")}</p>
             {loading ? <div className="mt-4 h-10 w-28 animate-pulse rounded-lg bg-white/10" /> : <p className="mt-3 text-4xl font-semibold tracking-tight tabular-nums text-[#E2C477]">{data ? numberFormat.format(data.total) : "—"}</p>}
             <p className="mt-3 text-xs leading-5 text-slate-400">Total devolvido pelo serviço de analytics para a conta autenticada.</p>
           </article>
 
-          <article className="rounded-[20px] border border-slate-200 bg-white p-6 shadow-[0_5px_20px_rgba(9,27,47,0.045)] sm:p-7">
+          <article className="zion-theme-card rounded-[20px] border border-slate-200 bg-white p-6 shadow-[0_5px_20px_rgba(9,27,47,0.045)] sm:p-7">
             <div className="flex items-center justify-between gap-3">
               <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Leitura dos dados</p><h2 className="mt-1 text-lg font-semibold">{t("analyticsUsage")}</h2></div>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500">Conta actual</span>
@@ -58,7 +58,7 @@ export default function AnalyticsPage() {
           </article>
         </section>
 
-        <section className="overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_5px_20px_rgba(9,27,47,0.045)]">
+        <section className="zion-theme-card overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_5px_20px_rgba(9,27,47,0.045)]">
           <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Distribuição de eventos</p>
             <h2 className="mt-1 text-lg font-semibold">Actividade por tipo</h2>
