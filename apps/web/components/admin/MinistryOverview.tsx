@@ -93,7 +93,7 @@ export default function MinistryOverview() {
         </label>}
       </div>
 
-      {organizations.length > 0 && <form onSubmit={createMinistry} className="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 md:grid-cols-2">
+      {organizations.length > 0 && <form onSubmit={createMinistry} className="zion-form mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 md:grid-cols-2">
         <div className="md:col-span-2">
           <p className="text-sm font-semibold text-[#0C1A3D]">Criar ministério</p>
           <p className="mt-1 text-xs text-slate-500">Registe a estrutura; depois poderá associar líderes e programas.</p>
