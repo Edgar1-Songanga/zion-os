@@ -214,3 +214,40 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .zion-card, .zion-card-interactive, .zion-control, .zion-button-primary { transition: none !important; }
 }
+
+
+/* Unified ZION Signature themes. Every theme is driven by the same semantic tokens. */
+:root {
+  --zion-accent: var(--zion-gold);
+  --zion-accent-text: #17130A;
+  --zion-canvas: #090B10;
+  --zion-surface: #141923;
+  --zion-surface-raised: #1B2230;
+  --zion-text: #F2F0EA;
+  --zion-muted: #A5ADBA;
+  --zion-border: rgba(214,182,107,.22);
+  --zion-shadow: 0 18px 55px rgba(0,0,0,.28);
+}
+html[data-zion-theme="obsidian"] { color-scheme:dark; --zion-canvas:#090B10; --zion-surface:#141923; --zion-surface-raised:#1B2230; --zion-text:#F2F0EA; --zion-muted:#A5ADBA; --zion-accent:#D6B66B; --zion-accent-text:#17130A; --zion-border:rgba(214,182,107,.22); }
+html[data-zion-theme="atlantic"] { color-scheme:light; --zion-canvas:#F3F6FA; --zion-surface:#FFFFFF; --zion-surface-raised:#E8EEF6; --zion-text:#172B46; --zion-muted:#61748D; --zion-accent:#2878D0; --zion-accent-text:#FFFFFF; --zion-border:rgba(40,120,208,.20); }
+html[data-zion-theme="ivory"] { color-scheme:light; --zion-canvas:#F5F2EA; --zion-surface:#FFFEFA; --zion-surface-raised:#EEE9DE; --zion-text:#24272D; --zion-muted:#77766F; --zion-accent:#B99A5B; --zion-accent-text:#17130A; --zion-border:rgba(125,105,68,.20); }
+html[data-zion-theme="emerald"] { color-scheme:light; --zion-canvas:#EEF3EF; --zion-surface:#FFFFFF; --zion-surface-raised:#E2EBE4; --zion-text:#18382F; --zion-muted:#647A70; --zion-accent:#27866B; --zion-accent-text:#FFFFFF; --zion-border:rgba(39,134,107,.20); }
+html[data-zion-theme="burgundy"] { color-scheme:light; --zion-canvas:#F5EFF1; --zion-surface:#FFFCFD; --zion-surface-raised:#EEE2E6; --zion-text:#401D2B; --zion-muted:#806B73; --zion-accent:#A85A70; --zion-accent-text:#FFFFFF; --zion-border:rgba(168,90,112,.20); }
+html[data-zion-theme="amethyst"] { color-scheme:light; --zion-canvas:#F3F0F8; --zion-surface:#FFFFFF; --zion-surface-raised:#EAE4F2; --zion-text:#30234E; --zion-muted:#766C8B; --zion-accent:#8065B3; --zion-accent-text:#FFFFFF; --zion-border:rgba(128,101,179,.20); }
+html[data-zion-theme="ocean"] { color-scheme:light; --zion-canvas:#EDF5F5; --zion-surface:#FFFFFF; --zion-surface-raised:#E0EEEE; --zion-text:#103A46; --zion-muted:#607C81; --zion-accent:#238E98; --zion-accent-text:#FFFFFF; --zion-border:rgba(35,142,152,.20); }
+html[data-zion-theme="platinum"] { color-scheme:light; --zion-canvas:#ECEFF2; --zion-surface:#FFFFFF; --zion-surface-raised:#E1E5EA; --zion-text:#202832; --zion-muted:#687583; --zion-accent:#697D92; --zion-accent-text:#FFFFFF; --zion-border:rgba(105,125,146,.22); }
+html[data-zion-theme="sand"] { color-scheme:light; --zion-canvas:#F0E8DB; --zion-surface:#FFFDF8; --zion-surface-raised:#E8DDCD; --zion-text:#49372D; --zion-muted:#847365; --zion-accent:#B66D4E; --zion-accent-text:#FFFFFF; --zion-border:rgba(182,109,78,.22); }
+html[data-zion-theme="midnight"] { color-scheme:dark; --zion-canvas:#0B1930; --zion-surface:#12233D; --zion-surface-raised:#1A2E4B; --zion-text:#F0F4FA; --zion-muted:#A4B5CC; --zion-accent:#789BC5; --zion-accent-text:#101B2B; --zion-border:rgba(120,155,197,.25); }
+html[data-zion-theme="rose"] { color-scheme:light; --zion-canvas:#F4E9E9; --zion-surface:#FFFAFA; --zion-surface-raised:#EEDDDD; --zion-text:#30262A; --zion-muted:#806F74; --zion-accent:#B97985; --zion-accent-text:#FFFFFF; --zion-border:rgba(185,121,133,.22); }
+html[data-zion-theme="forest"] { color-scheme:dark; --zion-canvas:#10271F; --zion-surface:#18352A; --zion-surface-raised:#214333; --zion-text:#F0F3EA; --zion-muted:#B1C1B3; --zion-accent:#D9C18A; --zion-accent-text:#1B2118; --zion-border:rgba(217,193,138,.24); }
+html[data-zion-theme] body { background:var(--zion-canvas); color:var(--zion-text); }
+html[data-zion-theme] .zion-page { background-color:var(--zion-canvas); color:var(--zion-text); }
+html[data-zion-theme] .zion-panel, html[data-zion-theme] .zion-card { border-color:var(--zion-border); background:var(--zion-surface); color:var(--zion-text); box-shadow:var(--zion-shadow-soft); }
+html[data-zion-theme] .zion-control { border-color:var(--zion-border); background:var(--zion-surface); color:var(--zion-text); }
+html[data-zion-theme] .zion-muted { color:var(--zion-muted); }
+html[data-zion-theme] .zion-eyebrow { color:var(--zion-accent); }
+html[data-zion-theme] .zion-button-primary { border-color:var(--zion-accent); background:var(--zion-accent); color:var(--zion-accent-text); }
+html[data-zion-theme] .zion-resa-chrome { border-color:var(--zion-border)!important; background:var(--zion-surface)!important; color:var(--zion-text)!important; }
+html[data-zion-theme] .zion-resa-chrome a, html[data-zion-theme] .zion-resa-chrome button { color:var(--zion-text); }
+html[data-zion-theme] .zion-resa-chrome a:hover, html[data-zion-theme] .zion-resa-chrome button:hover { color:var(--zion-accent); }
+html[data-zion-theme] :where(button,a,input,textarea,select,[tabindex]):focus-visible { outline-color:var(--zion-accent); }
