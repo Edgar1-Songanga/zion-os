@@ -123,6 +123,7 @@ function RetentionEditor({ domain, value, label, confirmed, busy, setValue, setL
   domain: RetentionDomain; value: string; label: string; confirmed: boolean; busy: boolean;
   setValue: (value: string) => void; setLabel: (value: string) => void; setConfirmed: (value: boolean) => void; onSave: () => void; current: RetentionPolicy | null;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-4 rounded-2xl border border-slate-200 p-4">
       <p className="text-sm font-semibold text-slate-800">{domain === "SABBATH_SCHOOL_ATTENDANCE" ? "Presenças e roster da Escola Sabatina" : "Acompanhamento do Ministério Pessoal"}</p>
