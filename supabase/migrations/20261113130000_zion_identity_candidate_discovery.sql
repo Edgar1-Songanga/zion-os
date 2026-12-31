@@ -141,27 +141,32 @@ security definer
 set search_path = pg_catalog, public, private
 as $function$
 declare
-  actor uuid := auth.uid();
   normalized_first text := lower(trim(coalesce(new.first_name, '')));
   normalized_last text := lower(trim(coalesce(new.last_name, '')));
 begin
-  if actor is null or new.birth_date is null then
+  if new.birth_date is null then
     return new;
   end if;
 
+  -- Duplicate prevention is local to the destination church. A legitimate
+  -- transfer creates a local membership in another organization while
+  -- preserving the same global person_identity_id. Cross-church matches are
+  -- review candidates, never automatic proof of identity.
   perform pg_advisory_xact_lock(hashtextextended(
-    normalized_first || chr(31) || normalized_last || chr(31) || new.birth_date::text,
+    new.organization_id::text || chr(31) ||
+    normalized_first || chr(31) || normalized_last || chr(31) ||
+    new.birth_date::text,
     0
   ));
 
   if exists (
     select 1
     from public.church_member_records m
-    where m.birth_date = new.birth_date
+    where m.organization_id = new.organization_id
+      and m.birth_date = new.birth_date
       and lower(trim(m.first_name)) = normalized_first
       and lower(trim(m.last_name)) = normalized_last
       and (new.gender is null or m.gender is null or m.gender = new.gender)
-      and private.has_org_permission(m.organization_id, 'church.members.manage')
   ) then
     raise exception 'Possible existing member records were found. Review identity candidates before creating another record.'
       using errcode = '23505', detail = 'ZION_IDENTITY_CANDIDATE_REVIEW_REQUIRED';
@@ -186,6 +191,6 @@ comment on table public.zion_identity_review_audit is
 comment on function public.find_zion_member_identity_candidates(uuid, text, text, date, text) is
   'Returns minimal exact-name-and-birth-date candidates only where the actor has member-management permission in both organizations. Never links records automatically.';
 comment on function public.guard_zion_member_identity_candidate_insert() is
-  'Serializes exact identity candidate checks before member insertion to prevent concurrent duplicates in authorized jurisdictions.';
+  'Serializes normalized name and birth-date duplicate checks within the target church. Cross-church matches remain human-review candidates; verified person identity uniqueness is enforced separately.';
 
 commit;
