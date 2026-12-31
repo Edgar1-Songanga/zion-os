@@ -25,32 +25,32 @@ const reports = new Map();
 const catalogs = new Map();
 
 for (const locale of locales) {
-  const file = \`\${locale}.json\`;
+  const file = locale + ".json";
   if (!files.has(file)) {
-    errors.push(\`\${locale}: missing \${file}\`);
+    errors.push(locale + ": missing " + file);
     continue;
   }
 
-  if (!registry.includes(\`./\${locale}.json\`)) errors.push(\`\${locale}: not imported in catalog registry\`);
-  const exposedAsShorthand = registry.includes(\`  \${locale},\`);
-  const exposedAsNamed = registry.includes(\`  "\${locale}":\`);
-  if (!exposedAsShorthand && !exposedAsNamed) errors.push(\`\${locale}: not exposed by catalog registry\`);
+  if (!registry.includes("./" + locale + ".json")) errors.push(locale + ": not imported in catalog registry");
+  const exposedAsShorthand = registry.includes("  " + locale + ",");
+  const exposedAsNamed = registry.includes('  "' + locale + '":');
+  if (!exposedAsShorthand && !exposedAsNamed) errors.push(locale + ": not exposed by catalog registry");
 
   let catalog;
   try {
     catalog = JSON.parse(await readFile(resolve(catalogDir, file), "utf8"));
   } catch (error) {
-    errors.push(\`\${locale}: invalid JSON (\${error.message})\`);
+    errors.push(locale + ": invalid JSON (" + error.message + ")");
     continue;
   }
 
   if (!catalog || typeof catalog !== "object" || Array.isArray(catalog)) {
-    errors.push(\`\${locale}: catalog must be a JSON object\`);
+    errors.push(locale + ": catalog must be a JSON object");
     continue;
   }
 
   const extra = Object.keys(catalog).filter((key) => !uniqueKeys.includes(key));
-  if (extra.length) errors.push(\`\${locale}: unexpected keys: \${extra.join(", ")}\`);
+  if (extra.length) errors.push(locale + ": unexpected keys: " + extra.join(", "));
   catalogs.set(locale, catalog);
 }
 
@@ -64,10 +64,12 @@ const portugueseAngola = catalogs.get("pt-AO") ?? JSON.parse(
 const missingEnglish = uniqueKeys.filter(
   (key) => typeof english[key] !== "string" || !english[key].trim(),
 );
-if (missingEnglish.length) errors.push(\`en: required source strings missing: \${missingEnglish.join(", ")}\`);
+if (missingEnglish.length) {
+  errors.push("en: required source strings missing: " + missingEnglish.join(", "));
+}
 
 const unexpectedFiles = [...files].filter((name) => !locales.includes(name.slice(0, -5)));
-if (unexpectedFiles.length) errors.push(\`Unregistered catalog files: \${unexpectedFiles.join(", ")}\`);
+if (unexpectedFiles.length) errors.push("Unregistered catalog files: " + unexpectedFiles.join(", "));
 
 for (const locale of locales) {
   const catalog = catalogs.get(locale);
@@ -96,24 +98,24 @@ for (const locale of locales) {
   });
 
   if (strict && missing.length) {
-    errors.push(\`\${locale}: strict completeness check failed; \${missing.length} source keys are missing\`);
+    errors.push(locale + ": strict completeness check failed; " + missing.length + " source keys are missing");
   }
 }
 
-console.log(\`Catalog structure: \${locales.length} locales; \${uniqueKeys.length} source keys.\`);
-console.log(\`Validation mode: \${strict ? "STRICT (missing keys fail)" : "STRUCTURAL (incomplete beta catalogs are reported)"}.\`);
+console.log("Catalog structure: " + locales.length + " locales; " + uniqueKeys.length + " source keys.");
+console.log("Validation mode: " + (strict ? "STRICT (missing keys fail)" : "STRUCTURAL (incomplete beta catalogs are reported)") + ".");
 console.log("Coverage report: values distinct from English/pt-AO are candidates only; this does not certify translation accuracy.");
 for (const [locale, report] of reports) {
   console.log(
-    \`\${locale}: \${report.present}/\${uniqueKeys.length} keys present; \` +
-    \`\${report.missing} missing; \${report.englishMatches} exact English matches; \` +
-    \`\${report.portugueseAngolaMatches} exact pt-AO matches; \` +
-    \`\${report.distinctCandidates} distinct candidates (not linguistically verified)\`,
+    locale + ": " + report.present + "/" + uniqueKeys.length + " keys present; " +
+    report.missing + " missing; " + report.englishMatches + " exact English matches; " +
+    report.portugueseAngolaMatches + " exact pt-AO matches; " +
+    report.distinctCandidates + " distinct candidates (not linguistically verified)",
   );
 }
 
 if (errors.length) {
-  console.error(errors.join("\\n"));
+  console.error(errors.join(String.fromCharCode(10)));
   process.exitCode = 1;
 } else {
   console.log(
