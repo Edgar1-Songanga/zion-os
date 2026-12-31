@@ -61,6 +61,29 @@ begin
     raise exception 'Fixture unexpectedly reused a global identity before human review';
   end if;
 
+  -- An official identifier can be globally unique only after server-side verification.
+  begin
+    insert into public.zion_person_identities(legal_identifier_hmac)
+    values (repeat('a', 64));
+    raise exception 'Unverified official identifier HMAC was accepted';
+  exception when check_violation then
+    null;
+  end;
+
+  update public.zion_person_identities
+     set legal_identifier_hmac = repeat('b', 64),
+         legal_identifier_verified_at = now()
+   where id = active_identity;
+
+  begin
+    insert into public.zion_person_identities(
+      legal_identifier_hmac, legal_identifier_verified_at
+    ) values (repeat('b', 64), now());
+    raise exception 'Duplicate verified official identifier HMAC was accepted';
+  exception when unique_violation then
+    null;
+  end;
+
   perform set_config('request.jwt.claim.sub', actor_authorized::text, true);
   select count(*) into visible_count
     from public.find_zion_member_identity_candidates(
