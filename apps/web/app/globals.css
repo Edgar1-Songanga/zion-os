@@ -513,3 +513,71 @@ html[data-zion-theme] .zion-theme-content a:focus-visible,
 html[data-zion-theme] .zion-theme-content button:focus-visible {
   outline-color:var(--zion-accent)!important;
 }
+
+
+/* ZION Signature — shared, accessible form primitives */
+.zion-form {
+  --zion-form-control-bg: color-mix(in srgb, var(--zion-surface) 88%, transparent);
+  --zion-form-control-border: var(--zion-border-strong);
+  --zion-form-control-text: var(--zion-text);
+  --zion-form-control-placeholder: var(--zion-muted);
+  color: var(--zion-text);
+}
+.zion-form :where(label) { color: var(--zion-text); }
+.zion-form :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--zion-form-control-border);
+  border-radius: 12px;
+  background: var(--zion-form-control-bg);
+  color: var(--zion-form-control-text);
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+.zion-form :where(textarea) { min-height: 112px; resize: vertical; }
+.zion-form :where(input, select, textarea)::placeholder { color: var(--zion-form-control-placeholder); opacity: 1; }
+.zion-form :where(input, select, textarea):hover:not(:disabled) { border-color: var(--zion-accent); }
+.zion-form :where(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--zion-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--zion-accent) 22%, transparent);
+}
+.zion-form :where(input, select, textarea):disabled { cursor: not-allowed; opacity: .58; }
+.zion-form :where(input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"]) {
+  border-color: #dc6262;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #dc6262 25%, transparent);
+}
+.zion-form :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--zion-accent);
+}
+.zion-form :where(input[type="file"]) {
+  max-width: 100%;
+  color: var(--zion-muted);
+}
+.zion-form :where(fieldset) {
+  min-width: 0;
+  border: 1px solid var(--zion-border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.zion-form :where(legend) { padding-inline: 6px; color: var(--zion-text); font-weight: 600; }
+.zion-form :where(.zion-form-help) { color: var(--zion-muted); font-size: 12px; line-height: 1.5; }
+.zion-form :where(.zion-form-error) {
+  border: 1px solid color-mix(in srgb, #dc6262 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #dc6262 9%, var(--zion-surface));
+  color: #f2a2a2;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+.zion-form :where(.zion-form-success) {
+  border: 1px solid color-mix(in srgb, #35a879 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #35a879 9%, var(--zion-surface));
+  color: #83d5b1;
+  padding: 11px 14px;
+  font-size: 13px;
+}
