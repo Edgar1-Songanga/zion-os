@@ -6,5 +6,5 @@ export default async function YouthPage() {
     ["organization_owner", "organization_admin", "organization_leader", "pastor", "youth_director", "ministry_leader", "department_leader"],
     "/youth",
   );
-  return <YouthMinistryHub />;
+  return <main className="zion-theme-content min-h-screen"><YouthMinistryHub /></main>;
 }
