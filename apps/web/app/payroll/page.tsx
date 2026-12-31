@@ -85,7 +85,7 @@ export default function Payroll() {
     {organization&&<div className="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">Organização: <strong className="text-slate-900">{organization.name}</strong> · {organization.organization_type}</div>}
     {error&&<div role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     {notice&&<div aria-live="polite" className="mb-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
-    <form onSubmit={createRun} className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-4 md:items-end">
+    <form className="zion-form mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-4 md:items-end" onSubmit={createRun}>
       <div className="md:col-span-4"><h2 className="font-semibold">Novo período</h2><p className="mt-1 text-xs text-slate-500">Requer Payroll Manager. Criar um período não calcula nem aprova pagamentos.</p></div>
       <label className="text-xs text-slate-500">Início<input required type="date" value={periodStart} onChange={(event) => setPeriodStart(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800" /></label>
       <label className="text-xs text-slate-500">Fim<input required type="date" value={periodEnd} onChange={(event) => setPeriodEnd(event.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800" /></label>
