@@ -47,6 +47,9 @@ export const ZION_LOCALE_LABELS: Record<ZionLocale, string> = {
 const SOURCE_LOCALE: ZionLocale = "pt-AO";
 const STORAGE_KEY = "zion.locale";
 const CACHE_KEY = "zion.translation.shell.v1";
+// Paid/hosted machine translation is opt-in. The default product path uses
+// bundled, reviewed catalogs and never calls a metered translation provider.
+const ENABLE_EXTERNAL_TRANSLATION = process.env.NEXT_PUBLIC_ZION_TRANSLATION_RUNTIME === "true";
 const COUNTRY_DEFAULT_LOCALE: Record<string, ZionLocale> = {
   AO: "pt-AO", PT: "pt-PT", BR: "pt-PT", MZ: "pt-AO", CV: "pt-AO", GW: "pov", ST: "pt-AO",
   GB: "en", US: "en", CA: "en", AU: "en", NZ: "en", IE: "en",
@@ -306,6 +309,10 @@ export function TranslationProvider({ children, countryCode }: { children: React
 
   useEffect(() => {
     if (!ready || locale === SOURCE_LOCALE || warmedLocales.current.has(locale)) return;
+    if (!ENABLE_EXTERNAL_TRANSLATION) {
+      setDynamicTranslationUnavailable(false);
+      return;
+    }
     const catalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
     const missing = (Object.keys(sourceStrings) as TranslationKey[])
       .filter((key) => !catalog[key] && !translations[locale]?.[`${SOURCE_LOCALE}:${locale}:ui:${ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE]?.[key] ?? sourceStrings[key]}`]);
@@ -414,6 +421,9 @@ export function TranslationProvider({ children, countryCode }: { children: React
     const cacheKey = `${SOURCE_LOCALE}:${locale}:${contentType}:${text}`;
     const cached = translations[locale]?.[cacheKey];
     if (cached) return cached;
+    // Free/offline mode: preserve the original text instead of making a
+    // network request to a potentially metered translation provider.
+    if (!ENABLE_EXTERNAL_TRANSLATION) return text;
 
     try {
       const supabase = createClient();
