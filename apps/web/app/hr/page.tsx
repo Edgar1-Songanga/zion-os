@@ -110,7 +110,7 @@ export default function HumanResources() {
     {error&&<div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     {notice&&<div aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
     <div className="mb-6 grid gap-5 lg:grid-cols-2">
-      <form onSubmit={createEmployee} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createEmployee}>
         <h2 className="font-semibold text-slate-900">{t("hrRegisterEmployee")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("hrSensitiveData")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -126,7 +126,7 @@ export default function HumanResources() {
         <button disabled={!organizationId || !employeeNumber.trim() || !firstName.trim() || !lastName.trim() || !jobTitle.trim() || busy} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "A guardar…" : "Registar colaborador"}</button>
       </form>
 
-      <form onSubmit={createLeave} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createLeave}>
         <h2 className="font-semibold text-slate-900">{t("hrLeaveRequest")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("hrLeavePending")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
