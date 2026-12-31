@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalizedText } from "@/components/i18n/LocalizedText";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -13,11 +15,11 @@ type PlatformUser = {
 };
 
 const statusLabels: Record<string, string> = {
-  verified: "<LocalizedText text="Verificado" contentType="ui" />",
-  pending: "<LocalizedText text="Em verificação" contentType="ui" />",
-  rejected: "<LocalizedText text="Rejeitado" contentType="ui" />",
-  suspended: "<LocalizedText text="Suspenso" contentType="ui" />",
-  not_verified: "<LocalizedText text="Não verificado" contentType="ui" />",
+  verified: "Verificado",
+  pending: "Em verificação",
+  rejected: "Rejeitado",
+  suspended: "Suspenso",
+  not_verified: "Não verificado",
 };
 
 function formatDate(value: string) {
@@ -57,10 +59,10 @@ export default function PlatformUsersManager({ users, error }: { users: Platform
 
         <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Directório global" contentType="ui" /></p><h2 className="mt-2 text-xl font-semibold"><LocalizedText text="Perfis registados" contentType="ui" /> <span className="ml-2 text-sm font-normal text-slate-500">{users ? users.length : "—"}</span></h2></div>
+            <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Directório global" contentType="ui" /></p><h2 className="mt-2 text-xl font-semibold">Perfis registados <span className="ml-2 text-sm font-normal text-slate-500">{users ? users.length : "—"}</span></h2></div>
             <div className="flex flex-wrap gap-2">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="<LocalizedText text="Pesquisar nome ou UUID" contentType="ui" />" aria-label="<LocalizedText text="Pesquisar utilizadores" contentType="ui" />" className="min-w-56 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-200/50" />
-              <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="<LocalizedText text="Filtrar por verificação" contentType="ui" />" className="rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-sm text-slate-200">
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar nome ou UUID" aria-label="Pesquisar utilizadores" className="min-w-56 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-200/50" />
+              <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filtrar por verificação" className="rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-sm text-slate-200">
                 <option value="all">Todos os estados</option>
                 <option value="not_verified">Não verificados</option>
                 <option value="pending">Em verificação</option>
@@ -78,14 +80,14 @@ export default function PlatformUsersManager({ users, error }: { users: Platform
                 {filtered.map((user) => (
                   <tr key={user.id} className="border-b border-white/[.06] last:border-0 hover:bg-white/[.025]">
                     <td className="px-3 py-4"><p className="text-sm font-semibold text-slate-100">{user.display_name}</p><p className="mt-1 font-mono text-[10px] text-slate-500">{shortId(user.id)}</p>{user.is_founder ? <span className="mt-2 inline-flex rounded-full border border-amber-200/20 bg-amber-200/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-100"><LocalizedText text="Fundador" contentType="ui" /></span> : null}</td>
-                    <td className="px-3 py-4"><span className="inline-flex rounded-full border border-white/10 bg-white/[.05] px-2.5 py-1 text-[10px] font-semibold text-slate-300">{statusLabels[user.verification_status] ?? user.verification_status}</span>{user.verification_type ? <p className="mt-1 text-[10px] text-slate-500">{user.verification_type}</p> : null}</td>
+                    <td className="px-3 py-4"><span className="inline-flex rounded-full border border-white/10 bg-white/[.05] px-2.5 py-1 text-[10px] font-semibold text-slate-300"><LocalizedText text={statusLabels[user.verification_status] ?? user.verification_status} contentType="ui" /></span>{user.verification_type ? <p className="mt-1 text-[10px] text-slate-500">{user.verification_type}</p> : null}</td>
                     <td className="px-3 py-4 text-xs text-slate-400">{formatDate(user.created_at)}</td>
                     <td className="px-3 py-4"><div className="flex justify-end gap-2"><Link href={"/admin/moderation/account-sanctions?userId=" + encodeURIComponent(user.id)} className="rounded-lg border border-rose-300/20 bg-rose-300/[.06] px-3 py-2 text-[10px] font-semibold text-rose-100 hover:bg-rose-300/10">Restringir conta</Link><Link href="/admin/verification" className="rounded-lg border border-amber-200/20 bg-amber-200/[.06] px-3 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-200/10">Verificação</Link></div></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!filtered.length ? <p className="py-10 text-center text-sm text-slate-500">{users?.length ? "<LocalizedText text="Nenhum utilizador corresponde aos filtros." contentType="ui" />" : "<LocalizedText text="Não existem perfis para apresentar ou os dados ainda não estão acessíveis." contentType="ui" />"}</p> : null}
+            {!filtered.length ? <p className="py-10 text-center text-sm text-slate-500">{users?.length ? <LocalizedText text="Nenhum utilizador corresponde aos filtros." contentType="ui" /> : <LocalizedText text="Não existem perfis para apresentar ou os dados ainda não estão acessíveis." contentType="ui" />}</p> : null}
           </div>
           <p className="mt-4 border-t border-white/[.07] pt-4 text-[10px] leading-5 text-slate-500"><LocalizedText text="Esta lista utiliza os perfis da base de dados ZION. Não apresenta e-mails nem dados de autenticação sensíveis. As restrições são executadas pelo serviço de moderação e ficam sujeitas a fundamentação e auditoria." contentType="ui" /></p>
         </section>
