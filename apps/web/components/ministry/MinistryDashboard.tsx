@@ -9,6 +9,7 @@ import { getMinistryCatalogEntry } from "./ministry-catalog";
 import MinistryBibleStudyWorkspace from "./MinistryBibleStudyWorkspace";
 import MinistryResaPublicationComposer from "./MinistryResaPublicationComposer";
 import type { Ministry, MinistryLeader, MinistryProgram, ProgramStatus } from "./types";
+import { useTranslation } from "@/components/i18n";
 
 type ProgramForm = {
   name: string;
@@ -59,6 +60,7 @@ function formFromMinistry(ministry: Ministry): MinistryProfileForm {
 }
 
 export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashboardProps) {
+  const { t } = useTranslation();
   const catalogEntry = getMinistryCatalogEntry(ministry.department) ?? getMinistryCatalogEntry(ministry.name);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -356,13 +358,13 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
             <p className="max-w-4xl text-base leading-7 text-slate-600">{summary}</p>
             {mission && (
               <div className="rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6F16]">Missão e propósito</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B6F16]">{t("ministryMissionPurpose")}</p>
                 <p className="mt-2 text-base font-medium leading-7 text-[#0C1A3D]">{mission}</p>
               </div>
             )}
             {focusAreas.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-[#0C1A3D]">Áreas de atuação</h2>
+                <h2 className="text-sm font-semibold text-[#0C1A3D]">{t("ministryAreas")}</h2>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {focusAreas.map((focus) => <span key={focus} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">{focus}</span>)}
                 </div>
@@ -392,9 +394,9 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
 
             {relatedTools.length > 0 && (
               <section className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 sm:p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-800">Ferramentas relacionadas</p>
-                <h2 className="mt-2 text-lg font-semibold text-[#0C1A3D]">Recursos de apoio ao ministério</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Estas ligações dão acesso a ferramentas existentes no ZION OS. A ligação de navegação não significa que os dados ou relatórios do ministério já estejam sincronizados automaticamente com esses módulos; essa integração será validada e implementada por etapas.</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-800">{t("ministryTools")}</p>
+                <h2 className="mt-2 text-lg font-semibold text-[#0C1A3D]">{t("ministryResources")}</h2>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{t("ministryToolsDesc")}</p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {relatedTools.map((tool) => (
                     <a key={tool.href} href={tool.href} className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-sky-300 hover:shadow-sm">
@@ -408,10 +410,10 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
               </section>
             )}
             <div className="grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 xl:grid-cols-4">
-              <div><p className="text-xs text-slate-400">Igreja / organização</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.church ?? "Não definida"}</p></div>
-              <div><p className="text-xs text-slate-400">Distrito</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.district ?? "Não definido"}</p></div>
-              <div><p className="text-xs text-slate-400">Conferência</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.conference ?? "Não definida"}</p></div>
-              <div><p className="text-xs text-slate-400">União</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.union ?? "Não definida"}</p></div>
+              <div><p className="text-xs text-slate-400">{t("ministryChurch")}</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.church ?? "Não definida"}</p></div>
+              <div><p className="text-xs text-slate-400">{t("ministryDistrict")}</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.district ?? "Não definido"}</p></div>
+              <div><p className="text-xs text-slate-400">{t("ministryConference")}</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.conference ?? "Não definida"}</p></div>
+              <div><p className="text-xs text-slate-400">{t("ministryUnion")}</p><p className="mt-1 font-semibold text-[#0C1A3D]">{ministry.organization?.union ?? "Não definida"}</p></div>
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
               <button type="button" onClick={() => { setEditing((value) => !value); setSaveError(null); setSaveMessage(null); }} className="rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#182c58]">
@@ -426,9 +428,9 @@ export default function MinistryDashboard({ ministry, onUpdated }: MinistryDashb
       {editing && (
         <Card>
           <div className="max-w-4xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Gestão do conteúdo</p>
-            <h2 className="mt-2 text-xl font-semibold text-[#0C1A3D]">Editar perfil ministerial</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-500">As alterações são guardadas na base de dados e sujeitas às permissões de gestão da organização. A imagem deve ser um URL HTTPS; fotografias autorizadas podem substituir a imagem ilustrativa.</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">{t("ministryContentManagement")}</p>
+            <h2 className="mt-2 text-xl font-semibold text-[#0C1A3D]">{t("ministryEditProfile")}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">{t("ministryProfileSaveDesc")}</p>
           </div>
           {saveError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveError}</p>}
           <form onSubmit={saveProfile} className="mt-6 grid gap-4 md:grid-cols-2">
