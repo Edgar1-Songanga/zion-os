@@ -5,6 +5,20 @@ import { usePathname } from "next/navigation";
 import SpiritualChat from "@/components/spiritual-chat/SpiritualChat";
 import { createClient } from "@/lib/supabase/client";
 
+function AlphaMark({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" stroke="currentColor" strokeOpacity=".55" strokeWidth="1.25" />
+      <path d="M32 7.5 35.1 15l7.8 1.1-5.7 5.4 1.4 7.8-6.6-3.8-6.7 3.8 1.4-7.8-5.7-5.4 7.8-1.1L32 7.5Z" fill="#f6d77f" stroke="#fff0bd" strokeWidth=".7" />
+      <path d="M17.5 31.5c4.1-5.5 8.4-6.5 12.1-4.3l4.2 3.1 5.2-1.9 5.2 2.1-5.3 1.6-4.8 4.3c-3.8 3.4-9.3 3.3-13.8.4l-4.1-2.7 1.3-2.6Z" fill="#f4f6fb" stroke="#dbe7f7" strokeWidth="1" />
+      <path d="m39.4 29.2 5.7-2.8-2.1 4.5-3.6-1.7ZM21.5 28.6c-1.5-3.8-1.1-6.3.9-8.1 3.8 2.1 6.1 4.5 7.1 7.4" fill="#f4f6fb" stroke="#dbe7f7" strokeWidth="1" strokeLinejoin="round" />
+      <path d="m44.8 26.4 4.3-3.2m-2.1 4.1 4.6-1.2m-5.5-1.1 1.3-4.1" stroke="#a7c96a" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9.5 45.5c7.5-2.4 15.2-.7 22.5 5.1 7.3-5.8 15-7.5 22.5-5.1v9.1c-7.7-2.3-15.2-.4-22.5 5.1-7.3-5.5-14.8-7.4-22.5-5.1v-9.1Z" fill="#c9973e" fillOpacity=".24" stroke="#e8c66e" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M32 50.6v9.1M14.5 48.9c4.2.1 8.4 1.2 12.3 3.3m22.7-3.3c-4.2.1-8.4 1.2-12.3 3.3" stroke="#f5d98d" strokeWidth="1.1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function AlphaLauncher() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -43,7 +57,7 @@ export default function AlphaLauncher() {
         >
           <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0d1421] px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-[#c8a24a]/30 bg-[#c8a24a]/10 text-[#e5b84b]" aria-hidden="true"><svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M16 25.5c-3.5-3-7.4-4.2-11-3.3V7.8c3.8-.9 7.6.2 11 3.1 3.4-2.9 7.2-4 11-3.1v14.4c-3.6-.9-7.5.3-11 3.3Z"/><path d="M16 10.9v14.6M8.5 12.2c1.8.1 3.5.7 5 1.8M23.5 12.2c-1.8.1-3.5.7-5 1.8"/></svg></span>
+              <span className="grid h-10 w-10 place-items-center rounded-full border border-[#e5b84b]/40 bg-[#0c1727] text-[#e5b84b] shadow-[0_0_24px_rgba(229,184,75,0.14)]"><AlphaMark className="h-9 w-9" /></span>
               <div>
                 <p className="text-sm font-semibold text-white">ALPHA</p>
                 <p className="text-[10px] text-slate-400">ZION · Guia espiritual com IA</p>
@@ -64,7 +78,7 @@ export default function AlphaLauncher() {
         aria-label={open ? "Fechar ALPHA, guia espiritual" : "Abrir ALPHA, guia espiritual"}
         className="group flex items-center gap-2.5 rounded-full border border-[#e5b84b]/45 bg-[#111827] px-4 py-3 text-white shadow-[0_12px_40px_rgba(0,0,0,0.38)] transition hover:-translate-y-0.5 hover:border-[#e5b84b]/70 hover:bg-[#172238] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5b84b] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
       >
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#f1d58c] to-[#b88a39] text-[#17120a]" aria-hidden="true"><svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 25.5c-3.5-3-7.4-4.2-11-3.3V7.8c3.8-.9 7.6.2 11 3.1 3.4-2.9 7.2-4 11-3.1v14.4c-3.6-.9-7.5.3-11 3.3Z"/><path d="M16 10.9v14.6"/></svg></span>
+        <span className="grid h-9 w-9 place-items-center rounded-full border border-[#e5b84b]/40 bg-[#0c1727] text-[#e5b84b] shadow-[0_0_18px_rgba(229,184,75,0.16)]"><AlphaMark className="h-8 w-8" /></span>
         <span className="text-left"><span className="block text-xs font-bold tracking-wide">ALPHA</span><span className="block text-[9px] text-slate-400">Guia espiritual</span></span>
         <span className="ml-1 h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
       </button>
