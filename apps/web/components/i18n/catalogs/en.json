@@ -522,5 +522,15 @@
   "ministrySelectedClass": "Selected class",
   "ministrySelectMember": "Select active member…",
   "ministryAssociateMember": "Assign member",
-  "ministryNoRetention": "No members are assigned or the retention policy is not active yet."
+  "ministryNoRetention": "No members are assigned or the retention policy is not active yet.",
+  "orgSelectorLabel": "Organization",
+  "orgNoneEligible": "No eligible institutional level",
+  "orgNoneAvailable": "No organization available",
+  "orgHrPayrollScope": "Human Resources and Payroll are managed at Mission/Conference, Union, Division, or General Conference level.",
+  "orgLoadError": "Could not load organizations.",
+  "postAudienceLabel": "Who can see this post",
+  "postEveryone": "Everyone",
+  "postFollowersOnly": "Followers only (no media)",
+  "postMediaButton": "Image / video",
+  "postRemoveMedia": "Remove media"
 }
