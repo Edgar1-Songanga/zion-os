@@ -10,8 +10,8 @@ export default function Footer() {
         </div>
 
         <div className="sm:text-right">
-          <p className="text-sm text-[var(--zion-muted)]"><LocalizedText text="© {new Date().getFullYear()} ZION OS" contentType="ui" /></p>
-          <p className="mt-1 text-xs text-[var(--zion-muted)]"><LocalizedText text="Powered by Magestade Pura Digital" contentType="ui" /></p>
+          <p className="text-sm text-[var(--zion-muted)]">© {new Date().getFullYear()} ZION OS</p>
+          <p className="mt-1 text-xs text-[var(--zion-muted)]">Powered by Magestade Pura Digital</p>
         </div>
       </div>
     </footer>
