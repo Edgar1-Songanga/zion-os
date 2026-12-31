@@ -1119,7 +1119,7 @@ export default function LiveStudio({ liveId, title, isPrivate = false, isHostSes
                   )) : <p className="py-6 text-center text-sm leading-6 text-slate-400">As mensagens desta live aparecerão aqui.</p>}
                   <div ref={chatEndRef} />
                 </div>
-                <form onSubmit={(event) => void sendMessage(event)} className="flex gap-2 border-t border-white/10 p-3">
+                <form onSubmit={(event) => void sendMessage(event)} className="zion-form flex gap-2 border-t border-white/10 p-3">
                   <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={1000} placeholder="Escreve uma mensagem…" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-sky-300/50" />
                   <button type="submit" disabled={!connected || !draft.trim()} className="rounded-xl bg-sky-300 px-4 py-3 text-sm font-bold text-[#07142c] disabled:opacity-40">Enviar</button>
                 </form>
