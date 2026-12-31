@@ -138,6 +138,38 @@ describe('ChurchMembersService', () => {
     );
   });
 
+  it('blocks offline member creation when identity candidates already exist', async () => {
+    rpcSpy.mockResolvedValueOnce([{
+      candidate_member_record_id: memberId,
+      candidate_organization_id: organizationId,
+      first_name: 'Ana',
+      last_name: 'Silva',
+      birth_date: '1990-05-12',
+      gender: 'FEMALE',
+      membership_status: 'ACTIVE',
+      match_basis: 'EXACT_NAME_AND_BIRTH_DATE',
+    }] as never);
+
+    await expect(service.syncOffline(
+      accessToken,
+      organizationId,
+      'ed6bbd28-72a4-4a8b-95a4-4e9f01b879e2',
+      'b8f76a77-8d8d-47b4-9a6e-4e6dbac1d3bb',
+      'create',
+      null,
+      { first_name: 'Ana', last_name: 'Silva', birth_date: '1990-05-12', gender: 'FEMALE' },
+    )).rejects.toBeInstanceOf(ConflictException);
+
+    expect(rpcSpy).toHaveBeenCalledTimes(1);
+    expect(rpcSpy).toHaveBeenCalledWith('find_zion_member_identity_candidates', accessToken, {
+      p_organization_id: organizationId,
+      p_first_name: 'Ana',
+      p_last_name: 'Silva',
+      p_birth_date: '1990-05-12',
+      p_gender: 'FEMALE',
+    });
+  });
+
   it('sends Secretariat offline creates through the atomic idempotent RPC with a client entity ID', async () => {
     const operationId = 'ed6bbd28-72a4-4a8b-95a4-4e9f01b879e2';
     await service.syncOffline(accessToken, organizationId, operationId, memberId, 'create', null, {
