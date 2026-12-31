@@ -98,7 +98,7 @@ export default function DepartmentsGrid() {
   const parentOptions = useMemo(() => units.filter((unit) => unit.is_active && unit.id !== selectedUnitId), [units, selectedUnitId]);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+    <section className="zion-theme-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-[#0C1A3D]">Departamentos e unidades</h2>
@@ -111,7 +111,7 @@ export default function DepartmentsGrid() {
         </label>}
       </div>
 
-      {organizations.length > 0 && <form className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2" onSubmit={createUnit}>
+      {organizations.length > 0 && <form className="zion-theme-card mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2" onSubmit={createUnit}>
         <label className="grid gap-1 text-xs font-semibold text-slate-600">Nome
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required placeholder="Nome do departamento" className={inputClass} />
         </label>
@@ -134,7 +134,7 @@ export default function DepartmentsGrid() {
         </select>
       </div>}
 
-      {selectedUnit && <article className="mt-4 max-w-xl rounded-xl border border-slate-200 bg-slate-50 p-4" aria-live="polite">
+      {selectedUnit && <article className="zion-theme-card mt-4 max-w-xl rounded-xl border border-slate-200 bg-slate-50 p-4" aria-live="polite">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><h3 className="font-semibold text-[#0C1A3D]">{selectedUnit.name}</h3><p className="mt-1 text-xs text-slate-500">{selectedUnit.unit_type}</p></div>
           <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${selectedUnit.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{selectedUnit.is_active ? "Ativo" : "Inativo"}</span>
