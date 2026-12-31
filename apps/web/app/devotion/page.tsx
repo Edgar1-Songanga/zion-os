@@ -10,15 +10,14 @@ type Devotion = {
 
 export default function DevotionPage() {
   const supabase = createClient();
-  const [userId, setUserId] = useState("");
   const [entries, setEntries] = useState<Devotion[]>([]);
   const [title, setTitle] = useState(""); const [scripture, setScripture] = useState("");
   const [reflection, setReflection] = useState(""); const [prayer, setPrayer] = useState("");
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState("");
 
-  async function load(user: string) {
+  async function load() {
     setLoading(true);
-    try { setEntries(await resaRequest<Devotion[]>(`/v1/spiritual/devotion?userId=${encodeURIComponent(user)}&limit=50`)); setError(""); }
+    try { setEntries(await resaRequest<Devotion[]>("/v1/spiritual/devotion?limit=50")); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Não foi possível carregar as devoções."); }
     finally { setLoading(false); }
   }
@@ -34,8 +33,7 @@ export default function DevotionPage() {
           setLoading(false);
           return;
         }
-        setUserId(data.user.id);
-        await load(data.user.id);
+        await load();
       } catch {
         if (active) {
           setError("Não foi possível validar a sessão. Verifique a ligação e tente novamente.");
@@ -48,12 +46,12 @@ export default function DevotionPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!userId || !title.trim() || !scripture.trim() || !reflection.trim()) return;
+    if (!title.trim() || !scripture.trim() || !reflection.trim() || saving) return;
     setSaving(true); setError("");
     try {
       const created = await resaRequest<Devotion>("/v1/spiritual/devotion", {
         method: "POST",
-        body: JSON.stringify({ userId, title, scriptureReferences: scripture.split(",").map((item) => item.trim()).filter(Boolean), reflection, prayer: prayer.trim() || undefined }),
+        body: JSON.stringify({ title, scriptureReferences: scripture.split(",").map((item) => item.trim()).filter(Boolean), reflection, prayer: prayer.trim() || undefined }),
       });
       setEntries((current) => [created, ...current]); setTitle(""); setScripture(""); setReflection(""); setPrayer("");
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível guardar a devoção."); }
@@ -72,7 +70,7 @@ export default function DevotionPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--zion-muted)]">Nova reflexão</p><h2 className="mt-2 text-xl font-semibold text-[var(--zion-primary)]">Concluir uma devoção</h2>
         <div className="mt-6 space-y-4">
           <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Título</span><input required minLength={2} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Título" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
-          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Referências bíblicas</span><input required value={scripture} onChange={(e) => setScripture(e.target.value)} placeholder="Separadas por vírgula" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
+          <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Referências bíblicas</span><input required value={scripture} onChange={(e) => setScripture(e.target.value)} maxLength={3600} placeholder="Separadas por vírgula" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /><span className="text-xs text-[var(--zion-muted)]">Até 30 referências, com no máximo 120 caracteres cada.</span></label>
           <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Reflexão</span><textarea required minLength={2} value={reflection} onChange={(e) => setReflection(e.target.value)} maxLength={10000} rows={7} placeholder="O que aprendeu, compreendeu ou decidiu?" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
           <label className="block space-y-2"><span className="text-sm font-medium text-[var(--zion-dark)]">Oração pessoal (opcional)</span><textarea value={prayer} onChange={(e) => setPrayer(e.target.value)} maxLength={5000} rows={4} placeholder="Escreva uma oração pessoal" className="w-full resize-y rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" /></label>
           {error && <p role="alert" aria-live="assertive" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
