@@ -275,48 +275,48 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-2 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#090B10]/90 px-2 backdrop-blur-xl sm:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <button type="button" onClick={onMobileMenuClick} aria-label={mobileNavOpen ? t("topCloseNav") : t("topOpenNav")} aria-controls="primary-navigation" aria-expanded={mobileNavOpen} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#0B2D4D] transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A24A] md:hidden">
+        <button type="button" onClick={onMobileMenuClick} aria-label={mobileNavOpen ? t("topCloseNav") : t("topOpenNav")} aria-controls="primary-navigation" aria-expanded={mobileNavOpen} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--zion-text)] transition hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B66B] md:hidden">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
-        <button type="button" onClick={onDesktopCollapseClick} aria-label={sidebarCollapsed ? t("topExpandNav") : t("topCollapseNav")} aria-controls="primary-navigation" aria-expanded={!sidebarCollapsed} className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0B2D4D] transition hover:border-[#C8A24A] hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A24A] md:flex">
+        <button type="button" onClick={onDesktopCollapseClick} aria-label={sidebarCollapsed ? t("topExpandNav") : t("topCollapseNav")} aria-controls="primary-navigation" aria-expanded={!sidebarCollapsed} className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#141417] text-[var(--zion-text)] transition hover:border-[#D6B66B] hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B66B] md:flex">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d={sidebarCollapsed ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"} /></svg>
         </button>
         <div className="min-w-0">
-          <h2 className="text-[14px] font-semibold tracking-[0.08em] text-[#0B2D4D] sm:text-[18px] sm:tracking-[0.12em]">ZION OS</h2>
-          <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">{t("brandDescription")}</p>
+          <h2 className="text-[14px] font-semibold tracking-[0.08em] text-[var(--zion-text)] sm:text-[18px] sm:tracking-[0.12em]">ZION OS</h2>
+          <p className="mt-0.5 hidden truncate text-[11px] text-[var(--zion-muted)] sm:block">{t("brandDescription")}</p>
         </div>
-        <button type="button" onClick={openQuickSearch} aria-label={t("topSearchOpen")} aria-keyshortcuts="Control+K Meta+K" className="hidden min-w-[220px] max-w-[420px] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-[#C8A24A] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A24A] md:flex">
+        <button type="button" onClick={openQuickSearch} aria-label={t("topSearchOpen")} aria-keyshortcuts="Control+K Meta+K" className="hidden min-w-[220px] max-w-[420px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left transition hover:border-[#D6B66B] hover:bg-[#141417] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B66B] md:flex">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" strokeLinecap="round" /></svg>
-          <span className="min-w-0 flex-1 truncate text-xs text-slate-500">{t("topSearchPlaceholder")}</span>
-          <kbd className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] text-slate-400">Ctrl K</kbd>
+          <span className="min-w-0 flex-1 truncate text-xs text-[var(--zion-muted)]">{t("topSearchPlaceholder")}</span>
+          <kbd className="rounded-md border border-white/10 bg-[#141417] px-1.5 py-0.5 text-[10px] text-slate-400">Ctrl K</kbd>
         </button>
-        <button type="button" onClick={openQuickSearch} aria-label={t("topSearch")} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#C8A24A] hover:text-[#0B2D4D] md:hidden">
+        <button type="button" onClick={openQuickSearch} aria-label={t("topSearch")} className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#141417] text-[var(--zion-muted)] shadow-[0_8px_24px_rgba(0,0,0,0.24)] transition hover:border-[#D6B66B] hover:text-[var(--zion-text)] md:hidden">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" strokeLinecap="round" /></svg>
         </button>
       </div>
 
       {quickSearchOpen && (
-        <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#07152b]/55 px-3 pt-[12vh] backdrop-blur-sm sm:px-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickSearchOpen(false); }}>
-          <section ref={quickSearchDialogRef} role="dialog" aria-modal="true" aria-labelledby="zion-quick-search-title" className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_100px_rgba(0,0,0,0.3)]">
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#030508]/80 px-3 pt-[12vh] backdrop-blur-sm sm:px-6" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickSearchOpen(false); }}>
+          <section ref={quickSearchDialogRef} role="dialog" aria-modal="true" aria-labelledby="zion-quick-search-title" className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#141417] shadow-[0_30px_100px_rgba(0,0,0,0.3)]">
+            <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3 sm:px-5">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" strokeLinecap="round" /></svg>
               <label id="zion-quick-search-title" className="sr-only" htmlFor="zion-quick-search-input">{t("topSearchLabel")}</label>
-              <input id="zion-quick-search-input" ref={quickSearchRef} autoComplete="off" value={quickSearchQuery} onChange={(event) => setQuickSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && filteredQuickLinks[0]) navigateQuickLink(filteredQuickLinks[0].path); }} placeholder={t("topSearchPlaceholder")} className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0B2D4D] outline-none placeholder:text-slate-400" />
-              <button type="button" onClick={() => setQuickSearchOpen(false)} aria-label={t("topCloseSearch")} className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-500 hover:bg-slate-50">Esc</button>
+              <input id="zion-quick-search-input" ref={quickSearchRef} autoComplete="off" value={quickSearchQuery} onChange={(event) => setQuickSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && filteredQuickLinks[0]) navigateQuickLink(filteredQuickLinks[0].path); }} placeholder={t("topSearchPlaceholder")} className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--zion-text)] outline-none placeholder:text-slate-400" />
+              <button type="button" onClick={() => setQuickSearchOpen(false)} aria-label={t("topCloseSearch")} className="rounded-lg border border-white/10 px-2 py-1 text-xs text-[var(--zion-muted)] hover:bg-white/[0.04]">Esc</button>
             </div>
             <div className="max-h-[min(60vh,460px)] overflow-y-auto p-2">
               <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{quickSearchQuery.trim() ? t("topResults") : t("topQuickAccess")}</p>
               {filteredQuickLinks.length ? filteredQuickLinks.map((item) => (
-                <button key={item.path} type="button" onClick={() => navigateQuickLink(item.path)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2D4D]/5 text-[#0B2D4D]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h5" strokeLinecap="round" /></svg></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#0B2D4D]">{item.label}</span><span className="mt-0.5 block truncate text-xs text-slate-500">{item.description}</span></span>
+                <button key={item.path} type="button" onClick={() => navigateQuickLink(item.path)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#252D3A]/5 text-[var(--zion-text)]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h5" strokeLinecap="round" /></svg></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[var(--zion-text)]">{item.label}</span><span className="mt-0.5 block truncate text-xs text-[var(--zion-muted)]">{item.description}</span></span>
                   <span className="text-xs text-slate-300">↗</span>
                 </button>
-              )) : <p className="px-3 py-8 text-center text-sm text-slate-500">{t("topNoResults")}</p>}
+              )) : <p className="px-3 py-8 text-center text-sm text-[var(--zion-muted)]">{t("topNoResults")}</p>}
             </div>
-            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[10px] text-slate-400"><span>{t("topPermissionHint")}</span><span>{t("topEnterOpen")}</span></div>
+            <div className="flex items-center justify-between border-t border-white/[0.08] bg-white/[0.035] px-4 py-2.5 text-[10px] text-slate-400"><span>{t("topPermissionHint")}</span><span>{t("topEnterOpen")}</span></div>
           </section>
         </div>
       )}
@@ -325,52 +325,52 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
         <LanguageSelector />
         <NotificationBell />
 
-        <div ref={menuRef} className="relative ml-0.5 border-l border-slate-200 pl-1.5 sm:ml-1 sm:pl-3">
-          <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="flex max-w-[230px] items-center gap-1 rounded-2xl p-1 text-left transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8A24A]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B2D4D] text-xs sm:h-9 sm:w-9 sm:text-sm font-semibold text-white ring-2 ring-[#C8A24A]/30">
+        <div ref={menuRef} className="relative ml-0.5 border-l border-white/10 pl-1.5 sm:ml-1 sm:pl-3">
+          <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="flex max-w-[230px] items-center gap-1 rounded-2xl p-1 text-left transition hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B66B]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#252D3A] text-xs sm:h-9 sm:w-9 sm:text-sm font-semibold text-white ring-2 ring-[var(--zion-gold)]/30">
               {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : initials}
             </span>
             <span className="hidden min-w-0 text-left lg:block">
-              <span className="flex max-w-[145px] items-center gap-1 truncate text-xs font-semibold text-[#0B2D4D]">{displayName}{profileVerified && <svg aria-label="Perfil verificado" role="img" viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-sky-600" fill="currentColor"><path fillRule="evenodd" d="M10 1.5a2.3 2.3 0 0 1 1.85.93l.46.62.76.1a2.3 2.3 0 0 1 1.93 1.38l.28.71.71.28a2.3 2.3 0 0 1 1.38 1.93l.1.76.62.46a2.3 2.3 0 0 1 .93 1.85 2.3 2.3 0 0 1-.93 1.85l-.62.46-.1.76a2.3 2.3 0 0 1-1.38 1.93l-.71.28-.28.71a2.3 2.3 0 0 1-1.93 1.38l-.76.1-.46.62a2.3 2.3 0 0 1-1.85.93 2.3 2.3 0 0 1-1.85-.93l-.46-.62-.76-.1A2.3 2.3 0 0 1 5 15.97l-.28-.71-.71-.28a2.3 2.3 0 0 1-1.38-1.93l-.1-.76-.62-.46A2.3 2.3 0 0 1 .98 10a2.3 2.3 0 0 1 .93-1.85l.62-.46.1-.76A2.3 2.3 0 0 1 4 5.0l.71-.28L5 4.01a2.3 2.3 0 0 1 1.93-1.38l.76-.1.46-.62A2.3 2.3 0 0 1 10 1.5Zm3.12 6.77a.75.75 0 0 0-1.06-1.06L8.9 10.37 7.94 9.4a.75.75 0 1 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.06 0l3.68-3.69Z" clipRule="evenodd" /></svg>}</span>
-              <span className="block max-w-[145px] truncate text-[10px] text-slate-500">{role}</span>
+              <span className="flex max-w-[145px] items-center gap-1 truncate text-xs font-semibold text-[var(--zion-text)]">{displayName}{profileVerified && <svg aria-label="Perfil verificado" role="img" viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-[#8CB6E2]" fill="currentColor"><path fillRule="evenodd" d="M10 1.5a2.3 2.3 0 0 1 1.85.93l.46.62.76.1a2.3 2.3 0 0 1 1.93 1.38l.28.71.71.28a2.3 2.3 0 0 1 1.38 1.93l.1.76.62.46a2.3 2.3 0 0 1 .93 1.85 2.3 2.3 0 0 1-.93 1.85l-.62.46-.1.76a2.3 2.3 0 0 1-1.38 1.93l-.71.28-.28.71a2.3 2.3 0 0 1-1.93 1.38l-.76.1-.46.62a2.3 2.3 0 0 1-1.85.93 2.3 2.3 0 0 1-1.85-.93l-.46-.62-.76-.1A2.3 2.3 0 0 1 5 15.97l-.28-.71-.71-.28a2.3 2.3 0 0 1-1.38-1.93l-.1-.76-.62-.46A2.3 2.3 0 0 1 .98 10a2.3 2.3 0 0 1 .93-1.85l.62-.46.1-.76A2.3 2.3 0 0 1 4 5.0l.71-.28L5 4.01a2.3 2.3 0 0 1 1.93-1.38l.76-.1.46-.62A2.3 2.3 0 0 1 10 1.5Zm3.12 6.77a.75.75 0 0 0-1.06-1.06L8.9 10.37 7.94 9.4a.75.75 0 1 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.06 0l3.68-3.69Z" clipRule="evenodd" /></svg>}</span>
+              <span className="block max-w-[145px] truncate text-[10px] text-[var(--zion-muted)]">{role}</span>
             </span>
             <svg aria-hidden="true" viewBox="0 0 20 20" className={"hidden h-4 w-4 text-slate-400 transition sm:block " + (menuOpen ? "rotate-180" : "")} fill="currentColor"><path fillRule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" /></svg>
           </button>
 
           {menuOpen && (
-            <div role="menu" className="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_rgba(12,26,61,0.18)]">
-              <div className="border-b border-slate-100 bg-slate-50/80 p-4">
+            <div role="menu" className="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-[#141417] shadow-[0_24px_70px_rgba(0,0,0,0.48)]">
+              <div className="border-b border-white/[0.08] bg-white/[0.035] p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0B2D4D] font-semibold text-white">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#252D3A] font-semibold text-white">
                     {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : initials}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#0B2D4D]">{displayName}</p>
-                    <p className="truncate text-xs text-slate-500">{user?.email ?? t("topSessionUnknown")}</p>
-                    <p className="mt-1 text-[11px] font-medium text-slate-600">{role}</p>
+                    <p className="truncate text-sm font-semibold text-[var(--zion-text)]">{displayName}</p>
+                    <p className="truncate text-xs text-[var(--zion-muted)]">{user?.email ?? t("topSessionUnknown")}</p>
+                    <p className="mt-1 text-[11px] font-medium text-slate-300">{role}</p>
                     {memberships.slice(0, 3).map((membership) => (
-                      <p key={membership.id} className="mt-1 truncate text-[10px] text-slate-500">
+                      <p key={membership.id} className="mt-1 truncate text-[10px] text-[var(--zion-muted)]">
                         {membership.organization?.name ?? t("topOrganization")}{membership.units.length ? " · " + membership.units.map((unit) => unit.name).join(", ") : ""}
                       </p>
                     ))}
                   </div>
                 </div>
-                <p className={"mt-3 rounded-lg px-2.5 py-1.5 text-[11px] " + (profileVerified ? "bg-sky-50 text-sky-700" : "bg-slate-100 text-slate-600")}>
+                <p className={"mt-3 rounded-lg px-2.5 py-1.5 text-[11px] " + (profileVerified ? "bg-[#7894B5]/15 text-[#B8CBE0]" : "bg-white/[0.06] text-slate-300")}>
                   {profileVerified ? t("topVerified") : t("topUnverified")}
                 </p>
-                <p className={"mt-2 rounded-lg px-2.5 py-1.5 text-[11px] " + (emailVerified ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800")}>
+                <p className={"mt-2 rounded-lg px-2.5 py-1.5 text-[11px] " + (emailVerified ? "bg-emerald-400/10 text-emerald-200" : "bg-amber-400/10 text-amber-200")}>
                   {emailVerified ? t("topEmailConfirmed") : t("topEmailPending")}
                 </p>
               </div>
               <div className="p-2">
-                {signOutError && <p role="alert" className="mx-2 mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{signOutError}</p>}
-                <Link role="menuitem" href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                {signOutError && <p role="alert" className="mx-2 mb-2 rounded-lg bg-red-400/10 px-3 py-2 text-xs text-red-200">{signOutError}</p>}
+                <Link role="menuitem" href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04]">
                   <span aria-hidden="true" className="w-5 text-center">◎</span> {t("topQuickProfile")}
                 </Link>
-                <Link role="menuitem" href="/account" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50">
+                <Link role="menuitem" href="/account" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04]">
                   <span aria-hidden="true" className="w-5 text-center">⚙</span> {t("topQuickAccount")}
                 </Link>
-                <button role="menuitem" type="button" onClick={() => void signOut()} disabled={signingOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">
+                <button role="menuitem" type="button" onClick={() => void signOut()} disabled={signingOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-200 hover:bg-red-500/15 disabled:opacity-50">
                   <span aria-hidden="true" className="w-5 text-center">↪</span> {signingOut ? t("navSignOutLoading") : t("navSignOut")}
                 </button>
               </div>
