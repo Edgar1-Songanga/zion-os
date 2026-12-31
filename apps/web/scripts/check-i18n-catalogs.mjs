@@ -14,7 +14,6 @@ const uniqueKeys = [...new Set(keys)];
 const catalogDir = resolve(root, "components/i18n/catalogs");
 const files = new Set((await readdir(catalogDir)).filter((name) => name.endsWith(".json")));
 const registry = await readFile(resolve(catalogDir, "index.ts"), "utf8");
-const provider = await readFile(resolve(root, "components/i18n/TranslationProvider.tsx"), "utf8");
 if (!provider.includes('process.env.NEXT_PUBLIC_ZION_TRANSLATION_RUNTIME === "true"')) {
   throw new Error("External translation must remain explicitly opt-in; offline catalogs are the free default.");
 }
