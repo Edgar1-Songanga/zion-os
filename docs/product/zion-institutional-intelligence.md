@@ -581,3 +581,18 @@ Every request stores the selected church, canonical department/service, requeste
 - Keep RESA and ZION authentication identities separate. A verified, consented association links the relevant member record for a defined purpose; it does not merge credentials or expose private social activity.
 - Use real institutional data only. No fabricated churches, leaders, services, memberships, request statuses or analytical results.
 - Report implementation, CI, migration and deployment status separately. A specification or successful build is not proof of a working production workflow.
+
+
+### 18.9 Existing implementation findings — identity and Secretariat baseline
+
+The repository inspection confirms these reusable foundations:
+- `apps/web/app/secretariat/page.tsx` is an existing staff-facing Secretariat workspace. It already consumes church-member, baptism and transfer workflows and must remain the internal processing surface; the RESA member portal must be a separate member-facing experience.
+- `apps/api/src/organizations/application/church-members.service.ts` and its controller expose organization-scoped staff member operations. The current identity-candidate lookup requires `church.members.manage`; it is not a public member self-service endpoint and must not be exposed as one.
+- `church_member_records` stores organization-scoped membership records and includes personal data. Reads must remain protected by organization permissions and RLS.
+- `zion_person_identities` provides a global person identity shared by church membership records through `person_identity_id`. This is a reusable identity foundation, but it does not by itself prove that a RESA auth user is linked to that person.
+- The existing `find_zion_member_identity_candidates` RPC performs exact name/date-of-birth candidate discovery for authorized staff and records review audit events. It returns candidate information and is deliberately permission-scoped. It is not suitable for public RESA use because it can disclose membership existence and candidate details.
+- Existing transfer acceptance can preserve the same global person identity across church membership records. Member-facing transfer requests must integrate with this governed workflow rather than create an alternate transfer mutation.
+
+**Implementation consequence:** Block 1 must first inspect the existing RESA-to-person identity association, if any, and the actual membership RLS policies. Do not create a second global person identity table. If no secure association exists, add a narrow, consented association request/verification flow that returns no third-party candidate details to the requester and requires authorized confirmation before linking. The member's selected/preferred church must remain separate from verified membership.
+
+**Current status:** this is a repository-backed architecture finding, not proof that the new member portal or association workflow is implemented or deployed.
