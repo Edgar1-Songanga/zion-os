@@ -453,9 +453,13 @@ export function TranslationProvider({ children, countryCode }: { children: React
     const cacheKey = `${SOURCE_LOCALE}:${locale}:${contentType}:${text}`;
     const cached = translations[locale]?.[cacheKey];
     if (cached) return cached;
-    // Free/offline mode: preserve the original text instead of making a
-    // network request to a potentially metered translation provider.
-    if (!ENABLE_EXTERNAL_TRANSLATION) return text;
+    // Free/offline mode: resolve known UI copy from bundled catalogs above.
+    // Unknown UI strings remain readable and raise a precise coverage warning;
+    // arbitrary user content is never silently sent to a paid provider.
+    if (!ENABLE_EXTERNAL_TRANSLATION) {
+      if (contentType === "ui") setDynamicTranslationUnavailable(true);
+      return text;
+    }
 
     try {
       const supabase = createClient();
