@@ -117,7 +117,7 @@ describe("SpiritualAiService", () => {
     expect(context).toContain("You are ALPHA, the ZION Spiritual Guide");
     expect(context).toContain("not a human, ordained pastor, prophet or divine messenger");
     expect(context).toContain("Ask permission before starting a structured discipleship plan");
-    expect(context).toContain("Never disclose, summarize or forward a user's private conversation");
+    expect(context).toContain("Do not disclose, summarize or forward a user's private conversation");
   });
 
   it("preserves caller context while appending the platform baseline", async () => {
