@@ -166,3 +166,19 @@ These references are starting points only. Reviewers must confirm the relevant
 Angolan variety, dialect, orthography, register, and theological meaning. A
 phrasebook from another country or dialect is not automatically authoritative
 for Angolan usage.
+
+### Further catalogue coverage — Luvale and Mbunda
+
+The `lue` (Luvale) and `mck` (Mbunda) catalogues were also expanded from
+111 to 155 keys. As with the four catalogues above, the 44 added dashboard
+values are source-language English fallback strings, not claimed translations.
+Both locales remain Beta and require qualified native-speaker review.
+
+Research starting point for Luvale:
+- https://lughayangu.com/post/common-luvale-phrases
+- https://lughayangu.com/luvale
+
+The search in this implementation pass did not establish a sufficiently
+reliable Mbunda phrase or dictionary source. Do not invent Mbunda wording from
+neighboring languages. Keep English fallback until a credible Mbunda lexicon,
+learning resource, or native-speaker reviewer is available.
