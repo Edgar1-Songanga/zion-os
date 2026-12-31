@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "@/components/i18n";
 import { resaRequest } from "@/lib/resa/api";
 import { OrganizationSelector, ZionOrganization } from "@/components/organization/OrganizationSelector";
 
@@ -8,6 +9,7 @@ type Account = { id: string; code: string; name: string; account_type: string; c
 type Entry = { id: string; entry_number: number; entry_date: string; description: string; status: string };
 
 export default function Finance() {
+  const { t } = useTranslation();
   const [organizationId, setOrganizationId] = useState("");
   const [organization, setOrganization] = useState<ZionOrganization | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -88,41 +90,41 @@ export default function Finance() {
   }
 
   return <main className="min-h-screen bg-[var(--zion-light)] p-6 lg:p-10"><div className="mx-auto max-w-7xl">
-    <header className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--zion-gold)]">Finance Engine</p><h1 className="mt-2 text-3xl font-semibold text-[var(--zion-dark)]">Finanças</h1><p className="mt-2 max-w-2xl text-slate-500">Plano de contas, livro diário e lançamentos de dupla entrada com validação de equilíbrio e moeda.</p></div><div className="flex flex-wrap items-center gap-2"><a href="/finance/giving" className="rounded-xl bg-[#102448] px-4 py-3 text-sm font-semibold text-white">Contribuições</a><a href="/finance/giving/treasury" className="rounded-xl border border-[#d8bd7a] bg-white px-4 py-3 text-sm font-semibold text-[#102448]">Tesouraria</a><OrganizationSelector value={organizationId} onChange={load}/></div></header>
+    <header className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--zion-gold)]">Finance Engine</p><h1 className="mt-2 text-3xl font-semibold text-[var(--zion-dark)]">{t("financeHeading")}</h1><p className="mt-2 max-w-2xl text-slate-500">{t("financeIntro")}</p></div><div className="flex flex-wrap items-center gap-2"><a href="/finance/giving" className="rounded-xl bg-[#102448] px-4 py-3 text-sm font-semibold text-white">{t("financeContributions")}</a><a href="/finance/giving/treasury" className="rounded-xl border border-[#d8bd7a] bg-white px-4 py-3 text-sm font-semibold text-[#102448]">{t("financeTreasury")}</a><OrganizationSelector value={organizationId} onChange={load}/></div></header>
     {organization&&<div className="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">Organização: <strong className="text-slate-900">{organization.name}</strong> · {organization.organization_type}</div>}
     {error&&<div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     {notice&&<div aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
     <div className="mb-6 grid gap-5 lg:grid-cols-2">
       <form onSubmit={createAccount} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Adicionar conta ao plano</h2>
-        <p className="mt-1 text-xs text-slate-500">A permissão Finance Manager é necessária para guardar contas.</p>
+        <h2 className="font-semibold text-slate-900">{t("financeAddAccount")}</h2>
+        <p className="mt-1 text-xs text-slate-500">{t("financePermission")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input required maxLength={32} value={code} onChange={(event) => setCode(event.target.value)} placeholder="Código (ex.: 1000)" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input required maxLength={160} value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder="Nome da conta" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input required maxLength={32} value={code} onChange={(event) => setCode(event.target.value)} placeholder={t("financeCode")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input required maxLength={160} value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder={t("financeAccountName")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <select value={accountType} onChange={(event) => setAccountType(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="ASSET">Ativo</option><option value="LIABILITY">Passivo</option><option value="EQUITY">Capital próprio</option><option value="REVENUE">Receita</option><option value="EXPENSE">Despesa</option></select>
-          <input required minLength={3} maxLength={3} value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} aria-label="Moeda ISO" placeholder="Moeda (AOA)" className="rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase" />
+          <input required minLength={3} maxLength={3} value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} aria-label={t("financeCurrency")} placeholder={t("financeCurrency")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase" />
         </div>
-        <button disabled={!organizationId || !code.trim() || !accountName.trim() || busy} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "A guardar…" : "Criar conta"}</button>
+        <button disabled={!organizationId || !code.trim() || !accountName.trim() || busy} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? t("saving") : t("financeCreateAccount")}</button>
       </form>
 
       <form onSubmit={createJournal} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Novo lançamento equilibrado</h2>
-        <p className="mt-1 text-xs text-slate-500">Um débito e um crédito em contas ativas da mesma organização/moeda; a gravação é transacional.</p>
+        <h2 className="font-semibold text-slate-900">{t("financeBalancedEntry")}</h2>
+        <p className="mt-1 text-xs text-slate-500">{t("financeBalancedDescription")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input required maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Descrição" className="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
+          <input required maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("financeDescription")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
           <input required type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Valor" className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <select required value={debitAccountId} onChange={(event) => setDebitAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">Conta de débito</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
-          <select required value={creditAccountId} onChange={(event) => setCreditAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">Conta de crédito</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
+          <input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={t("financeAmount")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <select required value={debitAccountId} onChange={(event) => setDebitAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeDebit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
+          <select required value={creditAccountId} onChange={(event) => setCreditAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeCredit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
         </div>
         <button disabled={!organizationId || accounts.filter((account) => account.is_active).length < 2 || busy || !description.trim() || !amount} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "A publicar…" : "Publicar lançamento"}</button>
-        {accounts.filter((account) => account.is_active).length < 2 && <p className="mt-3 text-xs text-amber-700">Registe pelo menos duas contas ativas antes de criar um lançamento.</p>}
+        {accounts.filter((account) => account.is_active).length < 2 && <p className="mt-3 text-xs text-amber-700">{t("financeTwoAccounts")}</p>}
       </form>
     </div>
 
     <div className="grid gap-5 lg:grid-cols-2">
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="border-b border-slate-100 p-5"><h2 className="font-semibold">Plano de contas</h2></div><div className="divide-y">{accounts.map((account) => <div key={account.id} className="flex items-center justify-between p-4"><div><p className="font-medium">{account.code} · {account.name}</p><p className="text-xs text-slate-500">{account.account_type}</p></div><span className="text-xs">{account.currency_code}</span></div>)}{!accounts.length&&<p className="p-5 text-sm text-slate-500">Nenhuma conta configurada. Adicione as contas necessárias acima.</p>}</div></section>
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="border-b border-slate-100 p-5"><h2 className="font-semibold">Livro diário</h2></div><div className="divide-y">{journal.map((entry) => <div key={entry.id} className="p-4"><p className="font-medium">#{entry.entry_number} · {entry.description}</p><p className="mt-1 text-xs text-slate-500">{entry.entry_date} · {entry.status}</p></div>)}{!journal.length&&<p className="p-5 text-sm text-slate-500">Nenhum lançamento registado.</p>}</div></section>
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="border-b border-slate-100 p-5"><h2 className="font-semibold">{t("financeChart")}</h2></div><div className="divide-y">{accounts.map((account) => <div key={account.id} className="flex items-center justify-between p-4"><div><p className="font-medium">{account.code} · {account.name}</p><p className="text-xs text-slate-500">{account.account_type}</p></div><span className="text-xs">{account.currency_code}</span></div>)}{!accounts.length&&<p className="p-5 text-sm text-slate-500">{t("financeNoAccounts")}</p>}</div></section>
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="border-b border-slate-100 p-5"><h2 className="font-semibold">{t("financeLedger")}</h2></div><div className="divide-y">{journal.map((entry) => <div key={entry.id} className="p-4"><p className="font-medium">#{entry.entry_number} · {entry.description}</p><p className="mt-1 text-xs text-slate-500">{entry.entry_date} · {entry.status}</p></div>)}{!journal.length&&<p className="p-5 text-sm text-slate-500">{t("financeNoEntries")}</p>}</div></section>
     </div>
   </div></main>;
 }
