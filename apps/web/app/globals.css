@@ -466,3 +466,50 @@ html[data-zion-theme] .zion-theme-card select {
 }
 html[data-zion-theme] .zion-theme-card input::placeholder,
 html[data-zion-theme] .zion-theme-card textarea::placeholder { color:var(--zion-muted)!important; }
+
+
+/* Extend Signature to global administration and member dashboard surfaces. */
+html[data-zion-theme] .zion-theme-content {
+  background-color:var(--zion-canvas)!important;
+  color:var(--zion-text)!important;
+}
+html[data-zion-theme] .zion-theme-hero [class*="text-white"]:not(a):not(button),
+html[data-zion-theme] .zion-theme-card [class*="text-white"]:not(a):not(button) {
+  color:var(--zion-text)!important;
+}
+html[data-zion-theme] .zion-theme-hero [class*="text-slate-200"],
+html[data-zion-theme] .zion-theme-hero [class*="text-slate-300"],
+html[data-zion-theme] .zion-theme-card [class*="text-slate-300"],
+html[data-zion-theme] .zion-theme-card [class*="text-slate-400"],
+html[data-zion-theme] .zion-theme-card [class*="text-slate-500"] {
+  color:var(--zion-muted)!important;
+}
+html[data-zion-theme] .zion-theme-hero [class*="border-white/"],
+html[data-zion-theme] .zion-theme-card [class*="border-white/"] {
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-hero [class*="bg-white/"],
+html[data-zion-theme] .zion-theme-card [class*="bg-white/"],
+html[data-zion-theme] .zion-theme-card [class*="bg-black/"] {
+  background-color:color-mix(in srgb,var(--zion-surface-raised) 88%,transparent)!important;
+}
+html[data-zion-theme] .zion-theme-content table tbody tr {
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-content table tbody tr:hover {
+  background-color:color-mix(in srgb,var(--zion-accent) 7%,transparent)!important;
+}
+html[data-zion-theme] .zion-theme-content input,
+html[data-zion-theme] .zion-theme-content select,
+html[data-zion-theme] .zion-theme-content textarea {
+  color:var(--zion-text)!important;
+  background-color:var(--zion-surface-raised)!important;
+  border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-content input::placeholder {
+  color:var(--zion-muted)!important;
+}
+html[data-zion-theme] .zion-theme-content a:focus-visible,
+html[data-zion-theme] .zion-theme-content button:focus-visible {
+  outline-color:var(--zion-accent)!important;
+}
