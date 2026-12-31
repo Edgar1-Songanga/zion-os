@@ -109,7 +109,7 @@ export default function SignUpPage() {
         <p className="text-sm font-semibold tracking-[0.22em] text-[var(--zion-muted)]">ZION OS</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--zion-dark)]">Criar conta</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">Crie o seu acesso inicial ao ZION OS.</p>
-        {!awaitingPhone ? <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        {!awaitingPhone ? <form onSubmit={handleSubmit} className="zion-form mt-8 space-y-5">
           <div className="grid grid-cols-2 rounded-xl bg-[var(--zion-light)] p-1" role="group" aria-label="Método de registo">
             <button type="button" onClick={() => { setMethod("phone"); setEmailConfirmationPending(false); setError(""); setMessage(""); }} aria-pressed={method === "phone"} className={method === "phone" ? "rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[var(--zion-primary)] shadow-sm" : "rounded-lg px-3 py-2 text-sm text-[var(--zion-muted)]"}>Telefone</button>
             <button type="button" onClick={() => { setMethod("email"); setError(""); setMessage(""); }} aria-pressed={method === "email"} className={method === "email" ? "rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[var(--zion-primary)] shadow-sm" : "rounded-lg px-3 py-2 text-sm text-[var(--zion-muted)]"}>Email</button>
@@ -130,7 +130,7 @@ export default function SignUpPage() {
           {message && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
           {method === "email" && emailConfirmationPending && <button type="button" onClick={() => void resendEmail()} disabled={loading} className="w-full rounded-xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--zion-dark)] disabled:opacity-60">Reenviar email de confirmação</button>}
           <button type="submit" disabled={loading} className="w-full rounded-xl bg-[var(--zion-primary)] px-4 py-3 font-semibold text-white shadow-sm hover:bg-[var(--zion-primary-deep)] disabled:opacity-60">{loading ? "A criar..." : "Criar conta"}</button>
-        </form> : <form onSubmit={confirmPhone} className="mt-8 space-y-5">
+        </form> : <form onSubmit={confirmPhone} className="zion-form mt-8 space-y-5">
           <div className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4">
             <p className="font-semibold text-[var(--zion-dark)]">Confirmar número</p>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Introduza o código de 6 dígitos enviado para {phone}.</p>
