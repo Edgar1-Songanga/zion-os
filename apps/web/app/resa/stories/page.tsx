@@ -275,7 +275,7 @@ export default function StoriesPage() {
                   </div>
                 </div>)}
               </div> : <p className="text-xs text-white/50">Ainda não há respostas. Seja o primeiro a responder.</p>}
-              <form onSubmit={sendStoryReply} className="mt-3 flex gap-2">
+              <form onSubmit={sendStoryReply} className="zion-form mt-3 flex gap-2">
                 <input value={replyText} onChange={event => setReplyText(event.target.value)} maxLength={5000} placeholder="Escreva uma resposta…" aria-label="Resposta à story" className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-blue-300" />
                 <button type="submit" disabled={!replyText.trim() || replySending} className="rounded-xl bg-blue-500 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{replySending ? "…" : "Enviar"}</button>
               </form>
