@@ -275,7 +275,7 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#090B10]/90 px-2 backdrop-blur-xl sm:px-6">
+    <header className="zion-resa-chrome sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#090B10]/90 px-2 text-[var(--zion-text)] backdrop-blur-2xl sm:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button type="button" onClick={onMobileMenuClick} aria-label={mobileNavOpen ? t("topCloseNav") : t("topOpenNav")} aria-controls="primary-navigation" aria-expanded={mobileNavOpen} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--zion-text)] transition hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B66B] md:hidden">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -310,7 +310,7 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
               <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{quickSearchQuery.trim() ? t("topResults") : t("topQuickAccess")}</p>
               {filteredQuickLinks.length ? filteredQuickLinks.map((item) => (
                 <button key={item.path} type="button" onClick={() => navigateQuickLink(item.path)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#252D3A]/5 text-[var(--zion-text)]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h5" strokeLinecap="round" /></svg></span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-[var(--zion-gold)]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h5" strokeLinecap="round" /></svg></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[var(--zion-text)]">{item.label}</span><span className="mt-0.5 block truncate text-xs text-[var(--zion-muted)]">{item.description}</span></span>
                   <span className="text-xs text-slate-300">↗</span>
                 </button>
@@ -331,7 +331,7 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
               {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> : initials}
             </span>
             <span className="hidden min-w-0 text-left lg:block">
-              <span className="flex max-w-[145px] items-center gap-1 truncate text-xs font-semibold text-[var(--zion-text)]">{displayName}{profileVerified && <svg aria-label="Perfil verificado" role="img" viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-[#8CB6E2]" fill="currentColor"><path fillRule="evenodd" d="M10 1.5a2.3 2.3 0 0 1 1.85.93l.46.62.76.1a2.3 2.3 0 0 1 1.93 1.38l.28.71.71.28a2.3 2.3 0 0 1 1.38 1.93l.1.76.62.46a2.3 2.3 0 0 1 .93 1.85 2.3 2.3 0 0 1-.93 1.85l-.62.46-.1.76a2.3 2.3 0 0 1-1.38 1.93l-.71.28-.28.71a2.3 2.3 0 0 1-1.93 1.38l-.76.1-.46.62a2.3 2.3 0 0 1-1.85.93 2.3 2.3 0 0 1-1.85-.93l-.46-.62-.76-.1A2.3 2.3 0 0 1 5 15.97l-.28-.71-.71-.28a2.3 2.3 0 0 1-1.38-1.93l-.1-.76-.62-.46A2.3 2.3 0 0 1 .98 10a2.3 2.3 0 0 1 .93-1.85l.62-.46.1-.76A2.3 2.3 0 0 1 4 5.0l.71-.28L5 4.01a2.3 2.3 0 0 1 1.93-1.38l.76-.1.46-.62A2.3 2.3 0 0 1 10 1.5Zm3.12 6.77a.75.75 0 0 0-1.06-1.06L8.9 10.37 7.94 9.4a.75.75 0 1 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.06 0l3.68-3.69Z" clipRule="evenodd" /></svg>}</span>
+              <span className="flex max-w-[145px] items-center gap-1 truncate text-xs font-semibold text-[var(--zion-text)]">{displayName}{profileVerified && <svg aria-label="Perfil verificado" role="img" viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 text-[#8CB6E2]" fill="none"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="m6.2 10.2 2.4 2.4 5.2-5.3" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span>
               <span className="block max-w-[145px] truncate text-[10px] text-[var(--zion-muted)]">{role}</span>
             </span>
             <svg aria-hidden="true" viewBox="0 0 20 20" className={"hidden h-4 w-4 text-slate-400 transition sm:block " + (menuOpen ? "rotate-180" : "")} fill="currentColor"><path fillRule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" /></svg>
@@ -365,13 +365,13 @@ export default function Topbar({ mobileNavOpen = false, sidebarCollapsed = false
               <div className="p-2">
                 {signOutError && <p role="alert" className="mx-2 mb-2 rounded-lg bg-red-400/10 px-3 py-2 text-xs text-red-200">{signOutError}</p>}
                 <Link role="menuitem" href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04]">
-                  <span aria-hidden="true" className="w-5 text-center">◎</span> {t("topQuickProfile")}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 text-[var(--zion-muted)]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> {t("topQuickProfile")}
                 </Link>
                 <Link role="menuitem" href="/account" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 hover:bg-white/[0.04]">
-                  <span aria-hidden="true" className="w-5 text-center">⚙</span> {t("topQuickAccount")}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 text-[var(--zion-muted)]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg> {t("topQuickAccount")}
                 </Link>
                 <button role="menuitem" type="button" onClick={() => void signOut()} disabled={signingOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-200 hover:bg-red-500/15 disabled:opacity-50">
-                  <span aria-hidden="true" className="w-5 text-center">↪</span> {signingOut ? t("navSignOutLoading") : t("navSignOut")}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M21 4v16"/></svg> {signingOut ? t("navSignOutLoading") : t("navSignOut")}
                 </button>
               </div>
             </div>
