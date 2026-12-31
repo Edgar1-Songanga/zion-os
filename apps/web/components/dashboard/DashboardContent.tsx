@@ -12,8 +12,8 @@ export default function DashboardContent() {
   const { t, locale, ready } = useTranslation();
   const copy = (key: string) => t(key as Parameters<typeof t>[0]);
   return (
-    <div lang={locale} aria-busy={!ready} className="mx-auto max-w-[1440px] space-y-8 pb-10">
-      <section className="relative isolate overflow-hidden rounded-[30px] bg-[#07152B] px-6 py-8 text-white shadow-[0_24px_70px_rgba(7,21,43,0.16)] sm:px-10 sm:py-10 lg:px-14 lg:py-12">
+    <div lang={locale} aria-busy={!ready} className="zion-theme-content mx-auto max-w-[1440px] space-y-8 pb-10">
+      <section className="zion-theme-hero relative isolate overflow-hidden rounded-[30px] bg-[#07152B] px-6 py-8 text-white shadow-[0_24px_70px_rgba(7,21,43,0.16)] sm:px-10 sm:py-10 lg:px-14 lg:py-12">
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_82%_12%,rgba(200,162,74,0.16),transparent_34%),radial-gradient(ellipse_at_92%_90%,rgba(94,143,184,0.15),transparent_38%),linear-gradient(115deg,#07152B_0%,#102B49_58%,#0B1B31_100%)]" />
         <div aria-hidden="true" className="absolute -right-24 -top-28 h-80 w-80 rounded-full border border-[#E2C477]/15" />
         <div className="relative max-w-3xl">
@@ -35,7 +35,7 @@ export default function DashboardContent() {
           <p className="max-w-md text-sm leading-6 text-slate-500">{copy("dashNoRush")}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {destinations.map((item) => <Link key={item.href} href={item.href} className="group relative flex min-h-[190px] flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C1A3D] sm:p-6">
+          {destinations.map((item) => <Link key={item.href} href={item.href} className="zion-theme-card group relative flex min-h-[190px] flex-col overflow-hidden rounded-[24px] border border-slate-200/80 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[#D4AF37]/50 hover:shadow-[0_16px_36px_rgba(15,23,42,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0C1A3D] sm:p-6">
             <div className="flex items-center justify-between gap-3"><span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">{copy(item.eyebrow)}</span><span className="text-xs font-semibold tabular-nums text-[#B08B36]">{item.number}</span></div>
             <h3 className="mt-5 text-xl font-semibold tracking-tight text-[#0C1A3D]">{copy(item.title)}</h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">{copy(item.description)}</p>
