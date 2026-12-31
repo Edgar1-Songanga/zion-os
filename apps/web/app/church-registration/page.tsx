@@ -64,7 +64,7 @@ export default function ChurchRegistrationPage() {
           <>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight">Registar uma igreja</h1>
             <p className="mt-3 text-sm leading-6 text-slate-600">As contas pessoais são abertas a todos. Este formulário destina-se exclusivamente a igrejas. A hierarquia denominacional pode ser associada posteriormente por quem tenha autorização institucional.</p>
-            <form onSubmit={submit} className="mt-8 space-y-5">
+            <form className="zion-form mt-8 space-y-5" onSubmit={submit}>
               <label className="block">
                 <span className="text-sm font-medium">Nome da igreja</span>
                 <input required maxLength={160} value={name} onChange={(event) => { setName(event.target.value); if (!customSlug) setSlug(toSlug(event.target.value)); }} placeholder="Ex.: Igreja Adventista do Sétimo Dia — ..." className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-[#0C1A3D] focus:ring-4 focus:ring-slate-900/5" />
