@@ -61,14 +61,14 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
     <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 backdrop-blur-xl sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">Crescimento da plataforma</p>
-          <h2 className="mt-2 text-lg font-semibold text-white">Novos registos · últimos 14 dias</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Crescimento da plataforma" contentType="ui" /></p>
+          <h2 className="mt-2 text-lg font-semibold text-white"><LocalizedText text="Novos registos · últimos 14 dias" contentType="ui" /></h2>
         </div>
-        <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Dados reais</span>
+        <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-200"><LocalizedText text="Dados reais" contentType="ui" /></span>
       </div>
       {data.length ? (
         <div className="mt-6">
-          <svg viewBox="0 0 640 170" role="img" aria-label="Gráfico de novos registos nos últimos 14 dias" className="h-48 w-full overflow-visible">
+          <svg viewBox="0 0 640 170" role="img" aria-label="<LocalizedText text="Gráfico de novos registos nos últimos 14 dias" contentType="ui" />" className="h-48 w-full overflow-visible">
             {[30, 70, 110, 150].map((y) => <line key={y} x1="0" x2="640" y1={y} y2={y} stroke="rgba(148,163,184,.14)" strokeDasharray="4 7" />)}
             <path d={area} fill="url(#registration-fill)" />
             <path d={line} fill="none" stroke="#E8C66A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -80,7 +80,7 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
             <span>{new Intl.DateTimeFormat("pt-AO", { day: "2-digit", month: "short" }).format(new Date(data[data.length - 1].date))}</span>
           </div>
         </div>
-      ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">Ainda não existem registos suficientes para apresentar a evolução.</p>}
+      ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500"><LocalizedText text="Ainda não existem registos suficientes para apresentar a evolução." contentType="ui" /></p>}
     </section>
   );
 }
@@ -97,17 +97,17 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
             <div className="max-w-3xl">
               <p className="text-[10px] font-bold uppercase tracking-[.28em] text-amber-200">ZION OS · PLATFORM OPERATIONS</p>
               <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Control Centre</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">Centro de comando da plataforma. Acompanhe utilizadores, instituições, actividade e operações administrativas num único espaço.</p>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base"><LocalizedText text="Centro de comando da plataforma. Acompanhe utilizadores, instituições, actividade e operações administrativas num único espaço." contentType="ui" /></p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Super Admin</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> <LocalizedText text="Super Admin" contentType="ui" /></span>
               <a href="/admin" className="rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">Actualizar dados ↻</a>
             </div>
           </div>
           <div className="relative mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[.14em] text-slate-500">
-            <span>Ambiente de controlo global</span>
-            <span>{overview ? "Ligado à base de dados" : "Ligação de dados indisponível"}</span>
-            {overview?.generated_at ? <span>Actualizado {date(overview.generated_at)}</span> : null}
+            <span><LocalizedText text="Ambiente de controlo global" contentType="ui" /></span>
+            <span>{overview ? "<LocalizedText text="Ligado à base de dados" contentType="ui" />" : "<LocalizedText text="Ligação de dados indisponível" contentType="ui" />"}</span>
+            {overview?.generated_at ? <span><LocalizedText text="Actualizado" contentType="ui" /> {date(overview.generated_at)}</span> : null}
           </div>
         </header>
 
@@ -127,8 +127,8 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
           <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
             <RegistrationChart data={overview.registrations_by_day} />
             <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">Acesso rápido</p>
-              <h2 className="mt-2 text-lg font-semibold text-white">Operações administrativas</h2>
+              <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Acesso rápido" contentType="ui" /></p>
+              <h2 className="mt-2 text-lg font-semibold text-white"><LocalizedText text="Operações administrativas" contentType="ui" /></h2>
               <div className="mt-5 grid gap-2">
                 {[
                   ["Gestão de utilizadores", "/admin/users", "Consultar perfis, registos e estado de verificação"],
@@ -150,33 +150,33 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
         {overview ? (
           <div className="grid gap-4 xl:grid-cols-2">
             <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
-              <div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">Novas contas</p><h2 className="mt-2 text-lg font-semibold">Registos recentes</h2></div><span className="text-xs text-slate-500">{overview.recent_registrations.length} mais recentes</span></div>
+              <div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Novas contas" contentType="ui" /></p><h2 className="mt-2 text-lg font-semibold"><LocalizedText text="Registos recentes" contentType="ui" /></h2></div><span className="text-xs text-slate-500">{overview.recent_registrations.length} mais recentes</span></div>
               <div className="mt-4 divide-y divide-white/[.07]">
                 {overview.recent_registrations.length ? overview.recent_registrations.map((user) => (
                   <div key={user.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{user.display_name}</p><p className="mt-1 font-mono text-[10px] text-slate-500">{shortId(user.id)}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(user.created_at)}</time>
                   </div>
-                )) : <p className="py-6 text-sm text-slate-500">Ainda não existem contas registadas.</p>}
+                )) : <p className="py-6 text-sm text-slate-500"><LocalizedText text="Ainda não existem contas registadas." contentType="ui" /></p>}
               </div>
             </section>
             <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
-              <div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">Rastreabilidade</p><h2 className="mt-2 text-lg font-semibold">Actividade administrativa</h2></div><span className="text-xs text-slate-500">Audit log</span></div>
+              <div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Rastreabilidade" contentType="ui" /></p><h2 className="mt-2 text-lg font-semibold"><LocalizedText text="Actividade administrativa" contentType="ui" /></h2></div><span className="text-xs text-slate-500">Audit log</span></div>
               <div className="mt-4 divide-y divide-white/[.07]">
                 {overview.recent_activity.length ? overview.recent_activity.map((event) => (
                   <div key={event.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || "Operação"} · {event.actor_user_id ? shortId(event.actor_user_id) : "Sistema"}</p></div>
+                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || "<LocalizedText text="Operação" contentType="ui" />"} · {event.actor_user_id ? shortId(event.actor_user_id) : "<LocalizedText text="Sistema" contentType="ui" />"}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(event.created_at)}</time>
                   </div>
-                )) : <p className="py-6 text-sm text-slate-500">Ainda não existem operações no registo de auditoria.</p>}
+                )) : <p className="py-6 text-sm text-slate-500"><LocalizedText text="Ainda não existem operações no registo de auditoria." contentType="ui" /></p>}
               </div>
             </section>
           </div>
         ) : null}
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-[10px] text-slate-500">
-          <span>ZION OS · Controlo de plataforma</span>
-          <span>{overview?.source === "live_database" ? "Indicadores obtidos directamente da base de dados" : "Sem dados apresentados como reais enquanto a ligação não estiver validada"}</span>
+          <span><LocalizedText text="ZION OS · Controlo de plataforma" contentType="ui" /></span>
+          <span>{overview?.source === "live_database" ? "<LocalizedText text="Indicadores obtidos directamente da base de dados" contentType="ui" />" : "<LocalizedText text="Sem dados apresentados como reais enquanto a ligação não estiver validada" contentType="ui" />"}</span>
         </footer>
       </div>
     </main>
