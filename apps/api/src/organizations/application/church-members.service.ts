@@ -106,6 +106,7 @@ export class ChurchMembersService {
     this.assertUuid(organizationId, 'organizationId');
     const user = await this.identity.getCurrentUser(accessToken);
     const values = this.normalize(input, true);
+    this.requireBirthDateForNewMember(values.birth_date);
     if (typeof values.birth_date === 'string') {
       const candidates = await this.findIdentityCandidates(accessToken, organizationId, {
         first_name: String(values.first_name ?? ''),
@@ -151,6 +152,7 @@ export class ChurchMembersService {
     if (action === 'create' && (!values.first_name || !values.last_name)) {
       throw new BadRequestException('first_name and last_name are required.');
     }
+    if (action === 'create') this.requireBirthDateForNewMember(values.birth_date);
     if (action === 'create' && typeof values.birth_date === 'string') {
       const candidates = await this.findIdentityCandidates(accessToken, organizationId, {
         first_name: String(values.first_name ?? ''),
@@ -353,6 +355,21 @@ export class ChurchMembersService {
       }
     }
     return result;
+  }
+
+  private requireBirthDateForNewMember(value: unknown): asserts value is string {
+    if (typeof value !== 'string' || !this.isValidDate(value)) {
+      throw new BadRequestException('birth_date is required for new member records and must use YYYY-MM-DD.');
+    }
+    const today = new Date();
+    const todayIso = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('-');
+    if (value > todayIso) {
+      throw new BadRequestException('birth_date cannot be in the future.');
+    }
   }
 
   private escapePostgrestSearch(value: string): string {
