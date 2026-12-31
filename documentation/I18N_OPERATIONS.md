@@ -44,3 +44,16 @@ O endpoint batch usa uma única conclusão estruturada para até 50 itens, verif
 ## Conteúdo espiritual e sensível
 
 Uma revisão por falantes competentes é obrigatória antes de promover traduções africanas de menor disponibilidade de dados e textos de elevada sensibilidade espiritual, jurídica ou institucional. Não usar tradução automática para alterar o texto canónico das Escrituras, declarações doutrinárias ou políticas institucionais.
+
+## Explicit language scope for the four African catalogues
+
+The product language scope is:
+
+- `umb`: Umbundu.
+- `kmb`: Kimbundu.
+- `osh`: Oshiwambo. Do not relabel or silently replace this catalogue with Oshindonga.
+- `kj`: Oshikwanyama.
+
+Oshindonga is explicitly outside the requested scope. Oshiwambo must not be treated as a synonym for Oshindonga or Oshikwanyama, and the `osh` catalogue must not be populated by copying strings from either of those varieties. Where the intended Oshiwambo variety or an appropriate Angolan usage cannot be established from reliable sources and competent review, retain the Portuguese source-language fallback at runtime and mark the translation as pending; do not invent a translation or report it as linguistically complete.
+
+A catalogue reaching 536 keys is structural completeness only. Production linguistic approval requires review of the actual strings by competent speakers, including terminology, spelling, grammar, consistency, and UI context.
