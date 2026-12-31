@@ -359,3 +359,98 @@ A complete release must demonstrate:
 - Report totals and extracted fields reconcile with the confirmed submission.
 - Mobile accessibility, upload progress, empty/error/offline states and clear confirmation are tested.
 - No OCR result is treated as an approval or final fact before human confirmation.
+
+
+## 17. RESA-to-ZION member service directory and departmental service portals
+
+This requirement establishes a member-facing institutional service layer inside RESA. A church member must not need an institutional officer account, nor must they know the internal ZION administration structure, to request ordinary church services. RESA is the member's accessible front door; ZION remains the authoritative institutional workflow and record system.
+
+### 17.1 Discoverable institutional directory
+
+- RESA must expose a clearly discoverable **Church & Departments** directory, scoped to the member's selected/verified local church and its public institutional structure.
+- The directory presents the church administration/secretariat and its departments as persistent, identifiable institutional pages, not temporary chat threads or hidden admin screens.
+- Department pages may include Secretariat, Sabbath School, Youth Ministry, Personal Ministries, Family, Communication, Stewardship and other departments enabled for that church and denomination.
+- Youth Ministry may expose its authorized clubs and programmes (for example, Pathfinder, Adventurer and other locally configured clubs) as child pages or service sections.
+- Each page has a consistent institutional identity: department name, church, purpose, public contact channel, responsible office/leader where publication is authorized, service catalogue, announcements, opening/response expectations and a clear request action.
+- Pages are visible according to publication status and privacy rules. A department that has not been configured or published must not appear as if it is staffed or operational. Do not fabricate leaders, contact details, schedules or services.
+- The member can browse these pages without receiving the department's internal management permissions. Public visibility and operational access are separate permission classes.
+
+### 17.2 Service catalogue and member requests
+
+A member entering a department page sees only the services that department has enabled. Secretariat services may include, subject to church policy and approved templates:
+- request a letter of recommendation;
+- request a transfer of membership / membership transfer documentation;
+- request a membership confirmation or other authorized certificate;
+- request baptism information or initiate a baptism preparation request;
+- request a Bible study or pastoral contact;
+- request correction of their own member information, where identity verification and policy allow;
+- ask a question or request an appointment.
+
+Other departments can publish their own relevant services. For example, Sabbath School may expose class/programme information and participation requests; Youth Ministry may expose club enrolment or programme enquiries; Personal Ministries may expose Bible-study and outreach requests. Service availability is configured by authorized church administrators and department owners, not hardcoded as universally available.
+
+Every service has a defined intake form, required information, eligibility rules, attachments if needed, receiving office, workflow, expected response guidance and privacy classification. Keep forms short and mobile-first. Collect only information required to process the request.
+
+### 17.3 Request journey and persistent status
+
+- A member can start a request from the relevant RESA department page or from the RESA assistant. Both entry points must call the same canonical ZION service-request workflow and create the same type of record; they must not create parallel queues.
+- Before submission, show the church and department receiving the request, the service selected, required information and any applicable policy notice.
+- On submission, create a unique request reference and show confirmation.
+- The member can return to a persistent **My Requests** area in RESA to see status, timeline, messages, missing information, requested corrections and final outcome.
+- Supported lifecycle states should be configurable by service, with a sensible baseline such as DRAFT, SUBMITTED, RECEIVED, IN_REVIEW, NEEDS_INFORMATION, APPROVED, READY_FOR_COLLECTION, COMPLETED, DECLINED and CANCELLED. Do not imply approval merely because a request was received.
+- Notify the member when a meaningful status change or response occurs, using enabled channels and consent/preferences. Avoid exposing sensitive request details in push or email previews.
+- Staff can ask for additional information through the request thread. Member replies and attachments remain linked to the same request and audit history.
+- If the member is not authenticated, they must sign in or create a RESA account before submitting a personal request. Public service information can remain browseable without login where the church permits.
+
+### 17.4 Independent identities and verified membership
+
+- RESA and ZION remain separate authentication identities and security contexts. The member uses their RESA account to access the public/member experience; authorized staff use their ZION institutional account for internal processing.
+- To access personal membership services, the member must complete an explicit, secure association between their RESA identity and the relevant church membership record / institutional identity. This association requires an approved verification process; matching names, phone numbers or photos alone is insufficient.
+- The member may browse public department pages and submit general enquiries without claiming a verified membership record. Requests requiring member-specific records, transfer processing or certificates must be held for identity/membership verification before staff disclose or modify records.
+- A consented identity association must be revocable where policy and legal retention obligations permit. Revocation must stop future cross-system access without deleting institutional records that the church is required to retain.
+- Do not expose the member's private RESA posts, messages, social graph or unrelated profile activity to ZION staff as a side effect of this integration.
+
+### 17.5 Staff workspace and least-privilege processing
+
+- Requests enter the correct ZION church/department queue based on the published service configuration and selected church, not on a client-supplied arbitrary destination.
+- Secretariat staff see only requests assigned to the secretariat and the minimum member information required for the task.
+- Department leaders see only their department's requests and permitted fields. They do not gain access to secretariat membership records or other departments' requests.
+- The pastor's appointment and delegated permission model in Section 15 governs church-level grants. A pastor or secretary does not automatically gain finance, HR, safeguarding, counselling or other sensitive access through request handling.
+- A service may require approval by a pastor, clerk/secretary, Mission or other competent authority. The workflow must encode the actual authority matrix for that service; staff must not approve requests outside their delegated scope.
+- All views of restricted records, assignments, messages, decisions, document generation, downloads and status changes must be auditable.
+- Staff must not be able to search all RESA users or inspect unrelated personal activity through the request console.
+
+### 17.6 Document generation and controlled release
+
+- For approved services such as recommendation letters or membership documents, ZION generates the document from approved templates and verified source records.
+- Generated documents carry a unique reference, issuer, issue date, relevant verification mechanism and audit trail. Where policy requires a signature or external approval, the document remains pending until that step is completed.
+- A request for a letter is not itself authorization to issue one. Staff must verify identity, membership standing, purpose and required approvals according to church policy.
+- Transfer requests must follow the church's defined receiving/sending organization workflow and must never silently change membership status or move a member based solely on a RESA request.
+- Documents are released only to the verified requester or another explicitly authorized recipient through a protected download/delivery path. Avoid public URLs and guessable identifiers.
+
+### 17.7 Uniformity and persistence across RESA and ZION
+
+- Use one shared service catalogue model, one canonical request ID, one workflow engine and one audit history across the RESA member page, RESA assistant and ZION staff workspace.
+- Department pages share a consistent design system and navigation pattern while allowing department-specific content and service configuration.
+- Service definitions, visibility, receiving organization, assigned department, responsible roles, required fields, document templates, approval rules and notification settings are persisted in the database and managed through authorized ZION configuration—not hardcoded only in the frontend.
+- The UI must reflect server state after refresh, sign-in on another device and staff reassignment. Drafts and submitted requests must not disappear because a page is closed or a device changes.
+- Enforce idempotent submission, duplicate-request warnings where appropriate, safe retries, attachment validation, rate limiting and abuse protection.
+- Keep a versioned service configuration snapshot on each request so later changes to a catalogue do not rewrite the historical meaning or routing of existing requests.
+
+### 17.8 Acceptance and security tests
+
+A complete release must prove:
+- A RESA member can discover and open published department pages for their church without receiving ZION staff permissions.
+- A member can submit an enabled service request from a department page and from the assistant, with both paths reaching the same canonical workflow.
+- The member can view only their own requests and permitted public service information.
+- A member cannot view another member's requests, documents, membership details or staff notes by changing an ID or URL.
+- An unverified RESA user cannot obtain membership-specific information or documents.
+- Secretariat, pastor and department staff see only requests within their active organization, department, appointment and delegated permissions.
+- Cross-church, cross-department and cross-role access attempts are denied at API and database layers.
+- Service configuration, workflow transitions, document issuance and access to restricted information are audited.
+- Requests, attachments, messages and status survive refresh, logout/login and device changes.
+- The same request cannot be duplicated by retries or by submitting from both the assistant and department page.
+- All published service pages and request journeys are responsive, accessible, localized and usable on low-bandwidth mobile connections.
+
+### 17.9 Product outcome
+
+RESA becomes the simple, welcoming member-facing front door to church services. ZION becomes the controlled institutional operating system that receives, verifies, routes, processes and audits those requests. Members can approach the Secretariat or a department directly, while church officers retain clear boundaries, proper authority and a persistent record of every action.
