@@ -312,6 +312,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
 
     if (!missing.length) {
       warmedLocales.current.add(locale);
+      setDynamicTranslationUnavailable(false);
       return;
     }
 
@@ -374,7 +375,10 @@ export function TranslationProvider({ children, countryCode }: { children: React
       }
     })();
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+      warmedLocales.current.delete(locale);
+    };
   }, [locale, ready, authRevision]);
 
   const setLocale = useCallback((next: ZionLocale) => {
