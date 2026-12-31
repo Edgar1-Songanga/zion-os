@@ -111,7 +111,7 @@ export default function DepartmentsGrid() {
         </label>}
       </div>
 
-      {organizations.length > 0 && <form className="zion-theme-card mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2" onSubmit={createUnit}>
+      {organizations.length > 0 && <form className="zion-form zion-theme-card mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2" onSubmit={createUnit}>
         <label className="grid gap-1 text-xs font-semibold text-slate-600">Nome
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required placeholder="Nome do departamento" className={inputClass} />
         </label>
