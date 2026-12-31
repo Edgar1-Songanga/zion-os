@@ -29,7 +29,7 @@ export default function AnalyticsPage() {
   const maxEventCount = Math.max(1, ...events.map(([, count]) => count));
 
   return (
-    <main className="zion-page min-h-screen bg-[#F4F6F9] px-4 py-6 text-[#0C1A3D] sm:px-8 sm:py-9">
+    <main className="zion-page zion-theme-content min-h-screen bg-[var(--zion-canvas)] px-4 py-6 text-[var(--zion-text)] sm:px-8 sm:py-9">
       <div className="mx-auto max-w-6xl space-y-7">
         <header className="relative isolate overflow-hidden rounded-[26px] border border-[#183A58] bg-[#071E35] px-6 py-8 text-white shadow-[0_22px_58px_rgba(7,30,53,0.16)] sm:px-10 sm:py-10">
           <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/10" />
