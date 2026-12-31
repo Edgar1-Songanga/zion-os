@@ -163,7 +163,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
     ] },
   ]);
 
-  const nested = new Set(["/settings"]);"/admin", "/church-administration", "/secretariat", "/finance", "/hr", "/payroll", "/reports", "/ministry", "/youth", "/stewardship", "/resa", "/sabbath-school"]);
+  const nested = new Set(["/settings", "/admin", "/church-administration", "/secretariat", "/finance", "/hr", "/payroll", "/reports", "/ministry", "/youth", "/stewardship", "/resa", "/sabbath-school"]);
   return (
     <>
       {mobileOpen && !isDesktop && <button type="button" aria-label="Fechar navegação" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-[2px] md:hidden" />}
