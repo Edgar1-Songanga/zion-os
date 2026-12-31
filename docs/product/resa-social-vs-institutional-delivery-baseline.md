@@ -87,3 +87,15 @@ Read-only inspection was performed against the connected ZION Supabase productio
 - Production currently has the existing RESA social profiles and ZION organization membership records, but these do not establish a verified RESA-to-church-member-record link.
 
 **Next safe action:** inspect migration ledger completeness, current RLS policies and transfer tables/functions; then prepare a tested migration sequence for the missing identity foundation. No production DDL was executed in this audit.
+
+
+### Additional production findings — membership and transfer integrity
+
+- Production RLS on church_member_records is scoped through private.has_org_permission for church.members.read / church.members.manage. There is no self-service member-record read policy for RESA users. Preserve this boundary.
+- organization_memberships currently supports a user's own membership request in PENDING state with the member role, and administrative membership management. This is an institutional access/role relationship; it is not a verified link to a specific church_member_records row and must not be repurposed as one.
+- Production church_member_transfers and its status/history triggers exist.
+- The production apply_church_member_transfer_acceptance() function inspected from pg_proc only changes the origin church_member_records row to TRANSFERRED. It does not create a destination membership record or preserve a shared global person_identity_id.
+- The repository migration 20261110160000_global_member_identity_transfer_integrity.sql describes a materially stronger transfer implementation (global person identity, destination record creation and atomic origin status change), but that migration is absent from the production migration ledger queried during this audit and its expected table/column are absent.
+- Therefore, do not rely on the repository's stronger transfer semantics as deployed behavior. The migration gap affects both member identity and transfer integrity and must be reconciled as a single dependency, with duplicate/conflict, rollback and historical data tests before production application.
+- Production RLS policy definitions for church_member_records were inspected and are organization-permission scoped. No policy should be weakened to make the RESA self-service portal work; use a dedicated, verified, purpose-limited association endpoint/function.
+
