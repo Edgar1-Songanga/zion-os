@@ -36,23 +36,30 @@ export default function AccountPage() {
 
   const loadMfa = async () => {
     setMfaLoading(true);
-    const supabase = createClient();
-    const { data, error: factorError } = await supabase.auth.mfa.listFactors();
-    if (factorError) {
-      setError(factorError.message);
+    try {
+      const supabase = createClient();
+      const { data, error: factorError } = await supabase.auth.mfa.listFactors();
+      if (factorError) {
+        setError(factorError.message);
+        return;
+      }
+      const verified = (data.totp ?? []).find((factor) => factor.status === "verified") as TotpFactor | undefined;
+      setMfaFactor(verified ?? null);
+    } catch {
+      setError("Não foi possível verificar a autenticação de dois fatores. Verifique a ligação e tente novamente.");
+    } finally {
       setMfaLoading(false);
-      return;
     }
-    const verified = (data.totp ?? []).find((factor) => factor.status === "verified") as TotpFactor | undefined;
-    setMfaFactor(verified ?? null);
-    setMfaLoading(false);
   };
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data, error: userError }) => {
+    void supabase.auth.getUser().then(({ data, error: userError }) => {
       if (userError) setError(userError.message);
       else setEmail(data.user?.email ?? "");
+    }).catch(() => {
+      setError("Não foi possível carregar os dados da conta. Verifique a ligação e atualize a página.");
+    }).finally(() => {
       setLoading(false);
     });
     void loadMfa();
@@ -120,85 +127,112 @@ export default function AccountPage() {
     setError(""); setMessage("");
     if (!window.confirm("Encerrar todas as outras sessões desta conta? O dispositivo atual permanecerá ligado.")) return;
     setMfaBusy(true);
-    const supabase = createClient();
-    const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
-    if (signOutError) setError(signOutError.message);
-    else setMessage("Todas as outras sessões foram encerradas. Este dispositivo permanece ligado.");
-    setMfaBusy(false);
+    try {
+      const supabase = createClient();
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+      if (signOutError) setError(signOutError.message);
+      else setMessage("Todas as outras sessões foram encerradas. Este dispositivo permanece ligado.");
+    } catch {
+      setError("Não foi possível encerrar as outras sessões. Verifique a ligação e tente novamente.");
+    } finally {
+      setMfaBusy(false);
+    }
   }
 
   async function signOutEverywhere() {
     setError(""); setMessage("");
     if (!window.confirm("Encerrar todas as sessões, incluindo este dispositivo? Será necessário entrar novamente.")) return;
     setMfaBusy(true);
-    const supabase = createClient();
-    const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
-    if (signOutError) {
-      setError(signOutError.message);
+    try {
+      const supabase = createClient();
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+      if (signOutError) {
+        setError(signOutError.message);
+        return;
+      }
+      window.location.replace("/auth/sign-in");
+    } catch {
+      setError("Não foi possível encerrar todas as sessões. Verifique a ligação e tente novamente.");
+    } finally {
       setMfaBusy(false);
-      return;
     }
-    window.location.replace("/auth/sign-in");
   }
 
   async function beginMfaEnrollment() {
     setError(""); setMessage(""); setMfaBusy(true);
-    const supabase = createClient();
-    const { data, error: enrollError } = await supabase.auth.mfa.enroll({
-      factorType: "totp",
-      friendlyName: "ZION OS Authenticator",
-    });
-    if (enrollError) {
-      setError(enrollError.message);
+    try {
+      const supabase = createClient();
+      const { data, error: enrollError } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "ZION OS Authenticator",
+      });
+      if (enrollError) {
+        setError(enrollError.message);
+        return;
+      }
+      setMfaQr(data.totp?.qr_code ?? "");
+      setMfaSecret(data.totp?.secret ?? "");
+      setMfaFactor({ id: data.id, friendly_name: data.friendly_name, status: "unverified" });
+      setMfaCode("");
+    } catch {
+      setError("Não foi possível iniciar a configuração do autenticador. Verifique a ligação e tente novamente.");
+    } finally {
       setMfaBusy(false);
-      return;
     }
-    setMfaQr(data.totp?.qr_code ?? "");
-    setMfaSecret(data.totp?.secret ?? "");
-    setMfaFactor({ id: data.id, friendly_name: data.friendly_name, status: "unverified" });
-    setMfaCode("");
-    setMfaBusy(false);
   }
 
   async function verifyMfaEnrollment() {
     if (!mfaFactor || !mfaCode.trim()) return;
     setError(""); setMessage(""); setMfaBusy(true);
-    const supabase = createClient();
-    const challenge = await supabase.auth.mfa.challenge({ factorId: mfaFactor.id });
-    if (challenge.error) {
-      setError(challenge.error.message);
+    try {
+      const supabase = createClient();
+      const challenge = await supabase.auth.mfa.challenge({ factorId: mfaFactor.id });
+      if (challenge.error) {
+        setError(challenge.error.message);
+        return;
+      }
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: mfaFactor.id,
+        challengeId: challenge.data.id,
+        code: mfaCode.trim(),
+      });
+      if (verifyError) {
+        setError(verifyError.message);
+        return;
+      }
+      setMfaQr(""); setMfaSecret(""); setMfaCode("");
+      setMessage("Autenticação de dois fatores ativada com sucesso.");
+      await loadMfa();
+    } catch {
+      setError("Não foi possível confirmar o autenticador. Verifique o código e a ligação e tente novamente.");
+    } finally {
       setMfaBusy(false);
-      return;
     }
-    const { error: verifyError } = await supabase.auth.mfa.verify({
-      factorId: mfaFactor.id,
-      challengeId: challenge.data.id,
-      code: mfaCode.trim(),
-    });
-    if (verifyError) {
-      setError(verifyError.message);
-      setMfaBusy(false);
-      return;
-    }
-    setMfaQr(""); setMfaSecret(""); setMfaCode("");
-    setMessage("Autenticação de dois fatores ativada com sucesso.");
-    await loadMfa();
-    setMfaBusy(false);
   }
 
   async function disableMfa() {
     if (!mfaFactor) return;
     if (!window.confirm("Desativar a autenticação de dois fatores nesta conta?")) return;
     setError(""); setMessage(""); setMfaBusy(true);
-    const supabase = createClient();
-    const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id });
-    if (unenrollError) setError(unenrollError.message);
-    else {
-      await supabase.auth.refreshSession();
+    try {
+      const supabase = createClient();
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id });
+      if (unenrollError) {
+        setError(unenrollError.message);
+        return;
+      }
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) {
+        setError("O fator foi desativado, mas a sessão não pôde ser atualizada. Volte a entrar na conta.");
+        return;
+      }
       setMessage("Autenticação de dois fatores desativada.");
       setMfaFactor(null);
+    } catch {
+      setError("Não foi possível desativar a autenticação de dois fatores. Verifique a ligação e tente novamente.");
+    } finally {
+      setMfaBusy(false);
     }
-    setMfaBusy(false);
   }
 
   if (loading) {
