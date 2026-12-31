@@ -451,3 +451,18 @@ html[data-zion-theme] .zion-theme-content [class*="bg-amber-50"] {
   border-color:var(--zion-border)!important;
   color:var(--zion-text)!important;
 }
+
+html[data-zion-theme] .zion-theme-hero [class*="text-[#F7F5EF]"],
+html[data-zion-theme] .zion-theme-hero [class*="text-[#E8E2D4]"] { color:var(--zion-text)!important; }
+html[data-zion-theme] .zion-theme-hero [class*="text-[#E5CB88]"],
+html[data-zion-theme] .zion-theme-hero [class*="text-[#E2C477]"] { color:var(--zion-accent)!important; }
+html[data-zion-theme] .zion-theme-hero [class*="bg-white/"] { background-color:color-mix(in srgb,var(--zion-surface) 88%,transparent)!important; }
+html[data-zion-theme] .zion-theme-card input,
+html[data-zion-theme] .zion-theme-card textarea,
+html[data-zion-theme] .zion-theme-card select {
+ color:var(--zion-text)!important;
+ background-color:var(--zion-surface-raised)!important;
+ border-color:var(--zion-border)!important;
+}
+html[data-zion-theme] .zion-theme-card input::placeholder,
+html[data-zion-theme] .zion-theme-card textarea::placeholder { color:var(--zion-muted)!important; }
