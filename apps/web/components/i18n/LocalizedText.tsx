@@ -9,7 +9,7 @@ type Props = {
   className?: string;
 };
 
-export function LocalizedText({ text, contentType = "dynamic", className }: Props) {
+export function LocalizedText({ text, contentType = "ui", className }: Props) {
   const { locale, translateText } = useTranslation();
   const [value, setValue] = useState(text);
 
