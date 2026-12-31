@@ -45,9 +45,9 @@ export default function PlatformUsersManager({ users, error }: { users: Platform
   }, [users, search, status]);
 
   return (
-    <main className="min-h-full bg-[#080D18] px-4 py-6 text-white sm:px-7 lg:px-9">
+    <main className="zion-theme-content min-h-full bg-[#080D18] px-4 py-6 text-white sm:px-7 lg:px-9">
       <div className="mx-auto max-w-[1400px] space-y-6">
-        <header className="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.2),transparent_34%),linear-gradient(120deg,#111C30,#0A1020)] p-6 sm:p-8">
+        <header className="zion-theme-hero rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.2),transparent_34%),linear-gradient(120deg,#111C30,#0A1020)] p-6 sm:p-8">
           <p className="text-[10px] font-bold uppercase tracking-[.25em] text-amber-200">ZION OS · PLATFORM IDENTITY</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><LocalizedText text="Utilizadores da plataforma" contentType="ui" /></h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300"><LocalizedText text="Consulta os perfis registados, acompanha o estado de verificação e encaminha operações de segurança para os fluxos administrativos existentes." contentType="ui" /></p>
@@ -59,7 +59,7 @@ export default function PlatformUsersManager({ users, error }: { users: Platform
 
         {error ? <div role="alert" className="rounded-2xl border border-amber-300/20 bg-amber-300/[.07] p-4 text-sm leading-6 text-amber-100">{error}</div> : null}
 
-        <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
+        <section className="zion-theme-card rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Directório global" contentType="ui" /></p><h2 className="mt-2 text-xl font-semibold">Perfis registados <span className="ml-2 text-sm font-normal text-slate-500">{users ? users.length : "—"}</span></h2></div>
             <div className="flex flex-wrap gap-2">
