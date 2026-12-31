@@ -5,7 +5,7 @@ export const revalidate = 0;
 
 export default function ResaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#090B10] text-[#F2F0EA]">
+    <div className="min-h-screen bg-[var(--zion-canvas)] text-[var(--zion-text)]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-40 top-24 h-[28rem] w-[28rem] rounded-full bg-[#7894B5]/[0.07] blur-3xl" />
         <div className="absolute right-[-10rem] top-[32rem] h-[30rem] w-[30rem] rounded-full bg-[#D6B66B]/[0.08] blur-3xl" />
