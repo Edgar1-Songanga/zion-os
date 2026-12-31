@@ -106,7 +106,7 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
   if (!data || !profile) return <main className="mx-auto max-w-4xl p-4 sm:p-8"><div role="alert" className="rounded-3xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold text-slate-900">{t("profileUnavailable")}</h1><p className="mt-2 text-sm text-slate-600">{error || t("profileUnavailableDesc")}</p><Link href="/resa" className="mt-5 inline-flex rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white">{t("profileBackResa")}</Link></div></main>;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 p-3 pb-12 sm:p-6">
+    <main className="zion-theme-profile mx-auto max-w-6xl space-y-5 p-3 pb-12 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <Link href="/resa" className="text-sm font-semibold text-slate-500 transition hover:text-[#0C1A3D]">← Voltar ao RESA</Link>
         {profile.is_owner && <div className="flex flex-wrap items-center gap-3"><Link href="/resa/blocked" className="text-xs font-semibold text-slate-500 hover:text-[#0C1A3D]">Bloqueadas</Link><Link href="/resa/muted" className="text-xs font-semibold text-slate-500 hover:text-[#0C1A3D]">Silenciadas</Link><Link href="/profile" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0C1A3D] hover:bg-slate-50">Editar identidade ↗</Link></div>}
