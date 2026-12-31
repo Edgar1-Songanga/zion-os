@@ -176,5 +176,6 @@
   "navPermissionsHint": "Navigation only shows the areas available to your role.",
   "navSignOutError": "Could not sign out. Please try again.",
   "topOpenNav": "kujikula",
-  "topSearch": "kusota"
+  "topSearch": "kusota",
+  "feedSend": "kutuma"
 }
