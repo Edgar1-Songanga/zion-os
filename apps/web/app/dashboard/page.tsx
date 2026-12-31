@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import DashboardContent from "@/components/dashboard/DashboardContent";
+import WorkAreaPanel from "@/components/dashboard/WorkAreaPanel";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -109,39 +110,7 @@ export default async function Dashboard() {
 
   return (
     <DashboardExperience>
-      <section className="mx-auto mb-8 w-full max-w-7xl px-4 pt-6 sm:px-8" aria-labelledby="work-area-title">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">ZION OS · Acesso por função</p>
-              <h1 id="work-area-title" className="mt-2 text-2xl font-semibold text-slate-900 sm:text-3xl">A tua área de trabalho</h1>
-              <p className="mt-2 text-sm text-slate-600">As áreas apresentadas dependem das funções e permissões atribuídas à tua conta.</p>
-            </div>
-            <span className="text-xs text-slate-500">{uniqueAreas.length} área(s) disponível(eis)</span>
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {uniqueAreas.map((area) => {
-              const pending = area.title.includes("verificação pendente");
-              return pending ? (
-                <div key={area.href} className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                  <h2 className="font-semibold text-amber-950">{area.title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-amber-900">{area.description}</p>
-                </div>
-              ) : (
-                <Link key={area.href} href={area.href} className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:-translate-y-0.5 hover:border-[#C8A24A] hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-semibold text-slate-900">{area.title}</h2>
-                    <span aria-hidden="true" className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#0B2D4D]">→</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{area.description}</p>
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-[#0B2D4D]">Abrir área</p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <WorkAreaPanel areas={uniqueAreas} />
       {hasExecutiveOverview && <DashboardContent />}
     </DashboardExperience>
   );
