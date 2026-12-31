@@ -12,14 +12,22 @@ export class DevotionService {
 
   async complete(token: string, input: Omit<DevotionEntry, "id" | "completedAt">): Promise<DevotionEntry> {
     if (!token) throw new UnauthorizedException("Authentication is required.");
-    if (!input?.userId || !input.title?.trim() || !input.reflection?.trim()) {
-      throw new BadRequestException("A completed devotion requires user, title and reflection.");
+
+    const title = typeof input?.title === "string" ? input.title.trim() : "";
+    const reflection = typeof input?.reflection === "string" ? input.reflection.trim() : "";
+    const prayer = typeof input?.prayer === "string" ? input.prayer.trim() : "";
+    const references = input?.scriptureReferences;
+
+    if (!input?.userId || title.length < 2 || title.length > 200
+      || reflection.length < 2 || reflection.length > 10000
+      || prayer.length > 5000
+      || !Array.isArray(references) || references.length < 1 || references.length > 30
+      || references.some((reference) => typeof reference !== "string" || reference.trim().length > 120)) {
+      throw new BadRequestException("Invalid devotion. Check the title, scripture references, reflection and prayer limits.");
     }
 
     const scriptureReferences = [...new Set(
-      (input.scriptureReferences ?? [])
-        .map((reference) => reference.trim())
-        .filter(Boolean),
+      references.map((reference) => reference.trim()).filter(Boolean),
     )];
 
     if (!scriptureReferences.length) {
@@ -29,10 +37,10 @@ export class DevotionService {
     const entry: DevotionEntry = {
       ...input,
       id: crypto.randomUUID(),
-      title: input.title.trim(),
-      reflection: input.reflection.trim(),
+      title,
+      reflection,
       scriptureReferences,
-      prayer: input.prayer?.trim() || undefined,
+      prayer: prayer || undefined,
       completedAt: new Date().toISOString(),
     };
 
