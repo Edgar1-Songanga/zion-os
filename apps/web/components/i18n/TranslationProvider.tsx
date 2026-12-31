@@ -152,6 +152,8 @@ const sourceStrings = {
   liked: "Gostou",
   like: "Gostar",
   saving: "A guardar…",
+  loading: "A carregar…",
+  resetting: "A repor…",
   save: "Guardar",
   reposting: "A republicar…",
   repost: "Republicar",
