@@ -79,6 +79,46 @@ describe("SpiritualAiService", () => {
     expect(ai.generate.mock.calls[0][0].systemContext).toContain("instead of forcing a Bible study");
   });
 
+  it("routes questions about God's existence and human suffering through the Bible and Adventist theology", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+
+    await service.enhance({ prompt: "Deus existe, se sim porquê as pessoas sofrem?" });
+
+    const context = ai.generate.mock.calls[0][0].systemContext;
+    expect(context).toContain("REQUEST ROUTING: theodicy");
+    expect(context).toContain("THEODICY AND EXISTENCE OF GOD ROUTE");
+    expect(context).toContain("the Bible is the primary authority");
+    expect(context).toContain("Seventh-day Adventist Church");
+    expect(context).toContain("never minimize grief or blame victims");
+  });
+
+  it("resolves short theological follow-ups from recent conversation history", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+
+    await service.enhance({
+      prompt: "Então queres dizer que não existe?",
+      systemContext: "RECENT CONVERSATION HISTORY:\\nUSER: Deus existe, se sim porquê as pessoas sofrem?\\nASSISTANT: A Bíblia apresenta Deus como real e amoroso.",
+    });
+
+    const context = ai.generate.mock.calls[0][0].systemContext;
+    expect(context).toContain("REQUEST ROUTING: conversational_follow_up");
+    expect(context).toContain("CONTEXTUAL FOLLOW-UP RESOLUTION");
+  });
+
+  it("requires a consistent gender-neutral ALPHA voice in Portuguese", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+
+    await service.enhance({ prompt: "Gostei de ti." });
+
+    const context = ai.generate.mock.calls[0][0].systemContext;
+    expect(context).toContain("VOICE AND SELF-REFERENCE");
+    expect(context).toContain("gender-neutral Portuguese");
+    expect(context).toContain("Agradeço o comentário");
+  });
+
   it("routes Adventist belief questions to a distinct doctrine policy", async () => {
     const ai = makeAi();
     const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
