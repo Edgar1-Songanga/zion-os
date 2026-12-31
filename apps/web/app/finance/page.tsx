@@ -95,7 +95,7 @@ export default function Finance() {
     {error&&<div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     {notice&&<div aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
     <div className="mb-6 grid gap-5 lg:grid-cols-2">
-      <form onSubmit={createAccount} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createAccount}>
         <h2 className="font-semibold text-slate-900">{t("financeAddAccount")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("financePermission")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -107,7 +107,7 @@ export default function Finance() {
         <button disabled={!organizationId || !code.trim() || !accountName.trim() || busy} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? t("saving") : t("financeCreateAccount")}</button>
       </form>
 
-      <form onSubmit={createJournal} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createJournal}>
         <h2 className="font-semibold text-slate-900">{t("financeBalancedEntry")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("financeBalancedDescription")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
