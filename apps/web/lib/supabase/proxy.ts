@@ -58,7 +58,8 @@ export async function updateSession(request: NextRequest) {
     url.searchParams.set("next", `${pathname}${search}`);
     return redirectWithCookies(url, response);
   }
-  if (isAuthenticated && (pathname === "/auth/sign-in" || pathname === "/auth/sign-up")) {
+  const forceInteractiveSignIn = pathname === "/auth/sign-in" && request.nextUrl.searchParams.get("force") === "1";
+  if (isAuthenticated && !forceInteractiveSignIn && (pathname === "/auth/sign-in" || pathname === "/auth/sign-up")) {
     const requestedNext = request.nextUrl.searchParams.get("next");
     let destination = new URL("/dashboard", request.nextUrl.origin);
     if (requestedNext) {
