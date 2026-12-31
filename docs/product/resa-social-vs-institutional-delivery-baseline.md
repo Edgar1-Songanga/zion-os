@@ -72,3 +72,18 @@ Only after the data model and authorization boundary are verified should we add 
 ## 5. Release honesty
 
 A specification, migration file, UI mock-up or successful TypeScript build is not proof of a working feature. Each block needs persistent database state, backend enforcement, member/staff UI, tests, operational monitoring and production smoke evidence. Report code, migration, CI and deployment status separately.
+
+
+## 6. Production database verification — 2026-12-31
+
+Read-only inspection was performed against the connected ZION Supabase production project.
+
+- public.profiles, public.church_member_records, public.organization_memberships, public.resa_live_sessions and public.resa_institutional_publications exist.
+- public.zion_person_identities does not exist in the inspected production schema (to_regclass returned NULL).
+- public.church_member_records.person_identity_id is absent in the inspected production schema.
+- The migration files in the repository that define the global person identity and candidate-discovery audit were not found in the queried supabase_migrations.schema_migrations records.
+- Therefore, the repository contains a planned/committed identity foundation that is not reflected in the inspected production database. Do not build the RESA association flow on the assumption that it is already deployed.
+- This discrepancy is a release-blocking dependency for Block 1. First reconcile migration history, pending migrations, existing member records and transfer dependencies. Do not apply the identity migration blindly: it backfills identities and changes transfer semantics and must be tested against a production-equivalent snapshot.
+- Production currently has the existing RESA social profiles and ZION organization membership records, but these do not establish a verified RESA-to-church-member-record link.
+
+**Next safe action:** inspect migration ledger completeness, current RLS policies and transfer tables/functions; then prepare a tested migration sequence for the missing identity foundation. No production DDL was executed in this audit.
