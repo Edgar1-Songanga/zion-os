@@ -19,31 +19,31 @@ const administrationAreas = [
 
 export default function AdminExperience() {
   return (
-    <main className="min-h-screen bg-slate-100 p-4 sm:p-8">
-      <div className="mx-auto max-w-7xl space-y-7">
+    <main className="zion-page min-h-screen bg-[#F4F6F9] px-4 py-5 sm:px-7 sm:py-8">
+      <div className="mx-auto max-w-[1440px] space-y-7">
         <AdministrationHero />
 
-        <section aria-labelledby="administration-areas-title" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <div className="mb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Centro de gestão</p>
-            <h2 id="administration-areas-title" className="mt-2 text-2xl font-semibold text-slate-900">Administração</h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+        <section aria-labelledby="administration-areas-title" className="zion-panel p-5 sm:p-7">
+          <div className="mb-6 flex flex-col gap-2 border-b border-slate-100 pb-5">
+            <p className="zion-eyebrow">Centro de gestão</p>
+            <h2 id="administration-areas-title" className="text-2xl font-semibold tracking-tight text-slate-950">Administração</h2>
+            <p className="max-w-3xl text-sm leading-6 text-slate-600">
               Aceda aos departamentos da organização a partir de um único lugar. Cada área mantém o seu próprio ecrã e permissões; este painel centraliza a navegação sem duplicar os módulos.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {administrationAreas.map((area) => (
               <Link
                 key={area.href}
                 href={area.href}
-                className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                className="group flex min-h-[168px] flex-col rounded-[18px] border border-slate-200 bg-white p-5 shadow-[0_3px_14px_rgba(9,27,47,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(9,27,47,0.085)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315F86] focus-visible:ring-offset-2"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-base font-semibold text-slate-900">{area.title}</h3>
-                  <span className="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">{area.tag}</span>
+                  <h3 className="text-sm font-semibold leading-6 text-slate-900">{area.title}</h3>
+                  <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-500">{area.tag}</span>
                 </div>
-                <p className="mt-3 min-h-12 text-sm leading-6 text-slate-600">{area.description}</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#0B2D4D]">
+                <p className="mt-3 text-sm leading-6 text-slate-600">{area.description}</p>
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-bold text-[#0B2D4D]">
                   Abrir área <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </span>
               </Link>
