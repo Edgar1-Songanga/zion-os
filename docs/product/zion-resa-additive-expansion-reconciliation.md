@@ -95,6 +95,22 @@ O código já separa Bíblia, cânone adventista, lições da Escola Sabatina, d
 
 **Decisão:** incorporar essa orientação no catálogo/editorial existente. Cada recurso institucional deve conservar fonte, autoridade emissora, idioma, versão, data, direitos e estado editorial. A IA deve distinguir Escritura, crença oficial, interpretação e aplicação, e abster-se quando não houver fonte suficiente.
 
+### 3.5 Conteúdo canónico das 28 Crenças e das Três Mensagens Angélicas
+
+O repositório já tem a tabela `spiritual_adventist_canonical_content`, API de leitura, serviço de fontes e página `/adventist-canon`. A página apresenta explicitamente um estado vazio quando não recebe registos canónicos. O ficheiro local `apps/web/data/knowledge/beliefs/fundamental-beliefs.ts` contém apenas a crença n.º 20 (O Sábado), pelo que não constitui um catálogo completo das 28 crenças.
+
+A página oficial da Divisão Sul-Americana lista as 28 crenças e disponibiliza uma página própria para cada uma. A Conferência Geral publica a declaração oficial da missão, que associa a missão de fazer discípulos ao evangelho eterno das Três Mensagens Angélicas (Apocalipse 14:6–12).
+
+**Decisão:** completar o repositório canónico existente, sem criar uma segunda biblioteca. Antes de inserir conteúdo, a implementação deve:
+- permitir múltiplos registos do mesmo tipo e idioma para uma única fonte, através de uma chave de conteúdo estável;
+- registar as 28 crenças com títulos oficiais em português, resumos originais e concisos, referências bíblicas verificadas e ligações para as páginas oficiais individuais;
+- registar as três mensagens como entradas distintas, com Apocalipse 14:6–7, 14:8 e 14:9–12, mais uma entrada de enquadramento para a missão da Igreja;
+- preservar fonte, autoridade, idioma, direitos, versão e estado editorial;
+- testar que a API devolve os 28 registos, que não existem duplicados e que a IA consegue recuperar cada crença e mensagem com referências;
+- não apresentar resumos gerados como texto oficial da Igreja.
+
+Não aplicar a migração de conteúdo à produção enquanto a reconciliação histórica do Frame não estiver concluída e a sequência tiver sido validada.
+
 ## 4. Ordem de execução recomendada
 
 1. **Concluir a reconciliação de migrações Frame.** O CI verde valida testes do repositório; não prova que o ledger de produção esteja reconciliado. Não executar migrações de produção nem reparar o ledger até existir correspondência forense e plano aprovado.
