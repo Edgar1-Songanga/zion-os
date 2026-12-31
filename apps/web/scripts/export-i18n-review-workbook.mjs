@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const root = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const catalogDir = resolve(root, "components/i18n/catalogs");
 const locales = ["umb", "kmb", "osh", "kj"];
 const [english, portuguese] = await Promise.all([
