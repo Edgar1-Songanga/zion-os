@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import { resaRequest } from "@/lib/resa/api";
 
 type Preferences = {
@@ -36,6 +37,7 @@ const notificationTypes = [
 ];
 
 export default function ResaNotificationSettingsPage() {
+  const { t } = useTranslation();
   const [preferences, setPreferences] = useState<Preferences>(defaults);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -99,8 +101,8 @@ export default function ResaNotificationSettingsPage() {
       <div className="mx-auto max-w-3xl space-y-5">
         <header className="rounded-3xl bg-[var(--zion-primary)] p-6 text-white shadow-[var(--zion-shadow-lg)] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">RESA · CONTA</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Preferências de notificações</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75">Controla os alertas, os tipos de atividade e os períodos em que preferes não ser interrompido.</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{t("notifHeading")}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75">{t("notifIntro")}</p>
         </header>
 
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
@@ -109,13 +111,13 @@ export default function ResaNotificationSettingsPage() {
         {loading ? <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 text-sm text-[var(--zion-muted)]">A carregar preferências…</section> : (
           <>
             <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-5 shadow-[var(--zion-shadow-sm)] sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--zion-dark)]">Atividade e alertas</h2>
+              <h2 className="text-base font-semibold text-[var(--zion-dark)]">{t("notifActivity")}</h2>
               <label className="mt-4 flex items-start justify-between gap-4 rounded-xl border border-[var(--zion-border)] p-4">
-                <span><span className="block text-sm font-semibold text-[var(--zion-dark)]">Notificações ativadas</span><span className="mt-1 block text-xs leading-5 text-[var(--zion-muted)]">Quando desativadas, o RESA deixa de criar novas notificações para a tua conta e não envia alertas push.</span></span>
+                <span><span className="block text-sm font-semibold text-[var(--zion-dark)]">{t("notifEnabled")}</span><span className="mt-1 block text-xs leading-5 text-[var(--zion-muted)]">Quando desativadas, o RESA deixa de criar novas notificações para a tua conta e não envia alertas push.</span></span>
                 <input type="checkbox" checked={preferences.enabled} onChange={(event) => update("enabled", event.target.checked)} className="mt-1 h-5 w-5 accent-[var(--zion-primary)]" />
               </label>
               <div className="mt-5 space-y-3">
-                <p className="text-sm font-semibold text-[var(--zion-dark)]">Tipos de atividade que queres silenciar</p>
+                <p className="text-sm font-semibold text-[var(--zion-dark)]">{t("notifMuteTypes")}</p>
                 {notificationTypes.map((item) => (
                   <label key={item.value} className="flex items-start justify-between gap-4 rounded-xl border border-[var(--zion-border)] p-4">
                     <span><span className="block text-sm font-medium text-[var(--zion-dark)]">{item.label}</span><span className="mt-1 block text-xs leading-5 text-[var(--zion-muted)]">{item.detail}</span></span>
@@ -126,7 +128,7 @@ export default function ResaNotificationSettingsPage() {
             </section>
 
             <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-5 shadow-[var(--zion-shadow-sm)] sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--zion-dark)]">Som e vibração</h2>
+              <h2 className="text-base font-semibold text-[var(--zion-dark)]">{t("notifSoundVibration")}</h2>
               <div className="mt-4 space-y-3">
                 <label className="flex items-center justify-between gap-4 rounded-xl border border-[var(--zion-border)] p-4">
                   <span className="text-sm font-medium text-[var(--zion-dark)]">Reproduzir sons de alerta</span>
@@ -137,7 +139,7 @@ export default function ResaNotificationSettingsPage() {
                   <input type="checkbox" checked={preferences.vibration_enabled} onChange={(event) => update("vibration_enabled", event.target.checked)} className="h-5 w-5 accent-[var(--zion-primary)]" />
                 </label>
                 <div className="rounded-xl border border-[var(--zion-border)] p-4">
-                  <label htmlFor="notification-sound-style" className="block text-sm font-semibold text-[var(--zion-dark)]">Estilo do som de alerta</label>
+                  <label htmlFor="notification-sound-style" className="block text-sm font-semibold text-[var(--zion-dark)]">{t("notifSoundStyle")}</label>
                   <select id="notification-sound-style" value={preferences.sound_style} onChange={(event) => update("sound_style", event.target.value as Preferences["sound_style"])} disabled={!preferences.sound_enabled} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm text-[var(--zion-dark)] disabled:opacity-50">
                     <option value="soft">Suave</option>
                     <option value="chime">Sino</option>
@@ -147,9 +149,9 @@ export default function ResaNotificationSettingsPage() {
                   <p className="mt-2 text-xs leading-5 text-[var(--zion-muted)]">A escolha é guardada na tua conta e aplicada aos alertas compatíveis deste dispositivo.</p>
                 </div>
                 <div className="rounded-xl border border-[var(--zion-border)] p-4">
-                  <label htmlFor="quiet-start" className="block text-sm font-semibold text-[var(--zion-dark)]">Início do período silencioso</label>
+                  <label htmlFor="quiet-start" className="block text-sm font-semibold text-[var(--zion-dark)]">{t("notifQuietStart")}</label>
                   <input id="quiet-start" type="time" value={preferences.quiet_start ?? ""} onChange={(event) => update("quiet_start", event.target.value || null)} className="mt-2 rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm text-[var(--zion-dark)]" />
-                  <label htmlFor="quiet-end" className="mt-4 block text-sm font-semibold text-[var(--zion-dark)]">Fim do período silencioso</label>
+                  <label htmlFor="quiet-end" className="mt-4 block text-sm font-semibold text-[var(--zion-dark)]">{t("notifQuietEnd")}</label>
                   <input id="quiet-end" type="time" value={preferences.quiet_end ?? ""} onChange={(event) => update("quiet_end", event.target.value || null)} className="mt-2 rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm text-[var(--zion-dark)]" />
                   <p className="mt-3 text-xs leading-5 text-[var(--zion-muted)]">Durante este período, o RESA mantém as notificações na caixa de entrada, mas não reproduz sons nem envia alertas push não críticos. A hora é calculada pelo fuso horário configurado no teu perfil.</p>
                 </div>
@@ -157,12 +159,12 @@ export default function ResaNotificationSettingsPage() {
             </section>
 
             <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-5 shadow-[var(--zion-shadow-sm)] sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--zion-dark)]">Notificações push</h2>
+              <h2 className="text-base font-semibold text-[var(--zion-dark)]">{t("notifPush")}</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">A ativação é feita por dispositivo no sino de notificações. O navegador tem de conceder permissão e o dispositivo tem de possuir uma subscrição válida.</p>
             </section>
 
             <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-5 shadow-[var(--zion-shadow-sm)] sm:p-6">
-              <h2 className="text-base font-semibold text-[var(--zion-dark)]">Transparência e segurança</h2>
+              <h2 className="text-base font-semibold text-[var(--zion-dark)]">{t("notifTransparency")}</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">Consulta as denúncias que apresentaste e acompanha as decisões da equipa de moderação.</p>
               <Link href="/resa/my-reports" className="mt-4 inline-flex rounded-xl border border-[var(--zion-border)] px-4 py-2 text-sm font-semibold text-[var(--zion-dark)]">As minhas denúncias</Link>
               <Link href="/resa/my-actions" className="ml-2 mt-4 inline-flex rounded-xl border border-[var(--zion-border)] px-4 py-2 text-sm font-semibold text-[var(--zion-dark)]">Medidas aplicadas à minha conta</Link>
@@ -171,7 +173,7 @@ export default function ResaNotificationSettingsPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link href="/resa" className="rounded-xl border border-[var(--zion-border)] bg-white px-5 py-3 text-sm font-semibold text-[var(--zion-dark)]">Voltar ao RESA</Link>
-              <button type="button" onClick={() => void save()} disabled={saving} className="rounded-xl bg-[var(--zion-primary)] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? "A guardar…" : "Guardar preferências"}</button>
+              <button type="button" onClick={() => void save()} disabled={saving} className="rounded-xl bg-[var(--zion-primary)] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? t("saving") : t("notifSave")}</button>
             </div>
           </>
         )}
