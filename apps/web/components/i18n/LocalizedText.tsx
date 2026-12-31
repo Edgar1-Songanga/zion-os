@@ -16,15 +16,18 @@ export function LocalizedText({ text, contentType = "dynamic", className }: Prop
   useEffect(() => {
     let active = true;
 
-    // Always render a usable source string first. A missing provider, offline
-    // session, or unsupported language must never turn a control into blank UI.
+    // Keep the source text visible while translation is pending or unavailable.
     setValue(text);
 
     if (!text.trim() || locale === "pt-AO") return;
 
-    void translateText(text, contentType).then((translated) => {
-      if (active && translated.trim()) setValue(translated);
-    });
+    void translateText(text, contentType)
+      .then((translated) => {
+        if (active && translated.trim()) setValue(translated);
+      })
+      .catch(() => {
+        // A translation failure is non-fatal; the source text remains readable.
+      });
 
     return () => {
       active = false;
