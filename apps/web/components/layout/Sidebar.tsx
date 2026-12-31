@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/components/i18n";
-import { LocalizedText } from "@/components/i18n/LocalizedText";
 import { createClient } from "@/lib/supabase/client";
 import { resaRequest } from "@/lib/resa/api";
 
@@ -155,7 +154,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
       ...(globalAdmin ? [{ name: t("navGlobalAdministration"), path: "/admin" }, { name: t("navPlatformUsers"), path: "/admin/users" }, { name: t("navAccountVerification"), path: "/admin/verification" }] : []),
       ...(isOrganizationManager ? [{ name: t("navChurchAdministration"), path: "/church-administration" }] : []),
       ...(isMinistryManager ? [{ name: t("navMinistriesDepartments"), path: "/ministry" }] : []),
-      ...(isStewardshipManager ? [{ name: "Mordomia Cristã", path: "/stewardship" }] : []),
+      ...(isStewardshipManager ? [{ name: t("navChristianStewardship"), path: "/stewardship" }] : []),
       ...(hasRole("secretary", "organization_owner", "organization_admin") ? [{ name: t("navSecretariat"), path: "/secretariat" }] : []),
       ...(hasRole("finance_manager", "organization_owner", "organization_admin") ? [{ name: t("navFinance"), path: "/finance" }] : []),
       ...(hasRole("hr_manager", "organization_owner", "organization_admin") ? [{ name: t("navHumanResources"), path: "/hr" }] : []),
@@ -186,7 +185,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
                   const active = pathname === item.path || (nested.has(item.path) && pathname.startsWith(item.path + "/"));
                   return <Link key={item.path} href={item.path} onClick={onClose} aria-label={item.name} title={collapsed ? item.name : undefined} aria-current={active ? "page" : undefined} className={["group flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-[11px] transition-colors md:min-h-10 md:rounded-xl md:py-2.5 md:text-[13px]", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3", active ? "bg-white font-semibold text-[#0B2D4D] shadow-[0_6px_18px_rgba(0,0,0,0.12)]" : "text-slate-200 hover:bg-white/[0.08] hover:text-white"].join(" ")}>
                     <span className={active ? "text-[#C8A24A]" : "text-slate-400 group-hover:text-[#E0B85A]"}><NavIcon index={sectionIndex * 4 + itemIndex} /></span>
-                    <span className={["truncate", collapsed ? "md:hidden" : ""].join(" ")}><LocalizedText text={item.name} contentType="ui" /></span>
+                    <span className={["truncate", collapsed ? "md:hidden" : ""].join(" ")}>{item.name}</span>
                   </Link>;
                 })}
               </div>
