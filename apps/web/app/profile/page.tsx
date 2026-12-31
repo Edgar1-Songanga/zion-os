@@ -302,7 +302,7 @@ export default function ProfilePage() {
 
         <YouthPersonalJourney />
 
-        <form onSubmit={save} className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-8">
+        <form onSubmit={save} className="zion-form rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-8">
           <div className="border-b border-[var(--zion-border)] pb-5">
             <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">Dados do perfil</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Dados reais associados à sua identidade ZION.</p>
