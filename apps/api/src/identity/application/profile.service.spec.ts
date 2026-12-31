@@ -6,6 +6,7 @@ import { env } from '../../config/env';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const COVER_PATH = USER_ID + '/cover-22222222-2222-4222-8222-222222222222-1796657742974.webp';
+const ORIGINAL_SUPABASE_URL = env.supabaseUrl;
 
 describe('ProfileService private profile covers', () => {
   let service: ProfileService;
@@ -23,7 +24,10 @@ describe('ProfileService private profile covers', () => {
       .mockResolvedValue('https://storage.example.test/signed/profile-cover');
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    env.supabaseUrl = ORIGINAL_SUPABASE_URL;
+    jest.restoreAllMocks();
+  });
 
   it('accepts an avatar URL only from the authenticated user public media namespace', async () => {
     const avatarUrl = `https://project.supabase.co/storage/v1/object/public/resa-media/${USER_ID}/avatar-22222222-2222-4222-8222-222222222222.webp`;
