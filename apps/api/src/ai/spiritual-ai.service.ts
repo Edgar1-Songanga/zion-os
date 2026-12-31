@@ -21,7 +21,7 @@ export function routeSpiritualRequest(prompt: string, hasConversationContext: bo
   if (/\b(sermao|pregacao|pregador|esboco de sermao|homiletica|como preparar uma mensagem|como estruturar uma pregacao)\b/.test(value)) return "sermon_preparation";
   if (/\b(hino|hinario|louvor|musica para culto|cantor|grupo coral|escolher um hino|cantar no culto)\b/.test(value)) return "hymn_recommendation";
   if (/\b(crencas? fundamenta(is)?|doutrina adventista|doutrinas|posicao oficial adventista|adventistas acreditam)\b/.test(value)) return "adventist_doctrine";
-  if (/\b(deus existe|existencia de deus|existe deus|deus e real|porque deus permite|por que deus permite|porque deus nao impede|por que deus nao impede|problema do mal|origem do mal|porque existe o sofrimento|por que existe o sofrimento|porque sofremos|por que sofremos|sofrimento humano)\b/.test(value)) return "theodicy";
+  if (/\b(deus existe|existencia de deus|existe deus|deus e real|porque deus permite|por que deus permite|porque deus nao impede|por que deus nao impede|problema do mal|origem do mal|porque existe o sofrimento|por que existe o sofrimento|porque sofremos|por que sofremos|porque as pessoas sofrem|por que as pessoas sofrem|sofrimento humano)\b/.test(value)) return "theodicy";
   if (/\b(estou em baixo|espiritualmente fraco|fraqueza espiritual|sem forcas espirituais|estou sem forcas espirituais)\b/.test(value)) return "spiritual_encouragement";
   if (/\b(ansioso|ansiedade|medo|triste|solidao|desanimado|desesperado|luto|sofrimento|culpa|perdoar a mim|sem esperanca|estou a sofrer|sem forcas)\b/.test(value)) return "emotional_support";
   if (/\b(biblia|versiculo|passagem|texto biblico|escritura|capitulo|livro de)\b/.test(value)) return "bible_interpretation";
