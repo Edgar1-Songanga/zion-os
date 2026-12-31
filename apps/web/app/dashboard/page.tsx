@@ -40,10 +40,6 @@ export default async function Dashboard() {
   }
 
   const has = (...keys: string[]) => roleKeys.some((key) => keys.includes(key));
-  const hasInstitutionalRole = roleKeys.some((key) => !["member", "moderator"].includes(key));
-  if (!accessLookupFailed && !globalAdminVerified && !isGlobalAdmin && !hasInstitutionalRole) {
-    redirect("/resa");
-  }
   const areas: WorkArea[] = [];
 
   if (globalAdminVerified) {
