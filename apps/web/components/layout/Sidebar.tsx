@@ -140,27 +140,27 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
   const isYouthDirector = hasRole("youth_director");
 
   const sections = uniqueSections([
-    { title: "Principal", items: [{ name: t("dashboard"), path: "/dashboard" }, { name: "RESA — Comunidade", path: "/resa" }] },
-    { title: "Estudo e vida espiritual", items: [
+    { title: t("navPrimary"), items: [{ name: t("dashboard"), path: "/dashboard" }, { name: t("navResaCommunity"), path: "/resa" }] },
+    { title: t("navSpiritualLife"), items: [
       { name: t("bibleEngine"), path: "/bible-engine" }, { name: t("sabbathSchool"), path: "/sabbath-school" },
       { name: t("devotion"), path: "/devotion" }, { name: t("spiritualGrowth"), path: "/spiritual-growth" },
       { name: t("spiritualVision"), path: "/spiritual-experience" }, { name: t("adventistSources"), path: "/adventist-canon" },
       { name: t("spiritualChat"), path: "/spiritual-chat" },
     ] },
-    { title: "Ministérios e participação", items: [
-      ...(isMinistryManager || isYouthDirector ? [{ name: "Ministério Jovem", path: "/youth" }] : []),
-      ...(isStewardshipManager ? [{ name: "Mordomia Cristã", path: "/stewardship" }] : []),
+    { title: t("navMinistriesParticipation"), items: [
+      ...(isMinistryManager || isYouthDirector ? [{ name: t("navYouthMinistry"), path: "/youth" }] : []),
+      ...(isStewardshipManager ? [{ name: t("navChristianStewardship"), path: "/stewardship" }] : []),
     ] },
-    { title: "Administração", items: [
-      ...(globalAdmin ? [{ name: "Administração Global", path: "/admin" }, { name: "Utilizadores da plataforma", path: "/admin/users" }, { name: "Verificação de contas", path: "/admin/verification" }] : []),
-      ...(isOrganizationManager ? [{ name: "Administração da Igreja", path: "/church-administration" }] : []),
-      ...(isMinistryManager ? [{ name: "Ministérios e departamentos", path: "/ministry" }] : []),
+    { title: t("navAdministrationSection"), items: [
+      ...(globalAdmin ? [{ name: t("navGlobalAdministration"), path: "/admin" }, { name: t("navPlatformUsers"), path: "/admin/users" }, { name: t("navAccountVerification"), path: "/admin/verification" }] : []),
+      ...(isOrganizationManager ? [{ name: t("navChurchAdministration"), path: "/church-administration" }] : []),
+      ...(isMinistryManager ? [{ name: t("navMinistriesDepartments"), path: "/ministry" }] : []),
       ...(isStewardshipManager ? [{ name: "Mordomia Cristã", path: "/stewardship" }] : []),
-      ...(hasRole("secretary", "organization_owner", "organization_admin") ? [{ name: "Secretaria", path: "/secretariat" }] : []),
-      ...(hasRole("finance_manager", "organization_owner", "organization_admin") ? [{ name: "Finanças", path: "/finance" }] : []),
-      ...(hasRole("hr_manager", "organization_owner", "organization_admin") ? [{ name: "Recursos Humanos", path: "/hr" }] : []),
-      ...(hasRole("payroll_manager", "organization_owner", "organization_admin") ? [{ name: "Processamento salarial", path: "/payroll" }] : []),
-      ...(hasRole("organization_owner", "organization_admin") ? [{ name: "Relatórios", path: "/reports" }] : []),
+      ...(hasRole("secretary", "organization_owner", "organization_admin") ? [{ name: t("navSecretariat"), path: "/secretariat" }] : []),
+      ...(hasRole("finance_manager", "organization_owner", "organization_admin") ? [{ name: t("navFinance"), path: "/finance" }] : []),
+      ...(hasRole("hr_manager", "organization_owner", "organization_admin") ? [{ name: t("navHumanResources"), path: "/hr" }] : []),
+      ...(hasRole("payroll_manager", "organization_owner", "organization_admin") ? [{ name: t("navPayroll"), path: "/payroll" }] : []),
+      ...(hasRole("organization_owner", "organization_admin") ? [{ name: t("navReports"), path: "/reports" }] : []),
     ] },
   ]);
 
@@ -180,7 +180,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
         <nav id="primary-navigation-list" className="mt-5 min-h-0 overflow-y-auto overscroll-contain pr-1 md:mt-7 [scrollbar-color:rgba(203,213,225,0.35)_transparent] [scrollbar-width:thin]" aria-label="Navegação principal">
           {sections.map((section, sectionIndex) => (
             <section key={section.title} className="mb-4 last:mb-0 md:mb-5">
-              <h2 className={["mb-2 px-2 text-[8px] md:px-3 md:text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400", collapsed ? "md:hidden" : ""].join(" ")}><LocalizedText text={section.title} contentType="ui" /></h2>
+              <h2 className={["mb-2 px-2 text-[8px] md:px-3 md:text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400", collapsed ? "md:hidden" : ""].join(" ")}>{section.title}</h2>
               <div className="space-y-1">
                 {section.items.map((item, itemIndex) => {
                   const active = pathname === item.path || (nested.has(item.path) && pathname.startsWith(item.path + "/"));
@@ -195,12 +195,12 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
         </nav>
 
         <div className="mt-2 shrink-0 border-t border-white/10 px-1 pt-2 md:mt-4 md:px-2 md:pt-3">
-          {!collapsed && <p className="px-1 pb-2 text-[9px] leading-3 text-slate-300 md:px-2 md:text-[10px] md:leading-4"><LocalizedText text="A navegação apresenta apenas as áreas disponíveis para a tua função." contentType="ui" /></p>}
-          <button type="button" onClick={() => void signOut()} disabled={signingOut} className={["flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold md:min-h-11 md:rounded-xl md:py-2.5 md:text-[13px] text-red-200 transition hover:bg-red-500/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B85A] disabled:cursor-wait disabled:opacity-60", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3"].join(" ")} title="Terminar sessão">
+          {!collapsed && <p className="px-1 pb-2 text-[9px] leading-3 text-slate-300 md:px-2 md:text-[10px] md:leading-4">{t("navPermissionsHint")}</p>}
+          <button type="button" onClick={() => void signOut()} disabled={signingOut} className={["flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold md:min-h-11 md:rounded-xl md:py-2.5 md:text-[13px] text-red-200 transition hover:bg-red-500/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B85A] disabled:cursor-wait disabled:opacity-60", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3"].join(" ")} title={t("navSignOut")}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M21 4v16" /></svg>
-            <span className={collapsed ? "md:hidden" : ""}><LocalizedText text={signingOut ? "A terminar sessão…" : "Terminar sessão"} contentType="ui" /></span>
+            <span className={collapsed ? "md:hidden" : ""}>{t(signingOut ? "navSignOutLoading" : "navSignOut")}</span>
           </button>
-          {signOutError && <p role="alert" className="px-3 pt-2 text-[11px] text-red-200"><LocalizedText text="Não foi possível terminar a sessão. Tente novamente." contentType="ui" /></p>}
+          {signOutError && <p role="alert" className="px-3 pt-2 text-[11px] text-red-200">{t("navSignOutError")}</p>}
         </div>
       </aside>
 
