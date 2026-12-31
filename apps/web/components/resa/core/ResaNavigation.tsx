@@ -165,7 +165,7 @@ export default function ResaNavigation() {
                     <div className="min-w-0"><p className="truncate text-sm font-bold">{profileName(profile)}</p><p className="mt-0.5 text-[11px] text-slate-300">Identidade ZION</p></div>
                   </div>
                   <Link role="menuitem" href="/profile" onClick={() => setAccountOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"><ResaIcon name="user" size={16} />Perfil</Link>
-                  <Link role="menuitem" href="/account" onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"><ResaIcon name="settings" size={16} />Conta e segurança</Link>
+                  <Link role="menuitem" href="/account" onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"><ResaIcon name="settings" size={16} />Conta e segurança</Link>\n                  <Link role="menuitem" href="/resa/settings/appearance" onClick={() => setAccountOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"><ResaIcon name="settings" size={16} />Aparência e temas</Link>
                 </div>
               )}
             </div>
