@@ -151,6 +151,21 @@ export class ChurchMembersService {
     if (action === 'create' && (!values.first_name || !values.last_name)) {
       throw new BadRequestException('first_name and last_name are required.');
     }
+    if (action === 'create' && typeof values.birth_date === 'string') {
+      const candidates = await this.findIdentityCandidates(accessToken, organizationId, {
+        first_name: String(values.first_name ?? ''),
+        last_name: String(values.last_name ?? ''),
+        birth_date: values.birth_date,
+        gender: typeof values.gender === 'string' ? values.gender : null,
+      });
+      if (candidates.length > 0) {
+        throw new ConflictException({
+          code: 'ZION_IDENTITY_CANDIDATE_REVIEW_REQUIRED',
+          message: 'Possible existing member records were found. Review identity candidates before synchronizing this member.',
+          candidates,
+        });
+      }
+    }
     if (action === 'update' && (!Number.isSafeInteger(expectedVersion) || (expectedVersion ?? 0) < 1)) {
       throw new BadRequestException('A valid expectedVersion is required for offline updates.');
     }
