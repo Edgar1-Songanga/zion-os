@@ -173,7 +173,7 @@ export default function ResaNavigation() {
         </div>
       </header>
 
-      <aside className="fixed bottom-4 left-4 top-[82px] z-50 hidden w-[76px] flex-col items-center rounded-[26px] border border-white/10 bg-[#11151D]/95 py-3 shadow-[0_18px_55px_rgba(0,0,0,0.34)] backdrop-blur-2xl lg:flex" aria-label="Navegação principal RESA">
+      <aside className="zion-resa-chrome fixed bottom-4 left-4 top-[82px] z-50 hidden w-[76px] flex-col items-center rounded-[26px] border border-white/10 bg-[#11151D]/95 py-3 shadow-[0_18px_55px_rgba(0,0,0,0.34)] backdrop-blur-2xl lg:flex" aria-label="Navegação principal RESA">
         <nav className="flex w-full flex-1 flex-col items-center gap-1.5">
           {primaryNavigation.map(([name, icon, href]) => {
             const active = isActive(href);
@@ -195,7 +195,7 @@ export default function ResaNavigation() {
         </div>
       </aside>
 
-      <nav className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/10 bg-[#090B10]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-12px_35px_rgba(15,35,65,0.08)] backdrop-blur-2xl lg:hidden" aria-label="Navegação móvel RESA">
+      <nav className="zion-resa-chrome fixed inset-x-0 bottom-0 z-[70] border-t border-white/10 bg-[#090B10]/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-12px_35px_rgba(15,35,65,0.08)] backdrop-blur-2xl lg:hidden" aria-label="Navegação móvel RESA">
         <div className="mx-auto flex max-w-xl items-stretch justify-around gap-1">
           {primaryNavigation.filter(([, , href]) => ["/resa", "/resa/explore", "/resa/reels", "/resa/communities", "/resa/messages"].includes(href)).map(([name, icon, href]) => {
             const active = isActive(href);
