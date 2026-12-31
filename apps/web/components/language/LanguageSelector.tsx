@@ -24,8 +24,8 @@ export default function LanguageSelector() {
         <span
           role="status"
           aria-live="polite"
-          aria-label="Dynamic translation unavailable; source text is shown for dynamic content."
-          title="Dynamic translation unavailable; source text is shown for dynamic content."
+          aria-label="A tradução automática de conteúdos dinâmicos não está disponível. Alguns textos podem permanecer no idioma original."
+          title="A tradução automática de conteúdos dinâmicos não está disponível. Alguns textos podem permanecer no idioma original."
           className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-800"
         >
           !
