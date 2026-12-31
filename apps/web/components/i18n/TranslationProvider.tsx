@@ -886,10 +886,11 @@ export function TranslationProvider({ children, countryCode }: { children: React
     const catalog: Record<string, string> = ZION_TRANSLATION_CATALOGS[locale] ?? {};
     const cached = translations[locale]?.[`${SOURCE_LOCALE}:${locale}:ui:${sourceCatalogText}`];
     if (locale === SOURCE_LOCALE) return catalog[key] ?? sourceCatalogText;
-    // Incomplete catalogs are completed through the authenticated batch translation
-    // service; English is the explicit temporary fallback, never mixed source copy.
-    const englishFallback = ZION_TRANSLATION_CATALOGS.en?.[key];
-    return catalog[key] ?? cached ?? englishFallback ?? sourceCatalogText;
+    // Never silently substitute English for an incomplete locale. Until a
+    // reviewed translation exists, keep the canonical source-language copy.
+    // This keeps offline mode honest and avoids implying that English is the
+    // selected language's translation.
+    return catalog[key] ?? cached ?? sourceCatalogText;
   }, [locale, translations]);
 
   const value = useMemo(() => ({
