@@ -41,7 +41,7 @@ export const ZION_LOCALE_LABELS: Record<ZionLocale, string> = {
   nyk: "Olunyaneka · Beta",
   lue: "Luvale · Beta",
   mck: "Mbunda · Beta",
-  kj: "Kwangama / Kuanyama · Beta",
+  kj: "Oshikwanyama / Kwanyama · Beta",
 };
 
 const SOURCE_LOCALE: ZionLocale = "pt-AO";
