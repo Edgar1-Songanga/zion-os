@@ -462,7 +462,10 @@ export function TranslationProvider({ children, countryCode }: { children: React
     const sourceCatalog = ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE] ?? {};
     const targetCatalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
     const englishCatalog = ZION_TRANSLATION_CATALOGS.en ?? {};
-    const staticKey = (Object.keys(sourceStrings) as TranslationKey[]).find((key) =>
+    // Match against the complete source catalog, not only the small
+    // hand-written sourceStrings dictionary. This makes every bundled catalog
+    // entry available to components that render LocalizedText.
+    const staticKey = (Object.keys(sourceCatalog) as TranslationKey[]).find((key) =>
       sourceCatalog[key] === text || sourceStrings[key] === text || englishCatalog[key] === text,
     );
     if (staticKey) {
