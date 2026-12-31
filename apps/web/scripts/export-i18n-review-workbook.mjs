@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
-const catalogDir = resolve(root, "components/i18n/catalogs");
+const catalogDir = resolve(root, "apps/web/components/i18n/catalogs");
 const locales = ["umb", "kmb", "osh", "kj"];
 const [english, portuguese] = await Promise.all([
   readFile(resolve(catalogDir, "en.json"), "utf8").then(JSON.parse),
