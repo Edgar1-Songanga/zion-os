@@ -170,7 +170,7 @@ export default function LivePage() {
         )}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[360px_1fr]">
-          <form onSubmit={createLive} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <form onSubmit={createLive} className="zion-form rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-[#0C1A3D]">Criar uma Live</h2>
             <p className="mt-1 text-sm text-slate-500">Transmissões públicas ou restritas à organização, com ligação opcional a um departamento.</p>
             <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} placeholder="Título da transmissão" className="mt-5 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-[#0C1A3D]" />
