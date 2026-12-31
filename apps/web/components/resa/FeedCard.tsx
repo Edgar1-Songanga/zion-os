@@ -396,10 +396,10 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                 </Link>
               )}
               {!content.is_institutional && content.author_verification_status === "verified" && (
-                <span title="Conta verificada pelo ZION" aria-label="Conta verificada pelo ZION" className="inline-flex h-5 w-5 shrink-0 items-center justify-center align-middle"><svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                <span title={t("feedVerifiedAccount")} aria-label={t("feedVerifiedAccount")} className="inline-flex h-5 w-5 shrink-0 items-center justify-center align-middle"><svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
               )}
               {!content.is_institutional && content.author_is_founder && (
-                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Fundador</span>
+                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{t("feedFounder")}</span>
               )}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
                 {content.is_institutional ? "Publicação institucional" : <><ResaIcon name={meta.icon} size={12} />{t(meta.labelKey as Parameters<typeof t>[0])}</>}
@@ -453,21 +453,21 @@ export default function FeedCard({ content }: { content: ResaContent }) {
           Partilhar
         </button>
         <div className="relative ml-auto">
-          <button type="button" onClick={() => { setShowMoreOptions((v) => !v); setShowShare(false); setShowReport(false); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:text-[#0C1A3D]" aria-label="Mais opções da publicação" aria-haspopup="menu" aria-expanded={showMoreOptions}>
+          <button type="button" onClick={() => { setShowMoreOptions((v) => !v); setShowShare(false); setShowReport(false); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:text-[#0C1A3D]" aria-label={t("feedMorePostOptions")} aria-haspopup="menu" aria-expanded={showMoreOptions}>
             <ResaIcon name="more" size={19} />
           </button>
           {showMoreOptions && (
-            <div role="menu" aria-label="Mais opções da publicação" className="absolute bottom-full right-0 z-40 mb-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_60px_rgba(15,23,42,0.16)]">
+            <div role="menu" aria-label={t("feedMorePostOptions")} className="absolute bottom-full right-0 z-40 mb-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_60px_rgba(15,23,42,0.16)]">
               <Link role="menuitem" href={"/resa/messages?to=" + encodeURIComponent(content.author_id)} onClick={() => setShowMoreOptions(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <ResaIcon name="message" size={16} />{t("message")}
               </Link>
               <button type="button" role="menuitem" onClick={() => { void repost(); setShowMoreOptions(false); }} disabled={reposting || alreadyReposted} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                <ResaIcon name="repost" size={16} />{reposting ? t("reposting") : alreadyReposted ? "Republicado" : t("repost")}
+                <ResaIcon name="repost" size={16} />{reposting ? t("reposting") : alreadyReposted ? t("feedAlreadyReposted") : t("repost")}
                 {shareCount > 0 && <span className="ml-auto text-xs tabular-nums text-slate-400">{shareCount}</span>}
               </button>
               <div className="my-1 border-t border-slate-100" />
               <button type="button" role="menuitem" onClick={() => { void save(); setShowMoreOptions(false); }} disabled={saving} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-                <ResaIcon name="bookmark" size={16} />{saving ? t("saving") : saved ? "Remover dos guardados" : t("save")}
+                <ResaIcon name="bookmark" size={16} />{saving ? t("saving") : saved ? t("feedRemoveSaved") : t("save")}
               </button>
               <button type="button" role="menuitem" onClick={() => { void copyShareLink(); setShowMoreOptions(false); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50">
                 <ResaIcon name="share" size={16} />Copiar ligação
@@ -482,7 +482,7 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                     <ResaIcon name="edit" size={15} />Editar publicação
                   </button>
                   <button type="button" role="menuitem" onClick={() => { setShowMoreOptions(false); void deletePost(); }} disabled={deleting} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
-                    <ResaIcon name="trash" size={15} />{deleting ? "A apagar…" : "Apagar publicação"}
+                    <ResaIcon name="trash" size={15} />{deleting ? t("feedDeleting") : t("feedDeletePost")}
                   </button>
                 </>
               )}
@@ -496,21 +496,21 @@ export default function FeedCard({ content }: { content: ResaContent }) {
 
         {editing && isOwner && (
           <div className="basis-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-sm font-semibold text-[#0C1A3D]">Editar publicação</p>
-            <input value={postTitle} onChange={(event) => setPostTitle(event.target.value)} maxLength={180} placeholder="Título (opcional)" className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <textarea value={postBody} onChange={(event) => setPostBody(event.target.value)} maxLength={10000} rows={4} placeholder="Texto da publicação" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <p className="text-sm font-semibold text-[#0C1A3D]">{t("feedEditPost")}</p>
+            <input value={postTitle} onChange={(event) => setPostTitle(event.target.value)} maxLength={180} placeholder={t("feedOptionalTitle")} className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <textarea value={postBody} onChange={(event) => setPostBody(event.target.value)} maxLength={10000} rows={4} placeholder={t("feedPostText")} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => { setPostTitle(content.title ?? ""); setPostBody(content.body ?? ""); setEditing(false); }} className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">Cancelar</button>
-              <button type="button" onClick={() => void saveEdit()} disabled={savingEdit || (!postTitle.trim() && !postBody.trim())} className="rounded-xl bg-[#0C1A3D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{savingEdit ? "A guardar…" : "Guardar alterações"}</button>
+              <button type="button" onClick={() => { setPostTitle(content.title ?? ""); setPostBody(content.body ?? ""); setEditing(false); }} className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">{t("feedCancel")}</button>
+              <button type="button" onClick={() => void saveEdit()} disabled={savingEdit || (!postTitle.trim() && !postBody.trim())} className="rounded-xl bg-[#0C1A3D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{savingEdit ? t("feedSavingChanges") : t("feedSaveChanges")}</button>
             </div>
           </div>
         )}
 
         {showReport && (
           <div className="absolute bottom-full right-4 z-30 mb-3 w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_20px_60px_rgba(15,23,42,0.16)]">
-            <h3 className="text-sm font-semibold text-[#0C1A3D]">Denunciar publicação</h3>
-            <p className="mt-1 text-xs leading-5 text-slate-500">A denúncia é privada e será analisada pela equipa de moderação.</p>
-            <label className="mt-3 block text-xs font-semibold text-slate-600">Motivo
+            <h3 className="text-sm font-semibold text-[#0C1A3D]">{t("feedReportPost")}</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-500">{t("feedReportPrivate")}</p>
+            <label className="mt-3 block text-xs font-semibold text-slate-600">{t("feedReason")}
               <select value={reportReason} onChange={(event) => setReportReason(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-700">
                 <option value="spam">Spam ou fraude</option>
                 <option value="harassment">Assédio ou intimidação</option>
@@ -522,10 +522,10 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                 <option value="other">Outro motivo</option>
               </select>
             </label>
-            <textarea value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={1000} rows={3} placeholder="Contexto adicional (opcional)" className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+            <textarea value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} maxLength={1000} rows={3} placeholder={t("feedAdditionalContext")} className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
             <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => setShowReport(false)} className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">Cancelar</button>
-              <button type="button" disabled={reporting} onClick={() => void submitReport()} className="rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{reporting ? "A enviar…" : "Enviar denúncia"}</button>
+              <button type="button" onClick={() => setShowReport(false)} className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">{t("feedCancel")}</button>
+              <button type="button" disabled={reporting} onClick={() => void submitReport()} className="rounded-xl bg-red-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{reporting ? t("feedSending") : t("feedSendReport")}</button>
             </div>
           </div>
         )}
@@ -558,8 +558,8 @@ export default function FeedCard({ content }: { content: ResaContent }) {
         <div className="border-t border-slate-100 bg-white px-6 py-5 sm:px-7">
           {replyingTo && (
             <div className="mb-2 flex items-center justify-between rounded-xl bg-blue-50 px-3 py-2 text-xs text-[#0C1A3D]">
-              <span>A responder a {replyingTo.author_display_name || "este comentário"}</span>
-              <button type="button" onClick={() => setReplyingTo(null)} className="font-semibold underline underline-offset-2">Cancelar resposta</button>
+              <span>{t("feedReplyingTo")} {replyingTo.author_display_name || "este comentário"}</span>
+              <button type="button" onClick={() => setReplyingTo(null)} className="font-semibold underline underline-offset-2">{t("feedCancelReply")}</button>
             </div>
           )}
           <div className="flex gap-2">
@@ -568,9 +568,9 @@ export default function FeedCard({ content }: { content: ResaContent }) {
               onChange={(e) => setComment(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submitComment(); } }}
               maxLength={5000}
-              aria-label={replyingTo ? "Escrever uma resposta" : "Escrever um comentário"}
+              aria-label={replyingTo ? t("feedWriteReply") : t("feedWriteComment")}
               className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-[#0C1A3D]/30 focus:bg-white"
-              placeholder={replyingTo ? "Escreve a tua resposta…" : t("commentPlaceholder")}
+              placeholder={replyingTo ? t("feedReplyPlaceholder") : t("commentPlaceholder")}
             />
             <button type="button" onClick={() => void submitComment()} disabled={!comment.trim()} className="inline-flex items-center gap-2 rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
               <ResaIcon name="send" size={15} />
@@ -588,13 +588,13 @@ export default function FeedCard({ content }: { content: ResaContent }) {
                   )}
                   <div className="min-w-0 flex-1">
                     {item.author_id ? <Link href={"/resa/profile/" + encodeURIComponent(item.author_id)} className="block truncate text-xs font-semibold text-[#0C1A3D] hover:underline">{item.author_display_name || "Membro RESA"}</Link> : <span className="block text-xs font-semibold text-[#0C1A3D]">{item.author_display_name || "Membro RESA"}</span>}
-                    {item.author_verification_status === "verified" && <span title="Conta verificada pelo ZION" aria-label="Conta verificada pelo ZION" className="ml-1 inline-flex h-4 w-4 shrink-0 items-center justify-center"><svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>}
-                    {item.author_is_founder && <span className="ml-1 inline-flex items-center rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold text-slate-600">Fundador</span>}
+                    {item.author_verification_status === "verified" && <span title={t("feedVerifiedAccount")} aria-label={t("feedVerifiedAccount")} className="ml-1 inline-flex h-4 w-4 shrink-0 items-center justify-center"><svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg></span>}
+                    {item.author_is_founder && <span className="ml-1 inline-flex items-center rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold text-slate-600">{t("feedFounder")}</span>}
                     <time dateTime={item.created_at} className="block text-[10px] text-slate-400">{item.created_at ? new Date(item.created_at).toLocaleString(locale) : ""}</time>
                   </div>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{item.content || item.body || ""}</p>
-                {!item.parent_id && <button type="button" onClick={() => setReplyingTo(item)} className="mt-2 text-xs font-semibold text-[#0C1A3D] hover:underline">Responder</button>}
+                {!item.parent_id && <button type="button" onClick={() => setReplyingTo(item)} className="mt-2 text-xs font-semibold text-[#0C1A3D] hover:underline">{t("feedReply")}</button>}
               </div>
             ))}
           </div>
