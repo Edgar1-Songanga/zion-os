@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import { resaRequest } from "@/lib/resa/api";
 import { OrganizationSelector, type ZionOrganization } from "@/components/organization/OrganizationSelector";
 import ReportIntakePanel from "@/components/reports/ReportIntakePanel";
@@ -55,6 +56,7 @@ function reportFailureMessage(reason: unknown, area: string) {
 }
 
 export default function ReportsPage() {
+  const { t } = useTranslation();
   const [organizationId, setOrganizationId] = useState("");
   const [organization, setOrganization] = useState<ZionOrganization | null>(null);
   const [ministries, setMinistries] = useState<MinistryRow[]>([]);
@@ -117,11 +119,11 @@ export default function ReportsPage() {
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E2C477]">ZION OS · Reporting & Governance</p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Centro de relatórios</h1>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{t("reportsHeading")}</h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">Uma visão consolidada dos registos operacionais da organização. Os indicadores são recolhidos dos dados existentes; informação em falta é identificada, nunca substituída por números fictícios.</p>
             </div>
             <div className="relative min-w-0 rounded-2xl border border-white/15 bg-white/[0.07] p-4 lg:min-w-[285px]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Estado da consulta</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">{t("reportsQueryStatus")}</p>
               <p className="mt-2 text-sm font-semibold">{loading ? "A recolher dados…" : lastUpdated ? "Dados consultados" : "À espera da organização"}</p>
               <p className="mt-1 text-xs text-slate-400">{lastUpdated ? new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium", timeStyle: "short" }).format(new Date(lastUpdated)) : "Selecione uma organização para iniciar"}</p>
             </div>
@@ -134,8 +136,8 @@ export default function ReportsPage() {
             {organization && <p className="mt-2 text-xs text-slate-500">Âmbito: <strong className="text-slate-700">{organization.name}</strong> · {organization.organization_type}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void refresh(organizationId)} disabled={!organizationId || loading} className="rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#172c55] disabled:opacity-40">{loading ? "A atualizar…" : "Atualizar dados"}</button>
-            <button type="button" onClick={() => window.print()} disabled={!organizationId || loading} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0C1A3D] hover:border-[#C8A24A] disabled:opacity-40">Imprimir / guardar PDF</button>
+            <button type="button" onClick={() => void refresh(organizationId)} disabled={!organizationId || loading} className="rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#172c55] disabled:opacity-40">{loading ? t("refreshing") : t("reportsRefresh")}</button>
+            <button type="button" onClick={() => window.print()} disabled={!organizationId || loading} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0C1A3D] hover:border-[#C8A24A] disabled:opacity-40">{t("reportsPrint")}</button>
           </div>
         </section>
 
@@ -150,7 +152,7 @@ export default function ReportsPage() {
         />
 
         <section aria-labelledby="complementary-metrics-title">
-          <div className="mb-4"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7A34]">Indicadores complementares</p><h2 id="complementary-metrics-title" className="mt-2 text-xl font-semibold tracking-tight">Participação e liderança</h2><p className="mt-1 text-sm text-slate-500">Métricas operacionais que complementam — sem repetir — os indicadores institucionais acima.</p></div>
+          <div className="mb-4"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7A34]">Indicadores complementares</p><h2 id="complementary-metrics-title" className="mt-2 text-xl font-semibold tracking-tight">{t("reportsParticipation")}</h2><p className="mt-1 text-sm text-slate-500">{t("reportsMetricsDesc")}</p></div>
           <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
             {[
               { label: "Membros nos ministérios", value: ministryDataAvailable ? numberLabel(members) : "—", detail: "Soma de adesões; uma pessoa pode participar em vários ministérios" },
@@ -165,7 +167,7 @@ export default function ReportsPage() {
 
         <section className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
           <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 p-5"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Ministérios e relatórios</p><h2 className="mt-1 text-lg font-semibold">Registos disponíveis</h2></div>
+            <div className="border-b border-slate-100 p-5"><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Ministérios e relatórios</p><h2 className="mt-1 text-lg font-semibold">{t("reportsAvailable")}</h2></div>
             {ministryDataAvailable === false ? <p className="p-6 text-sm text-amber-800">Não foi possível confirmar os ministérios. Atualize os dados ou tente novamente mais tarde.</p> : ministries.length === 0 ? <p className="p-6 text-sm text-slate-500">{organizationId ? "Ainda não existem ministérios registados nesta organização." : "Selecione uma organização."}</p> : (
               <div className="divide-y divide-slate-100">
                 {ministries.map((ministry) => (
@@ -180,8 +182,8 @@ export default function ReportsPage() {
           </article>
 
           <article className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Ministério Jovem</p>
-            <h2 className="mt-1 text-lg font-semibold">Atividades, participação e progressão</h2>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">{t("reportsYouth")}</p>
+            <h2 className="mt-1 text-lg font-semibold">{t("reportsYouthActivities")}</h2>
             {!youth ? <p className="mt-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm leading-6 text-slate-500">O relatório jovem não está disponível neste momento. Os restantes dados carregados continuam visíveis; o painel não inventa valores em falta.</p> : (
               <div className="mt-5 space-y-3">
                 {[
