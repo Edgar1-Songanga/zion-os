@@ -146,7 +146,7 @@ export default function ExplorePage() {
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-200">RESA · Descoberta</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Encontre pessoas, ideias e comunidades.</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Pesquise publicações, membros, tópicos, comunidades e eventos num único lugar. Os resultados respeitam as permissões e a privacidade de cada espaço.</p>
-          <form onSubmit={(event) => void search(event)} className="mt-7 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lg sm:flex-row">
+          <form onSubmit={(event) => void search(event)} className="zion-form mt-7 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-lg sm:flex-row">
             <input
               value={q}
               onChange={(event) => setQ(event.target.value)}
