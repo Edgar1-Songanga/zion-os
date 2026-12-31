@@ -7,9 +7,12 @@ declare
   source_org uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   candidate_org uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   restricted_org uuid := 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  destination_org uuid := 'ffffffff-ffff-4fff-8fff-ffffffffffff';
   active_candidate uuid;
   deceased_candidate uuid;
   same_church_candidate uuid;
+  destination_member uuid;
+  transfer_id uuid;
   active_identity uuid;
   deceased_identity uuid;
   visible_count integer;
@@ -19,7 +22,8 @@ begin
   insert into public.organizations(id, name) values
     (source_org, 'Source Church'),
     (candidate_org, 'Authorized Candidate Church'),
-    (restricted_org, 'Restricted Candidate Church');
+    (restricted_org, 'Restricted Candidate Church'),
+    (destination_org, 'Destination Church');
 
   insert into public.zion_test_org_permissions(actor_id, organization_id, permission_key) values
     (actor_authorized, source_org, 'church.members.manage'),
@@ -116,6 +120,57 @@ begin
     );
   if visible_count <> 0 then
     raise exception 'A non-exact name match was incorrectly returned as a candidate';
+  end if;
+
+  -- A valid cross-church transfer must pass the local duplicate guard,
+  -- preserve the canonical identity, and activate exactly one destination row.
+  insert into public.church_member_transfers(
+    member_record_id, origin_organization_id, destination_organization_id,
+    status, request_date, requested_by
+  ) values (
+    same_church_candidate, source_org, destination_org,
+    'PENDING', current_date, actor_authorized
+  ) returning id into transfer_id;
+
+  update public.church_member_transfers
+     set status = 'ACCEPTED',
+         decided_by = actor_authorized,
+         decided_at = now()
+   where id = transfer_id;
+
+  select id into destination_member
+    from public.church_member_records
+   where organization_id = destination_org
+     and person_identity_id = (
+       select person_identity_id
+         from public.church_member_records
+        where id = same_church_candidate
+     );
+
+  if destination_member is null then
+    raise exception 'Accepted transfer did not create destination membership with the same global identity';
+  end if;
+
+  if (select membership_status from public.church_member_records where id = same_church_candidate) <> 'TRANSFERRED' then
+    raise exception 'Accepted transfer did not mark the origin membership TRANSFERRED';
+  end if;
+
+  -- Replaying the same accepted status must not create another destination row.
+  update public.church_member_transfers
+     set status = 'ACCEPTED'
+   where id = transfer_id;
+
+  if (
+    select count(*)
+      from public.church_member_records
+     where organization_id = destination_org
+       and person_identity_id = (
+         select person_identity_id
+           from public.church_member_records
+          where id = same_church_candidate
+       )
+  ) <> 1 then
+    raise exception 'Transfer replay created a duplicate destination membership';
   end if;
 
   -- The trigger must reject an exact duplicate even if two requests race after lookup.
