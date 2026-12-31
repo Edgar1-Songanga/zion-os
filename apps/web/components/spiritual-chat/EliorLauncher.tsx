@@ -29,7 +29,7 @@ export default function EliorLauncher() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  if (!authenticated || pathname === "/spiritual-chat" || pathname.startsWith("/auth/") || pathname === "/") return null;
+  if (!authenticated || pathname === "/spiritual-chat" || pathname === "/resa" || pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/") return null;
 
   return (
     <div className="fixed bottom-5 right-4 z-[70] sm:bottom-7 sm:right-7">
