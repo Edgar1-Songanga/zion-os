@@ -163,7 +163,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
     ] },
   ]);
 
-  const nested = new Set(["/admin", "/church-administration", "/secretariat", "/finance", "/hr", "/payroll", "/reports", "/ministry", "/youth", "/stewardship", "/resa", "/sabbath-school"]);
+  const nested = new Set(["/settings"]);"/admin", "/church-administration", "/secretariat", "/finance", "/hr", "/payroll", "/reports", "/ministry", "/youth", "/stewardship", "/resa", "/sabbath-school"]);
   return (
     <>
       {mobileOpen && !isDesktop && <button type="button" aria-label="Fechar navegação" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-[2px] md:hidden" />}
@@ -193,7 +193,7 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
           ))}
         </nav>
 
-        <div className="mt-2 shrink-0 border-t border-white/10 px-1 pt-2 md:mt-4 md:px-2 md:pt-3">
+        <div className="mt-2 shrink-0 border-t border-white/10 px-1 pt-2 md:mt-4 md:px-2 md:pt-3">\n          <Link href="/settings/appearance" onClick={onClose} aria-current={pathname === "/settings/appearance" ? "page" : undefined} title={collapsed ? "Aparência e temas" : undefined} className={["mb-2 flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 text-[11px] font-semibold transition md:min-h-11 md:rounded-xl md:px-3 md:text-[13px]", collapsed ? "md:justify-center md:px-0" : "md:gap-3", pathname === "/settings/appearance" ? "bg-[var(--zion-accent)]/15 text-[var(--zion-accent)]" : "text-slate-200 hover:bg-white/[0.08]"].join(" ")}>\n            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.78.34l-.06.06h-3.4l-.06-.08a1.7 1.7 0 0 0-1.78-.34l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 7.6 15l-.08-.04v-3.4l.08-.06a1.7 1.7 0 0 0 .34-1.78l-.06-.08 1.7-2.94.08.02a1.7 1.7 0 0 0 1.78-.34l.06-.06h3.4l.06.08a1.7 1.7 0 0 0 1.78.34l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 11.5l.08.04v3.4z"/></svg>\n            <span className={collapsed ? "md:hidden" : ""}>Aparência e temas</span>\n          </Link>
           {!collapsed && <p className="px-1 pb-2 text-[9px] leading-3 text-slate-300 md:px-2 md:text-[10px] md:leading-4">{t("navPermissionsHint")}</p>}
           <button type="button" onClick={() => void signOut()} disabled={signingOut} className={["flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[11px] font-semibold md:min-h-11 md:rounded-xl md:py-2.5 md:text-[13px] text-red-200 transition hover:bg-red-500/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0B85A] disabled:cursor-wait disabled:opacity-60", collapsed ? "md:justify-center md:px-0" : "md:gap-3 md:px-3"].join(" ")} title={t("navSignOut")}>
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3M21 4v16" /></svg>
