@@ -96,3 +96,17 @@ The API implementation was inspected after the SQL correction:
 - The offline `syncOffline(..., action='create')` path currently calls `sync_church_member_offline` directly and does not run the cross-church candidate search first. The database insert guard protects exact same-church name/date-of-birth duplicates, but this offline path is not yet protected by the cross-church review rule.
 - Do not solve this by weakening the database guard or by silently allowing an offline insert when the candidate RPC is missing. The API and database migration need a coordinated release: candidate check, conflict response with review context, and a safe offline retry after authorized review.
 - The production recheck on 2026-12-31 confirmed the identity table, identity column, candidate RPC and candidate guard are absent; the production database has one member record and no transfer records. The transfer acceptance function is present but is the older implementation.
+
+
+## Offline creation parity correction — 2026-12-31
+
+The API's offline create path now performs the same permission-scoped identity-candidate lookup as the online create path whenever a valid birth date is supplied. If candidates are found, it returns a conflict and does not call the offline synchronization RPC. A unit regression test was added to assert that behaviour.
+
+This closes the previously identified gap for offline creates with a birth date at the application layer. It does not replace the database trigger, which remains the concurrency boundary for exact same-church duplicates.
+
+## Verification status after this change
+
+- API source and unit test changes are committed to `main`.
+- GitHub currently reports no workflow runs and no combined status entries for the latest commit. Therefore these tests have not been verified as passing.
+- Production database remains unchanged.
+- Records created without a birth date are still a policy gap: exact name/date matching cannot run. Do not claim universal duplicate prevention until an audited manual-review/exception workflow is implemented for missing or ambiguous identity attributes.
