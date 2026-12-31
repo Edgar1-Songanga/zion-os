@@ -76,7 +76,7 @@ describe("SpiritualAiService", () => {
     const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
     await service.enhance({ prompt: "Como funciona a fotossíntese?" });
     expect(ai.generate.mock.calls[0][0].systemContext).toContain("REQUEST ROUTING: general_question");
-    expect(ai.generate.mock.calls[0][0].systemContext).toContain("instead of forcing a Bible study");
+    expect(ai.generate.mock.calls[0][0].systemContext).toContain("Do not force a spiritual frame onto unrelated technical or everyday questions.");
   });
 
   it("routes questions about God's existence and human suffering through the Bible and Adventist theology", async () => {
