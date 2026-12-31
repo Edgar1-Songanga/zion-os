@@ -16,27 +16,19 @@ export default function StatCard({
   className = "",
 }: StatCardProps) {
   return (
-    <div
-      className={`group relative overflow-hidden rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--zion-shadow-md)] ${className}`}
-    >
-      <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-[var(--zion-sky)]/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
-
-      <div className="relative z-10 flex h-full flex-col justify-between">
-        {icon && <div className="mb-4 text-2xl text-[var(--zion-primary)]">{icon}</div>}
-
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--zion-muted)]">
-          {label}
-        </p>
-
-        <h3 className="mt-3 text-4xl font-bold tracking-tight text-[var(--zion-dark)]">
-          {value}
-        </h3>
-
-        {description && (
-          <p className="mt-3 text-sm leading-6 text-[var(--zion-muted)]">
-            {description}
-          </p>
+    <div className={`zion-card group relative isolate flex min-h-40 flex-col justify-between overflow-hidden p-5 sm:p-6 ${className}`}>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(120,148,181,.13),transparent_68%)] transition-transform duration-500 group-hover:scale-110" />
+      <div className="relative flex items-start justify-between gap-4">
+        <p className="zion-eyebrow max-w-[75%]">{label}</p>
+        {icon && (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--zion-border)] bg-white/[0.035] text-[var(--zion-gold)] [&>svg]:h-5 [&>svg]:w-5">
+            {icon}
+          </span>
         )}
+      </div>
+      <div className="relative mt-5">
+        <p className="text-3xl font-semibold tracking-[-0.045em] text-[var(--zion-text)] sm:text-4xl">{value}</p>
+        {description && <p className="mt-2 text-sm leading-5 text-[var(--zion-muted)]">{description}</p>}
       </div>
     </div>
   );
