@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --zion-primary: #0B2D4D;
-  --zion-primary-deep: #071E35;
-  --zion-blue: #315F86;
-  --zion-sky: #78A7C8;
-  --zion-gold: #C8A24A;
-  --zion-warm: #E0B85A;
-  --zion-light: #F4F6F9;
-  --zion-dark: #09131F;
-  --zion-white: #FFFFFF;
+  color-scheme: dark;
+  --zion-primary: #D6B66B;
+  --zion-primary-deep: #A9873F;
+  --zion-blue: #7894B5;
+  --zion-sky: #9AB5D1;
+  --zion-gold: #D6B66B;
+  --zion-warm: #F0D99A;
+  --zion-light: #F2F0EA;
+  --zion-dark: #07090D;
+  --zion-white: #F7F5EF;
 
-  --zion-canvas: #F4F6F9;
-  --zion-surface: #FFFFFF;
-  --zion-surface-muted: #F8FAFC;
-  --zion-border: #E3E8EF;
-  --zion-border-strong: #CBD5E1;
-  --zion-text: #101C2B;
-  --zion-muted: #66758A;
-  --zion-subtle: #8A97A8;
+  --zion-canvas: #090B10;
+  --zion-surface: #11151D;
+  --zion-surface-muted: #171C26;
+  --zion-border: rgba(214, 182, 107, 0.16);
+  --zion-border-strong: rgba(214, 182, 107, 0.32);
+  --zion-text: #F2F0EA;
+  --zion-muted: #A5ADBA;
+  --zion-subtle: #788292;
 
   --card: var(--zion-surface);
   --border: var(--zion-border);
   --text-primary: var(--zion-text);
   --text-secondary: var(--zion-muted);
 
-  --zion-shadow: 0 16px 42px rgba(9, 27, 47, 0.08);
-  --zion-shadow-soft: 0 6px 22px rgba(9, 27, 47, 0.055);
-  --zion-shadow-raised: 0 22px 55px rgba(9, 27, 47, 0.12);
-  --zion-radius-card: 20px;
-  --zion-radius-panel: 26px;
-  --zion-focus: 0 0 0 3px rgba(49, 95, 134, 0.22);
+  --zion-shadow: 0 18px 55px rgba(0, 0, 0, 0.32);
+  --zion-shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.22);
+  --zion-shadow-raised: 0 26px 80px rgba(0, 0, 0, 0.42);
+  --zion-radius-card: 22px;
+  --zion-radius-panel: 28px;
+  --zion-focus: 0 0 0 3px rgba(214, 182, 107, 0.28);
 }
 
 * { box-sizing: border-box; }
@@ -46,9 +46,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 12% 0%, rgba(120, 167, 200, 0.10), transparent 34rem),
-    var(--zion-canvas);
+  background: radial-gradient(ellipse at 50% -18rem, rgba(214,182,107,0.12), transparent 44rem), radial-gradient(ellipse at 100% 45%, rgba(71,98,132,0.10), transparent 38rem), var(--zion-canvas);
   color: var(--zion-text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -170,3 +168,49 @@ body {
 .zion-chat-minimal button[class*="bg-gradient-to-r"] span { color:#fff !important; }
 .zion-chat-minimal button:focus-visible,.zion-chat-minimal input:focus-visible,.zion-chat-minimal textarea:focus-visible,.zion-chat-minimal select:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
 .zion-chat-minimal article { box-shadow:0 12px 36px rgba(15,23,42,.06); }
+
+
+/* ZION timeless luxury system — material, depth and restrained metallic detail. */
+.zion-page { background-color: var(--zion-canvas); color: var(--zion-text); }
+.zion-panel {
+  border-color: var(--zion-border);
+  background: linear-gradient(145deg, rgba(24,29,39,.96), rgba(14,18,26,.98));
+  box-shadow: var(--zion-shadow-soft);
+}
+.zion-card {
+  border-color: var(--zion-border);
+  background: linear-gradient(150deg, rgba(25,30,40,.98), rgba(15,19,27,.98));
+  box-shadow: var(--zion-shadow-soft);
+}
+.zion-card-interactive:hover { border-color: var(--zion-border-strong); box-shadow: var(--zion-shadow); }
+.zion-eyebrow { color: var(--zion-gold); letter-spacing: .19em; }
+.zion-muted { color: var(--zion-muted); }
+.zion-control {
+  border-color: rgba(214,182,107,.22);
+  background: #11151D;
+  color: var(--zion-text);
+}
+.zion-control:hover { border-color: rgba(214,182,107,.48); }
+.zion-control:focus-visible { border-color: var(--zion-gold); box-shadow: var(--zion-focus); }
+.zion-button-primary {
+  border-color: #D6B66B;
+  background: linear-gradient(135deg,#E5CB88,#B8954E);
+  color: #17130A;
+  box-shadow: 0 8px 24px rgba(214,182,107,.16);
+}
+.zion-button-primary:hover { border-color: #F0D99A; background: linear-gradient(135deg,#F0D99A,#C5A45D); }
+.zion-resa-chrome {
+  border-color: rgba(214,182,107,.15) !important;
+  background: rgba(9,11,16,.88) !important;
+  color: #F2F0EA !important;
+  box-shadow: 0 12px 36px rgba(0,0,0,.24);
+}
+.zion-resa-chrome a, .zion-resa-chrome button { color: #D7DCE5; }
+.zion-resa-chrome a:hover, .zion-resa-chrome button:hover { color: #F0D99A; }
+.zion-resa-chrome [role="menu"], .zion-resa-chrome [role="menuitem"] { color: #E9E5DA; }
+.zion-resa-chrome [role="menu"] { border-color: rgba(214,182,107,.2); background: #121720; }
+.zion-resa-chrome [role="menuitem"]:hover { background: rgba(214,182,107,.09); }
+.zion-resa-chrome .zion-resa-brand { color: #F0D99A !important; }
+@media (prefers-reduced-motion: reduce) {
+  .zion-card, .zion-card-interactive, .zion-control, .zion-button-primary { transition: none !important; }
+}
