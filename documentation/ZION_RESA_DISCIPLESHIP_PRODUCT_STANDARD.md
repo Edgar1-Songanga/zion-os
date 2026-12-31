@@ -20,7 +20,7 @@ Use the official Portuguese names published by the Seventh-day Adventist Church 
 
 The South American Division's official portal lists the following departmental/service names (the exact local implementation and availability depend on the territory and organizational level):
 
-- ASA / **Ação Solidária Adventista**
+- **Serviço à Comunidade** (designação funcional na experiência ZION; a estrutura local e a sua governação permanecem configuráveis)
 - **Associação Ministerial**
 - **Aventureiros**
 - **Comunicação**
@@ -187,7 +187,7 @@ A release candidate is presentable only when:
 - Official Adventist organizational identity and Manual: https://institucional.adventistas.org/pt/quem-somos/identidade/manual-da-igreja/
 - DSA official departments and services navigation: https://downloads.adventistas.org/pt/institucional/manuais-e-guias/manual-da-igreja-revisao-2025/
 - Official 2025–2030 General Conference departmental leadership: https://noticias.adventistas.org/pt/igreja-adventista-elege-lideres-departamentais-para-o-periodo-de-2025-a-2030/
-- Ação Solidária Adventista (ASA): https://www.adventistas.org/pt/asa/
+- Referência institucional para serviço comunitário: Manual da Igreja e orientações territoriais aplicáveis.
 - Escola Sabatina: https://www.adventistas.org/pt/escolasabatina/
 - Ministério do Adolescente: https://www.adventistas.org/pt/adolescentes/sobre-nos/
 
