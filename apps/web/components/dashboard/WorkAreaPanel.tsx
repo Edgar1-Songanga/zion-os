@@ -127,8 +127,8 @@ export default function WorkAreaPanel({ areas }: { areas: WorkArea[] }) {
   const language = locale in copy ? (locale as keyof typeof copy) : "en";
   const words = copy[language];
   return (
-    <section lang={locale} aria-busy={!ready} className="mx-auto mb-8 w-full max-w-7xl px-4 pt-6 sm:px-8" aria-labelledby="work-area-title">
-      <div className="rounded-[24px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(9,27,47,0.055)] sm:p-7">
+    <section lang={locale} aria-busy={!ready} className="zion-theme-content mx-auto mb-8 w-full max-w-7xl px-4 pt-6 sm:px-8" aria-labelledby="work-area-title">
+      <div className="zion-theme-card rounded-[24px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(9,27,47,0.055)] sm:p-7">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{words.eyebrow}</p>
@@ -143,12 +143,12 @@ export default function WorkAreaPanel({ areas }: { areas: WorkArea[] }) {
             const translated = words.areas[area.href as keyof typeof english.areas] ?? [area.title, area.description];
             const [title, description] = translated;
             return pending ? (
-              <div key={area.href} className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+              <div key={area.href} className="zion-theme-card rounded-2xl border border-amber-200 bg-amber-50 p-5">
                 <h2 className="font-semibold text-amber-950">{title}</h2>
                 <p className="mt-2 text-sm leading-6 text-amber-900">{description}</p>
               </div>
             ) : (
-              <Link key={area.href} href={area.href} className="group flex min-h-[156px] flex-col rounded-[18px] border border-slate-200 bg-white p-5 shadow-[0_3px_14px_rgba(9,27,47,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(9,27,47,0.085)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315F86] focus-visible:ring-offset-2">
+              <Link key={area.href} href={area.href} className="zion-theme-card group flex min-h-[156px] flex-col rounded-[18px] border border-slate-200 bg-white p-5 shadow-[0_3px_14px_rgba(9,27,47,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(9,27,47,0.085)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315F86] focus-visible:ring-offset-2">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-semibold text-slate-900">{title}</h2>
                   <span aria-hidden="true" className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-[#0B2D4D]">→</span>
