@@ -1,6 +1,6 @@
 "use client";
 import { createClient } from "@/lib/supabase/client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 export const ZION_THEMES = [
 {id:"obsidian",name:"Signature Obsidian",description:"Escuro, profundo e dourado.",canvas:"#090B10",surface:"#141923",raised:"#1B2230",text:"#F2F0EA",muted:"#A5ADBA",accent:"#D6B66B",accentText:"#17130A",border:"rgba(214,182,107,.22)",scheme:"dark"},
@@ -16,18 +16,101 @@ export const ZION_THEMES = [
 {id:"rose",name:"Signature Rose",description:"Rosa mineral e champanhe.",canvas:"#F4E9E9",surface:"#FFFAFA",raised:"#EEDDDD",text:"#30262A",muted:"#806F74",accent:"#925C67",accentText:"#FFFFFF",border:"rgba(185,121,133,.22)",scheme:"light"},
 {id:"forest",name:"Signature Forest",description:"Verde-floresta e ouro suave.",canvas:"#10271F",surface:"#18352A",raised:"#214333",text:"#F0F3EA",muted:"#B1C1B3",accent:"#D9C18A",accentText:"#1B2118",border:"rgba(217,193,138,.24)",scheme:"dark"}
 ] as const;
-export type ZionThemeId=(typeof ZION_THEMES)[number]["id"];
-type Value={theme:ZionThemeId;setTheme:(value:ZionThemeId)=>Promise<void>;themes:typeof ZION_THEMES;saving:boolean;saveError:string|null};
-const Context=createContext<Value|null>(null), KEY="zion.theme";
-const valid=(v:unknown):v is ZionThemeId=>typeof v==="string"&&ZION_THEMES.some(t=>t.id===v);
-export function ThemeProvider({children}:{children:React.ReactNode}){
- const [theme,setThemeState]=useState<ZionThemeId>("obsidian"),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState<string|null>(null);
- useEffect(()=>{let active=true;const apply=(v:ZionThemeId)=>{setThemeState(v);document.documentElement.dataset.zionTheme=v;document.documentElement.style.colorScheme=ZION_THEMES.find(t=>t.id===v)?.scheme??"dark";window.localStorage.setItem(KEY,v)};
- const restore=async()=>{const local=window.localStorage.getItem(KEY);try{const supabase=createClient();const {data}=await supabase.auth.getUser();const preferred=data.user?.user_metadata?.preferred_theme;const next=valid(preferred)?preferred:valid(local)?local:"obsidian";if(!active)return;apply(next);if(data.user&&!valid(preferred)&&valid(local)){const {error}=await supabase.auth.updateUser({data:{preferred_theme:local}});if(error)console.error("[ZION theme] Local preference sync failed.",error)}}catch{if(active)apply(valid(local)?local:"obsidian")}};
- void restore();const supabase=createClient();const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>{if(!["SIGNED_IN","USER_UPDATED","TOKEN_REFRESHED"].includes(event))return;const p=session?.user?.user_metadata?.preferred_theme;if(valid(p)){setThemeState(p);document.documentElement.dataset.zionTheme=p;window.localStorage.setItem(KEY,p)}});return()=>{active=false;listener.subscription.unsubscribe()}},[]);
- useEffect(()=>{document.documentElement.dataset.zionTheme=theme;document.documentElement.style.colorScheme=ZION_THEMES.find(t=>t.id===theme)?.scheme??"dark";window.localStorage.setItem(KEY,theme)},[theme]);
- const setTheme=useCallback(async(next:ZionThemeId)=>{if(!valid(next))return;setThemeState(next);setSaveError(null);window.localStorage.setItem(KEY,next);setSaving(true);try{const supabase=createClient();const {data}=await supabase.auth.getUser();if(data.user){const {error}=await supabase.auth.updateUser({data:{preferred_theme:next}});if(error)throw error}}catch(error){console.error("[ZION theme] Account preference save failed.",error);setSaveError("O tema foi aplicado neste dispositivo, mas não foi possível guardá-lo na conta.")}finally{setSaving(false)}},[]);
- const value=useMemo(()=>({theme,setTheme,themes:ZION_THEMES,saving,saveError}),[theme,setTheme,saving,saveError]);
- return <Context.Provider value={value}>{children}</Context.Provider>
+
+export type ZionThemeId = (typeof ZION_THEMES)[number]["id"];
+type Value = { theme: ZionThemeId; setTheme: (value: ZionThemeId) => Promise<void>; themes: typeof ZION_THEMES; saving: boolean; saveError: string | null };
+const Context = createContext<Value | null>(null);
+const KEY = "zion.theme";
+const accountKey = (userId: string) => `${KEY}:${userId}`;
+const valid = (value: unknown): value is ZionThemeId => typeof value === "string" && ZION_THEMES.some((item) => item.id === value);
+const readTheme = (key: string, fallback: ZionThemeId = "obsidian"): ZionThemeId => {
+  try { const value = window.localStorage.getItem(key); return valid(value) ? value : fallback; }
+  catch { return fallback; }
+};
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setThemeState] = useState<ZionThemeId>("obsidian");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const authRevision = useRef(0);
+
+  const applyTheme = useCallback((value: ZionThemeId, storageKey = KEY) => {
+    setThemeState(value);
+    document.documentElement.dataset.zionTheme = value;
+    document.documentElement.style.colorScheme = ZION_THEMES.find((item) => item.id === value)?.scheme ?? "dark";
+    try { window.localStorage.setItem(storageKey, value); } catch { /* Storage may be unavailable; the active theme still applies. */ }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+    const initialRevision = authRevision.current;
+
+    const restore = async () => {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!active || authRevision.current !== initialRevision) return;
+        const user = data.user;
+        const preferred = user?.user_metadata?.preferred_theme;
+        const storageKey = user ? accountKey(user.id) : KEY;
+        const next = valid(preferred) ? preferred : readTheme(storageKey);
+        applyTheme(next, storageKey);
+      } catch (error) {
+        if (active && authRevision.current === initialRevision) {
+          console.error("[ZION theme] Preference restore failed.", error);
+          applyTheme(readTheme(KEY));
+        }
+      }
+    };
+
+    void restore();
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "TOKEN_REFRESHED"].includes(event)) return;
+      authRevision.current += 1;
+      const user = session?.user;
+      const storageKey = user ? accountKey(user.id) : KEY;
+      const preferred = user?.user_metadata?.preferred_theme;
+      const next = valid(preferred) ? preferred : readTheme(storageKey);
+      applyTheme(next, storageKey);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [applyTheme]);
+
+  const setTheme = useCallback(async (next: ZionThemeId) => {
+    if (!valid(next)) return;
+    authRevision.current += 1;
+    setSaveError(null);
+    applyTheme(next);
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (data.user) {
+        const key = accountKey(data.user.id);
+        try { window.localStorage.setItem(key, next); } catch { /* Account metadata remains the durable preference. */ }
+        const { error } = await supabase.auth.updateUser({ data: { preferred_theme: next } });
+        if (error) throw error;
+      }
+    } catch (error) {
+      console.error("[ZION theme] Account preference save failed.", error);
+      setSaveError("O tema foi aplicado neste dispositivo, mas não foi possível guardá-lo na conta.");
+    } finally {
+      setSaving(false);
+    }
+  }, [applyTheme]);
+
+  const value = useMemo(() => ({ theme, setTheme, themes: ZION_THEMES, saving, saveError }), [theme, setTheme, saving, saveError]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
-export function useZionTheme(){const value=useContext(Context);if(!value)throw new Error("useZionTheme must be used inside ThemeProvider");return value}
+
+export function useZionTheme() {
+  const value = useContext(Context);
+  if (!value) throw new Error("useZionTheme must be used inside ThemeProvider");
+  return value;
+}
