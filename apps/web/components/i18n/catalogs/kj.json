@@ -35,7 +35,7 @@
   "canon": "Omakalo",
   "ai": "IA",
   "growthCommunity": "Okwekwatha na Komunidade",
-  "open": "Tuka",
+  "open": "Yuulula",
   "engineAvailable": "Motor oya li · experiência oya li po",
   "apiIntegrated": "API yolukwa · experiência oya li po",
   "contentRepository": "API yolukwa · ondjila dhoongenga diya yakoleka",
@@ -174,5 +174,9 @@
   "navSignOut": "Sign out",
   "navSignOutLoading": "Signing out…",
   "navPermissionsHint": "Navigation only shows the areas available to your role.",
-  "navSignOutError": "Could not sign out. Please try again."
+  "navSignOutError": "Could not sign out. Please try again.",
+  "topSearch": "Konga",
+  "topOpenNav": "Yuulula",
+  "topCloseNav": "Edila",
+  "topCloseSearch": "Edila"
 }
