@@ -124,7 +124,7 @@ describe('ChurchMembersService', () => {
 
   it('creates a member with normalized fields and server-derived audit identities', async () => {
     postSpy.mockResolvedValueOnce([{ id: memberId, first_name: 'Ana', last_name: 'Silva' }] as never);
-    await service.create(accessToken, organizationId, { first_name: ' Ana ', last_name: ' Silva ', membership_status: 'ACTIVE' });
+    await service.create(accessToken, organizationId, { first_name: ' Ana ', last_name: ' Silva ', birth_date: '1990-05-12', membership_status: 'ACTIVE' });
     expect(postSpy).toHaveBeenCalledWith(
       'church_member_records',
       accessToken,
@@ -173,7 +173,7 @@ describe('ChurchMembersService', () => {
   it('sends Secretariat offline creates through the atomic idempotent RPC with a client entity ID', async () => {
     const operationId = 'ed6bbd28-72a4-4a8b-95a4-4e9f01b879e2';
     await service.syncOffline(accessToken, organizationId, operationId, memberId, 'create', null, {
-      first_name: ' Ana ', last_name: ' Silva ',
+      first_name: ' Ana ', last_name: ' Silva ', birth_date: '1990-05-12',
     });
     expect(rpcSpy).toHaveBeenCalledWith('sync_church_member_offline', accessToken, {
       p_operation_id: operationId,
