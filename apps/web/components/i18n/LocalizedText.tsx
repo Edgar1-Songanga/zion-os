@@ -10,18 +10,29 @@ type Props = {
 };
 
 export function LocalizedText({ text, contentType = "dynamic", className }: Props) {
-  const { locale, translateText } = useTranslation();
+  const { locale, translateText, dynamicTranslationUnavailable } = useTranslation();
   const [value, setValue] = useState(text);
 
   useEffect(() => {
     let active = true;
-    setValue(text);
-    if (!text.trim() || locale === "pt-AO") return;
+    if (!text.trim()) {
+      setValue("");
+      return;
+    }
+    if (locale === "pt-AO") {
+      setValue(text);
+      return;
+    }
+
+    // Never flash Portuguese source copy inside a different selected locale.
+    setValue("");
+    if (dynamicTranslationUnavailable) return;
+
     void translateText(text, contentType).then((translated) => {
-      if (active) setValue(translated);
+      if (active && translated.trim()) setValue(translated);
     });
     return () => { active = false; };
-  }, [text, locale, contentType, translateText]);
+  }, [text, locale, contentType, translateText, dynamicTranslationUnavailable]);
 
-  return <span className={className}>{value}</span>;
+  return <span lang={locale} className={className} aria-busy={locale !== "pt-AO" && !value}>{value}</span>;
 }
