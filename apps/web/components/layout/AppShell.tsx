@@ -7,6 +7,7 @@ import Topbar from "@/components/layout/Topbar";
 import Footer from "@/components/layout/Footer";
 import SessionPermissionRefresh from "@/components/auth/SessionPermissionRefresh";
 import AlphaLauncher from "@/components/spiritual-chat/AlphaLauncher";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,10 +19,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // Public entry and authentication pages stay outside the private dashboard shell.
   if (isResa || isPublicEntry) {
-    return <><SessionPermissionRefresh />{children}<AlphaLauncher /></>;
+    return <ThemeProvider><SessionPermissionRefresh />{children}<AlphaLauncher /></ThemeProvider>;
   }
 
   return (
+    <ThemeProvider>
     <>
     <SessionPermissionRefresh />
     <div className="flex h-dvh min-h-0 overflow-hidden">
@@ -36,5 +38,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     </div>
     <AlphaLauncher />
     </>
+    </ThemeProvider>
   );
 }
