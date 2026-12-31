@@ -225,7 +225,7 @@ export default function AccountPage() {
             <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountEmailAccess")}</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Email atual: <span className="font-medium text-[var(--zion-dark)]">{email || "não disponível"}</span></p>
           </div>
-          <form onSubmit={updateEmail} className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <form onSubmit={updateEmail} className="zion-form mt-6 flex flex-col gap-3 sm:flex-row">
             <input type="email" required autoComplete="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="Novo endereço de email" className="min-w-0 flex-1 rounded-xl border border-[var(--zion-border)] px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
             <button type="submit" disabled={savingEmail} className="rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{savingEmail ? "A atualizar…" : "Alterar email"}</button>
           </form>
@@ -237,7 +237,7 @@ export default function AccountPage() {
             <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountPassword")}</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Altere a credencial usada para entrar no ZION.</p>
           </div>
-          <form onSubmit={updatePassword} className="mt-6 grid gap-4 sm:grid-cols-2">
+          <form onSubmit={updatePassword} className="zion-form mt-6 grid gap-4 sm:grid-cols-2">
             <input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova palavra-passe" className="rounded-xl border border-[var(--zion-border)] px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
             <input type="password" required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirmar palavra-passe" className="rounded-xl border border-[var(--zion-border)] px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
             <div className="sm:col-span-2"><button type="submit" disabled={savingPassword} className="rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{savingPassword ? "A atualizar…" : "Atualizar palavra-passe"}</button></div>
