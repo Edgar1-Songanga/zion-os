@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "@/components/i18n";
 import { OrganizationSelector, type ZionOrganization } from "@/components/organization/OrganizationSelector";
 import { ResaApiError, resaRequest } from "@/lib/resa/api";
 import SecretariatOfflineSyncPanel from "@/components/secretariat/SecretariatOfflineSyncPanel";
@@ -125,6 +126,7 @@ function dateLabel(value: string | null) {
 }
 
 export default function SecretariatPage() {
+  const { t } = useTranslation();
   const [organizationId, setOrganizationId] = useState("");
   const [organization, setOrganization] = useState<ZionOrganization | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -819,15 +821,15 @@ export default function SecretariatPage() {
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E2C477]">ZION OS · Administração eclesiástica</p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Secretaria</h1>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{t("secretariatHeading")}</h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
                 Registo oficial de membros, baptismos validados, relações familiares e transferências, protegido pelo âmbito e pelas permissões da organização seleccionada.
               </p>
             </div>
             <div className="relative rounded-2xl border border-white/15 bg-white/[0.07] p-4 lg:min-w-[220px]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Registo actual</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">{t("secretariatCurrentRecord")}</p>
               <p className="mt-2 text-2xl font-semibold">{loading ? "…" : members.length.toLocaleString("pt-PT")}</p>
-              <p className="mt-1 text-xs text-slate-400">membros devolvidos pela API</p>
+              <p className="mt-1 text-xs text-slate-400">{t("secretariatMembersApi")}</p>
             </div>
           </div>
         </header>
@@ -900,9 +902,9 @@ export default function SecretariatPage() {
         {notice && <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
         {identityCandidates.length > 0 && (
           <section aria-labelledby="identity-candidate-title" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm sm:p-7">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-800">Revisão de identidade · sem associação automática</p>
-            <h2 id="identity-candidate-title" className="mt-2 text-lg font-semibold text-amber-950">Possíveis registos correspondentes</h2>
-            <p className="mt-1 text-sm leading-6 text-amber-900">A pesquisa encontrou correspondências exactas de nome e data de nascimento. Confirme a identidade através do procedimento institucional e dos documentos autorizados. Não crie um segundo registo nem una pessoas apenas com base nesta correspondência.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-800">{t("secretariatIdentityReview")}</p>
+            <h2 id="identity-candidate-title" className="mt-2 text-lg font-semibold text-amber-950">{t("secretariatPossibleMatches")}</h2>
+            <p className="mt-1 text-sm leading-6 text-amber-900">{t("secretariatIdentityReviewDesc")}</p>
             <ul className="mt-4 divide-y divide-amber-200 rounded-xl border border-amber-200 bg-white">
               {identityCandidates.map((candidate) => (
                 <li key={candidate.candidate_member_record_id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -914,8 +916,8 @@ export default function SecretariatPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-amber-900">A associação, correcção ou transferência deve ser decidida por um responsável com autorização nas organizações envolvidas e ficar registada em auditoria.</p>
-            <button type="button" onClick={() => { setIdentityCandidates([]); setNotice(""); }} className="mt-4 rounded-xl border border-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-950 hover:bg-amber-100">Fechar resultados</button>
+            <p className="mt-3 text-xs text-amber-900">{t("secretariatAssociationWarning")}</p>
+            <button type="button" onClick={() => { setIdentityCandidates([]); setNotice(""); }} className="mt-4 rounded-xl border border-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-950 hover:bg-amber-100">{t("secretariatCloseResults")}</button>
           </section>
         )}
         <SecretariatOfflineSyncPanel organizationId={organizationId} onServerRefresh={refreshMembersAfterOfflineSync} />
@@ -923,21 +925,21 @@ export default function SecretariatPage() {
         {formOpen && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <div className="mb-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7A34]">{editingMember ? "Editar registo" : "Novo registo"}</p>
-              <h2 className="mt-2 text-xl font-semibold">Dados do membro</h2>
-              <p className="mt-1 text-sm text-slate-500">Com ligação, os dados são enviados para a API autenticada. Sem ligação, apenas este rascunho elegível fica encriptado no dispositivo para sincronização posterior.</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7A34]">{editingMember ? t("secretariatEditRecord") : t("secretariatNewRecord")}</p>
+              <h2 className="mt-2 text-xl font-semibold">{t("secretariatMemberData")}</h2>
+              <p className="mt-1 text-sm text-slate-500">{t("secretariatOfflineDraft")}</p>
             </div>
             <form key={`${organizationId}:${editingMember?.id ?? "new-member"}`} onSubmit={createMember} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Nome próprio *<input required name="first_name" autoComplete="given-name" defaultValue={editingMember?.first_name ?? ""} maxLength={120} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Apelido *<input required name="last_name" autoComplete="family-name" defaultValue={editingMember?.last_name ?? ""} maxLength={160} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">N.º de membro<input name="member_number" defaultValue={editingMember?.member_number ?? ""} maxLength={80} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Data de nascimento<input type="date" name="birth_date" defaultValue={editingMember?.birth_date ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Data de baptismo<input type="date" name="baptism_date" defaultValue={editingMember?.baptism_date ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Data de entrada<input type="date" name="joined_on" defaultValue={editingMember?.joined_on ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Sexo<select name="gender" defaultValue={editingMember?.gender ?? ""} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#C8A24A]"><option value="">Não especificado</option><option value="FEMALE">Feminino</option><option value="MALE">Masculino</option><option value="UNSPECIFIED">Não declarado</option></select></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Telefone<input name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={editingMember?.phone ?? ""} maxLength={40} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Email<input name="email" type="email" defaultValue={editingMember?.email ?? ""} maxLength={254} autoComplete="email" className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-600">Estado<select name="membership_status" defaultValue={editingMember?.membership_status ?? "ACTIVE"} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#C8A24A]">{Object.entries(STATUS_LABELS).filter(([value]) => value !== "REMOVED").map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatFirstName")} *<input required name="first_name" autoComplete="given-name" defaultValue={editingMember?.first_name ?? ""} maxLength={120} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatSurname")} *<input required name="last_name" autoComplete="family-name" defaultValue={editingMember?.last_name ?? ""} maxLength={160} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatMemberNumber")}<input name="member_number" defaultValue={editingMember?.member_number ?? ""} maxLength={80} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatBirthDate")}<input type="date" name="birth_date" defaultValue={editingMember?.birth_date ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatBaptismDate")}<input type="date" name="baptism_date" defaultValue={editingMember?.baptism_date ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatJoinedDate")}<input type="date" name="joined_on" defaultValue={editingMember?.joined_on ?? ""} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatGender")}<select name="gender" defaultValue={editingMember?.gender ?? ""} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#C8A24A]"><option value="">Não especificado</option><option value="FEMALE">Feminino</option><option value="MALE">Masculino</option><option value="UNSPECIFIED">Não declarado</option></select></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatPhone")}<input name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={editingMember?.phone ?? ""} maxLength={40} className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatEmail")}<input name="email" type="email" defaultValue={editingMember?.email ?? ""} maxLength={254} autoComplete="email" className="rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-600">{t("secretariatStatus")}<select name="membership_status" defaultValue={editingMember?.membership_status ?? "ACTIVE"} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#C8A24A]">{Object.entries(STATUS_LABELS).filter(([value]) => value !== "REMOVED").map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <div className="flex items-end sm:col-span-2 lg:col-span-3">
                 <button type="submit" disabled={saving} className="w-full rounded-xl bg-[#0C1A3D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#172c55] disabled:opacity-50 sm:w-auto">
                   {saving ? "A guardar…" : editingMember ? "Guardar alterações" : "Guardar registo"}
@@ -951,17 +953,17 @@ export default function SecretariatPage() {
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B7A34]">Registo eclesiástico</p>
-              <h2 className="mt-2 text-xl font-semibold">Membros da organização</h2>
+              <h2 className="mt-2 text-xl font-semibold">{t("secretariatChurchMembers")}</h2>
               <p className="mt-1 text-sm text-slate-500">A listagem mostra apenas registos que a sessão autenticada tem autorização para consultar.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-[minmax(260px,1fr)_190px]">
-              <label className="grid gap-1.5 text-xs font-medium text-slate-500">Pesquisar membros<input type="search" aria-label="Pesquisar membros" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome, número, telefone ou email" className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[#C8A24A]" /></label>
-              <label className="grid gap-1.5 text-xs font-medium text-slate-500">Filtrar por estado<select aria-label="Filtrar membros por estado" value={memberStatusFilter} onChange={(event) => setMemberStatusFilter(event.target.value as typeof memberStatusFilter)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[#C8A24A]"><option value="ALL">Todos os estados</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-500">{t("secretariatSearchMembers")}<input type="search" aria-label={t("secretariatSearchMembers")} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("secretariatMemberSearchHint")} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[#C8A24A]" /></label>
+              <label className="grid gap-1.5 text-xs font-medium text-slate-500">{t("secretariatFilterStatus")}<select aria-label={t("secretariatFilterStatus")} value={memberStatusFilter} onChange={(event) => setMemberStatusFilter(event.target.value as typeof memberStatusFilter)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[#C8A24A]"><option value="ALL">{t("secretariatAllStatuses")}</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             </div>
           </div>
           {!organizationId ? <p className="p-7 text-sm text-slate-500">Seleccione uma organização para consultar o registo oficial.</p>
           : loading ? <p className="p-7 text-sm text-slate-500">A carregar registos reais…</p>
-          : filteredMembers.length === 0 ? <p className="p-7 text-sm text-slate-500">{members.length ? "Não existem membros para os filtros seleccionados." : "Não existem membros visíveis nesta organização ou a sessão não tem permissão para os consultar."}</p>
+          : filteredMembers.length === 0 ? <p className="p-7 text-sm text-slate-500">{members.length ? t("secretariatNoMembers") : t("secretariatNoAccessMembers")}</p>
           : <>
               <div className="space-y-3 p-4 md:hidden">
                 {filteredMembers.map((member) => (
