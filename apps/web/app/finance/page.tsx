@@ -95,27 +95,27 @@ export default function Finance() {
     {error&&<div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
     {notice&&<div aria-live="polite" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</div>}
     <div className="mb-6 grid gap-5 lg:grid-cols-2">
-      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createAccount}>
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createAccount} aria-busy={busy}>
         <h2 className="font-semibold text-slate-900">{t("financeAddAccount")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("financePermission")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input required maxLength={32} value={code} onChange={(event) => setCode(event.target.value)} placeholder={t("financeCode")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input required maxLength={160} value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder={t("financeAccountName")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <select value={accountType} onChange={(event) => setAccountType(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="ASSET">Ativo</option><option value="LIABILITY">Passivo</option><option value="EQUITY">Capital próprio</option><option value="REVENUE">Receita</option><option value="EXPENSE">Despesa</option></select>
+          <input required maxLength={32} value={code} onChange={(event) => setCode(event.target.value)} aria-label={t("financeCode")} placeholder={t("financeCode")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input required maxLength={160} value={accountName} onChange={(event) => setAccountName(event.target.value)} aria-label={t("financeAccountName")} placeholder={t("financeAccountName")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <select aria-label="Tipo de conta" value={accountType} onChange={(event) => setAccountType(event.target.value)} aria-label="Tipo de conta" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="ASSET">Ativo</option><option value="LIABILITY">Passivo</option><option value="EQUITY">Capital próprio</option><option value="REVENUE">Receita</option><option value="EXPENSE">Despesa</option></select>
           <input required minLength={3} maxLength={3} value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} aria-label={t("financeCurrency")} placeholder={t("financeCurrency")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase" />
         </div>
         <button disabled={!organizationId || !code.trim() || !accountName.trim() || busy} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? t("saving") : t("financeCreateAccount")}</button>
       </form>
 
-      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createJournal}>
+      <form className="zion-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={createJournal} aria-busy={busy}>
         <h2 className="font-semibold text-slate-900">{t("financeBalancedEntry")}</h2>
         <p className="mt-1 text-xs text-slate-500">{t("financeBalancedDescription")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input required maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("financeDescription")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
-          <input required type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={t("financeAmount")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <select required value={debitAccountId} onChange={(event) => setDebitAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeDebit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
-          <select required value={creditAccountId} onChange={(event) => setCreditAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeCredit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
+          <input required maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t("financeDescription")} aria-label={t("financeDescription")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
+          <input required type="date" aria-label="Data do lançamento" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input required type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} aria-label={t("financeAmount")} placeholder={t("financeAmount")} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <select required aria-label={t("financeDebit")} value={debitAccountId} onChange={(event) => setDebitAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeDebit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
+          <select required aria-label={t("financeCredit")} value={creditAccountId} onChange={(event) => setCreditAccountId(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">{t("financeCredit")}</option>{accounts.filter((account) => account.is_active).map((account) => <option key={account.id} value={account.id}>{account.code} · {account.name} ({account.currency_code})</option>)}</select>
         </div>
         <button disabled={!organizationId || accounts.filter((account) => account.is_active).length < 2 || busy || !description.trim() || !amount} className="mt-4 rounded-xl bg-[#0C1A3D] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy ? "A publicar…" : "Publicar lançamento"}</button>
         {accounts.filter((account) => account.is_active).length < 2 && <p className="mt-3 text-xs text-amber-700">{t("financeTwoAccounts")}</p>}
