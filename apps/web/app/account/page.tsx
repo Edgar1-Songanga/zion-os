@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import { createClient } from "@/lib/supabase/client";
 import { resaRequest } from "@/lib/resa/api";
 
@@ -12,6 +13,7 @@ type TotpFactor = {
 };
 
 export default function AccountPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -200,8 +202,8 @@ export default function AccountPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(200,162,74,0.25),transparent_42%)]" />
           <div className="relative">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">ZION OS</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Conta e segurança</h1>
-            <p className="mt-2 text-sm text-white/65">Credenciais e acesso pertencem à conta; informações pessoais pertencem ao perfil.</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("accountHeading")}</h1>
+            <p className="mt-2 text-sm text-white/65">{t("accountIntro")}</p>
           </div>
         </header>
 
@@ -209,18 +211,18 @@ export default function AccountPage() {
         {message && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</div>}
 
         <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-7">
-          <div className="border-b border-[var(--zion-border)] pb-5"><h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">Privacidade</h2><p className="mt-1 text-sm text-[var(--zion-muted)]">Defina quem pode ver os seus dados de perfil.</p><Link href="/account/privacy" className="mt-3 inline-flex text-sm font-semibold text-[var(--zion-primary)] underline">Configurar visibilidade avançada do perfil</Link></div>
+          <div className="border-b border-[var(--zion-border)] pb-5"><h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountPrivacy")}</h2><p className="mt-1 text-sm text-[var(--zion-muted)]">{t("accountPrivacyDesc")}</p><Link href="/account/privacy" className="mt-3 inline-flex text-sm font-semibold text-[var(--zion-primary)] underline">Configurar visibilidade avançada do perfil</Link></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {([["profile_visibility","Quem pode ver o perfil"],["bio_visibility","Quem pode ver a biografia"],["country_visibility","Quem pode ver o país"],["timezone_visibility","Quem pode ver o fuso horário"]] as const).map(([key,label]) => <label key={key} className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4"><span className="block text-sm font-semibold text-[var(--zion-dark)]">{label}</span><select value={privacy[key]} onChange={(e)=>setPrivacy(p=>({...p,[key]:e.target.value}))} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--zion-sky)]"><option value="public">Público</option><option value="friends">Amigos</option><option value="friends_of_friends">Amigos dos amigos</option><option value="private">Privado</option></select></label>)}
             {([["message_policy","Quem pode enviar mensagens"],["call_policy","Quem pode iniciar chamadas"],["group_invite_policy","Quem pode convidar para grupos"]] as const).map(([key,label]) => <label key={key} className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4"><span className="block text-sm font-semibold text-[var(--zion-dark)]">{label}</span><select value={privacy[key]} onChange={(e)=>setPrivacy(p=>({...p,[key]:e.target.value}))} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--zion-sky)]"><option value="everyone">Todos os membros</option><option value="followers">Apenas seguidores</option><option value="following">Pessoas que sigo</option><option value="none">Ninguém</option></select></label>)}
             <label className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4"><span className="block text-sm font-semibold text-[var(--zion-dark)]">Pedidos para seguir</span><select value={privacy.follow_policy} onChange={(e)=>setPrivacy(p=>({...p,follow_policy:e.target.value}))} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--zion-sky)]"><option value="auto">Aceitar automaticamente</option><option value="none">Não permitir novos seguidores</option></select></label>
           </div>
-          <button type="button" onClick={updatePrivacy} disabled={mfaBusy} className="mt-5 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">Guardar privacidade</button>
+          <button type="button" onClick={updatePrivacy} disabled={mfaBusy} className="mt-5 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{t("accountSavePrivacy")}</button>
         </section>
 
         <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-7">
           <div className="border-b border-[var(--zion-border)] pb-5">
-            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">Email de acesso</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountEmailAccess")}</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Email atual: <span className="font-medium text-[var(--zion-dark)]">{email || "não disponível"}</span></p>
           </div>
           <form onSubmit={updateEmail} className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -232,7 +234,7 @@ export default function AccountPage() {
 
         <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-7">
           <div className="border-b border-[var(--zion-border)] pb-5">
-            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">Palavra-passe</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountPassword")}</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Altere a credencial usada para entrar no ZION.</p>
           </div>
           <form onSubmit={updatePassword} className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -244,7 +246,7 @@ export default function AccountPage() {
 
         <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-7">
           <div className="border-b border-[var(--zion-border)] pb-5">
-            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">Autenticação de dois fatores (2FA)</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-[var(--zion-dark)]">{t("accountTwoFactor")}</h2>
             <p className="mt-1 text-sm text-[var(--zion-muted)]">Proteja a conta com um código temporário de uma aplicação autenticadora.</p>
           </div>
           {mfaLoading ? <p className="mt-5 text-sm text-[var(--zion-muted)]">A verificar o estado da proteção…</p> : mfaFactor?.status === "verified" && !mfaQr ? (
