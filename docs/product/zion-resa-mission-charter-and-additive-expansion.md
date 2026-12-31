@@ -63,9 +63,10 @@ Esta carta não determina a criação automática de novos módulos. Cada capaci
 - Aplicar consentimento parental, regras de proteção de menores, controlo de acesso e trilhos de auditoria.
 - Não permitir contacto privado não supervisionado entre adultos e menores.
 
-### 4.3 Ação solidária e serviço comunitário
+### 4.3 Serviço à Comunidade
 - Campanhas e pedidos de apoio alimentar, vestuário, material escolar, água, saneamento, educação e resposta a emergências.
 - Gestão de voluntários, necessidades, entregas e prestação de contas com acesso estritamente limitado.
+- Na interface, apresentar a capacidade como **Serviço à Comunidade** ou designação contextual equivalente; o cariz de solidariedade e serviço deve resultar das ações e conteúdos, sem transformar uma sigla ou entidade parceira em marca explícita do produto.
 - A assistência nunca pode depender de conversão, participação religiosa ou adesão à plataforma.
 - Distinguir pedidos recebidos, necessidades verificadas, apoio aprovado, apoio entregue e resultados confirmados.
 
