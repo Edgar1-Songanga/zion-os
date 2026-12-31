@@ -454,3 +454,130 @@ A complete release must prove:
 ### 17.9 Product outcome
 
 RESA becomes the simple, welcoming member-facing front door to church services. ZION becomes the controlled institutional operating system that receives, verifies, routes, processes and audits those requests. Members can approach the Secretariat or a department directly, while church officers retain clear boundaries, proper authority and a persistent record of every action.
+
+
+## 18. RESA member-to-church discovery, verified association and unified delivery programme
+
+This section consolidates the member-facing church service experience and defines the delivery blocks. It extends Sections 15–17 and must be implemented as one coherent member-to-institution workflow, reusing existing RESA, Identity, Organizations, Notifications, Media, Audit and institutional domain capabilities.
+
+### 18.1 Member entry and church selection
+
+- A RESA member can open the institutional **Secretariat** directory without first navigating the ZION administrative workspace.
+- The member selects the church where they want to request a service. The church selector must search only active, published local churches and show enough public identifying information to distinguish similarly named churches (territory/municipality and parent Mission/Conference where available).
+- If the member already has a verified church association, RESA may suggest that church as the default. The member can still choose another church for a general enquiry or request where policy permits.
+- A selected church is a request context, not proof of membership. Selecting a church must never silently create a verified membership, grant access to private records or authorize a transfer.
+- The system must persist the selected church context on the request, and may persist a member's preferred church separately from verified membership. These are distinct data concepts and must not be conflated.
+
+### 18.2 Verified member association and reuse
+
+- If the member is already linked to a verified church membership record, the system should recognize the association and reuse it for eligible services after checking that it remains active and valid.
+- If no verified association exists, the member may request association with the selected church. The system should collect only the minimum identifiers needed to locate the candidate institutional record and perform verification.
+- Candidate matching may use approved identifiers and controlled attributes (for example, a membership/reference number and other church-approved identity evidence). Name, age, phone number, photograph or a fuzzy match alone must not automatically establish identity.
+- The matching process must not disclose whether a named third party is a member, nor reveal their membership details to an unverified requester. Use privacy-preserving responses and rate limits to prevent enumeration.
+- Where a unique, high-confidence candidate exists, the system still follows the church's approved verification policy before activating the link. Where records are ambiguous, missing or conflicting, route to authorized Secretariat review.
+- Once approved, persist a verified association between the RESA identity and the canonical ZION member record / church membership. Record verification method, reviewer or trusted source, timestamp, status and audit history.
+- Reuse the association on future requests while it remains valid. Re-check status for sensitive services and after membership transfer, suspension, correction or revocation.
+- A member may have more than one legitimate church relationship over time, but each association must have its own organization, status, effective period and provenance. Never overwrite transfer history.
+- A member may submit a general enquiry without verified membership. Membership-specific letters, certificates, transfers and record changes require the relevant verification and approvals.
+
+### 18.3 Church Secretariat landing experience
+
+The Secretariat directory is a member-facing service portal, not the internal secretary backoffice. Its standard page includes:
+- church identity and public location/contact details approved for publication;
+- short description and service hours/response guidance when configured;
+- available services with clear eligibility and required information;
+- a visible **Request a service** action;
+- public announcements or instructions published by authorized staff;
+- a clear distinction between general enquiries and services requiring verified membership.
+
+A member entering the Secretariat page should see services such as recommendation-letter requests, membership transfer enquiries, membership confirmation/certificates, baptism enquiries, personal-data correction requests and appointment/contact requests only where the selected church has enabled them. The catalogue must not imply that every church offers every service.
+
+### 18.4 Multi-department directory
+
+The same page contract and service catalogue model must support:
+- Secretariat;
+- Sabbath School;
+- Youth Ministry and locally enabled clubs/programmes, including Pathfinders/Desbravadores and Adventurers/Aventureiros where configured;
+- Personal Ministries;
+- Family Ministries;
+- Communication;
+- Stewardship;
+- other officially named departments, ministries and local programmes.
+
+Department, auxiliary organization, club, programme, temporary project and elected office remain distinct catalogue types. The directory must show only structures that the church has actually activated and published. A club or programme is not automatically a department, and the presence of a global catalogue entry does not create a local department.
+
+### 18.5 Canonical service and request model
+
+The implementation should define persistent, versioned entities/contracts for:
+- institutional directory entries and publication state;
+- church/department service definitions and service version;
+- request form schema and data classification;
+- service routing and authorized receiving organization/department;
+- request record and immutable request reference;
+- request messages, attachments and evidence;
+- assignment, workflow transitions and approval decisions;
+- generated documents and controlled delivery;
+- RESA-to-ZION identity association and verification history;
+- audit events and notification preferences/delivery state.
+
+Every request stores the selected church, canonical department/service, requester identity, association state at submission, service-configuration version, reporting/processing context, timestamps and audit trail. The server derives the receiving queue from the published service configuration; it never trusts an arbitrary destination supplied by the browser.
+
+### 18.6 Unified member entry points
+
+- The department page, RESA assistant and any future mobile entry point call the same canonical request API and workflow.
+- Shared validation, eligibility, identity checks, idempotency, authorization, notifications and audit are implemented once in the backend.
+- The UI may tailor the initial question flow to the entry point, but the resulting request schema and workflow remain canonical.
+- If a member begins a request in the assistant and later opens the department page, the same request can be resumed where appropriate. Do not create separate assistant-only request records.
+
+### 18.7 Unified delivery plan — complete capability blocks
+
+**Block 1 — Identity, church discovery and verified association**
+- Audit existing RESA identity, ZION Identity, church membership, organization search and verification models.
+- Define the distinction between preferred/request church context and verified membership association.
+- Implement or reuse privacy-preserving church discovery and association request/verification.
+- Add server-side authorization, audit, duplicate/conflict handling and cross-church negative tests.
+- Acceptance: a member can select a church, request association, complete authorized verification and have the verified link persist and be safely reused. Unverified selection grants no private access.
+
+**Block 2 — Institutional directory and department pages**
+- Build the persistent, searchable church and department directory using the official taxonomy and local activation state.
+- Create consistent public/member department page templates, with Secretariat as the first complete implementation.
+- Support Youth Ministry child pages for configured clubs/programmes.
+- Acceptance: pages render real published data, remain stable across sessions/devices and never invent inactive departments, staff or services.
+
+**Block 3 — Configurable service catalogue and member forms**
+- Create service definitions, eligibility, required fields, privacy classification, receiving queue and approval configuration in persistent backend data.
+- Launch the Secretariat catalogue first: recommendation letter, transfer enquiry/request, membership confirmation/certificate, baptism enquiry and contact/appointment requests, subject to policy and church configuration.
+- Acceptance: authorized administrators can configure services; members see only published services; forms validate server-side and work on mobile/low bandwidth.
+
+**Block 4 — Canonical request engine and assistant integration**
+- Implement one persistent request lifecycle, messages, attachments, idempotency, routing and state transitions.
+- Connect the department page and RESA assistant to the same API.
+- Acceptance: both entry points create/resume the same request type, duplicates are safely handled and all state survives refresh and device changes.
+
+**Block 5 — ZION staff processing workspace**
+- Implement role- and organization-scoped queues, assignment, review, request-for-information, decision, document generation and controlled release.
+- Apply Mission-authorized pastor appointment and bounded church-level delegation from Section 15.
+- Acceptance: staff see and process only records in their authorized scope; sensitive service decisions require the configured authority; every action is audited.
+
+**Block 6 — Member request centre and notifications**
+- Implement "My Requests", timeline, responses, missing-information prompts, secure documents and notification preferences.
+- Acceptance: members see only their own requests, can resume and respond, and receive privacy-safe status notifications.
+
+**Block 7 — RESA institutional evidence and reporting integration**
+- Connect explicitly designated institutional RESA events/activities to the ZION evidence pipeline from the earlier requirements.
+- Keep platform evidence distinct from an approved institutional report; use authenticated participation and event metadata, never facial recognition or private social-post mining.
+- Acceptance: attribution is based on verified identity association and active role/context; evidence is traceable, permissioned and reviewable.
+
+**Block 8 — Security, reliability and production release**
+- Complete RLS/API authorization tests, cross-tenant and cross-department negative tests, audit verification, accessibility, localization, upload safety, rate limits, observability, backup/rollback and production smoke tests.
+- Acceptance: no release claim until the real end-to-end journeys and all critical security tests pass in the target environment.
+
+### 18.8 Delivery discipline
+
+- Inspect existing code and migrations before adding tables, routes, pages or services. Reuse existing domain models where they already satisfy the contract.
+- Deliver each block as a complete vertical slice: database/persistence, API, authorization, UI, audit, tests and operational evidence.
+- Do not create a second identity system, second request queue, parallel assistant workflow or duplicate department catalogue.
+- Do not implement frontend-only controls for security-sensitive operations.
+- Keep RESA and ZION authentication identities separate. A verified, consented association links the relevant member record for a defined purpose; it does not merge credentials or expose private social activity.
+- Use real institutional data only. No fabricated churches, leaders, services, memberships, request statuses or analytical results.
+- Report implementation, CI, migration and deployment status separately. A specification or successful build is not proof of a working production workflow.
