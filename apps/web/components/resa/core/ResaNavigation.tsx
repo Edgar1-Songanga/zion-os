@@ -52,8 +52,11 @@ function profileName(profile: ProfilePreview | null) {
 
 function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
-    <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle drop-shadow-sm" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d="M12 1.2 14.5 3l3.1-.1 1.1 2.9 2.9 1.1-.1 3.1 1.8 2.5-1.8 2.5.1 3.1-2.9 1.1-1.1 2.9-3.1-.1L12 23.8 9.5 22l-3.1.1-1.1-2.9-2.9-1.1.1-3.1L.7 12.5l1.8-2.5-.1-3.1 2.9-1.1 1.1-2.9 3.1.1L12 1.2Z" fill="#DCEBFA"/><path d="M12 2.7 14 4.2l2.6-.1 1 2.4 2.4 1-.1 2.6 1.5 2-1.5 2 .1 2.6-2.4 1-1 2.4-2.6-.1-2 1.5-2-1.5-2.6.1-1-2.4-2.4-1 .1-2.6-1.5-2 1.5-2-.1-2.6 2.4-1 1-2.4 2.6.1 2-1.5Z" fill="#1264D8" stroke="#56C8FF" strokeWidth=".65"/><path d="m8.1 12.2 2.5 2.5 5.4-5.5" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    <span role="img" aria-label="Conta verificada" title="Conta verificada" className="inline-flex shrink-0 items-center justify-center align-middle" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="#477FC1" stroke="#A9C8EA" strokeWidth="1.2" />
+        <path d="m7.2 12.2 3.1 3.1 6.6-6.7" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </span>
   );
 }
@@ -145,19 +148,19 @@ export default function ResaNavigation() {
           </Link>
 
           <div className="ml-auto flex items-center gap-1.5">
-            <Link href="/resa/explore" aria-label="Pesquisar no RESA" title="Pesquisar" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/[0.08] hover:text-[#F0D99A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+            <Link href="/resa/explore" aria-label="Pesquisar no RESA" title="Pesquisar" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/[0.08] hover:text-[#F0D99A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B66B]">
               <ResaIcon name="search" size={18} />
             </Link>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/[0.06]"><NotificationBell /></div>
             <div ref={accountRef} className="relative">
-              <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-white/10 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              <button ref={accountButtonRef} type="button" onClick={() => { setAccountOpen((v) => !v); setMoreOpen(false); }} aria-expanded={accountOpen} aria-controls="resa-account-menu" aria-haspopup="menu" aria-label="Abrir menu da conta" className="flex items-center gap-2 rounded-xl border border-transparent p-1 transition hover:border-white/10 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B66B]">
                 <Avatar profile={profile} verified={isVerified} />
                 <span className="hidden max-w-[130px] truncate pr-1 text-xs font-semibold text-slate-200 sm:block">{profileName(profile)}</span>
                 <span className="hidden pr-1 text-[10px] text-slate-400 sm:block">⌄</span>
               </button>
               {accountOpen && (
-                <div id="resa-account-menu" role="menu" className="absolute right-0 top-[calc(100%+10px)] z-[80] w-64 overflow-hidden rounded-[20px] border border-white/10 bg-[#11151D] p-1.5 shadow-[0_24px_70px_rgba(15,23,42,0.18)]">
-                  <div className="flex items-center gap-3 rounded-2xl bg-[#0b1c39] p-3 text-white">
+                <div id="resa-account-menu" role="menu" className="absolute right-0 top-[calc(100%+10px)] z-[80] w-64 overflow-hidden rounded-[20px] border border-white/10 bg-[#11151D] p-1.5 shadow-[0_24px_70px_rgba(0,0,0,0.48)]">
+                  <div className="flex items-center gap-3 rounded-2xl bg-[#171C26] p-3 text-white">
                     <Avatar profile={profile} verified={isVerified} size="h-10 w-10" />
                     <div className="min-w-0"><p className="truncate text-sm font-bold">{profileName(profile)}</p><p className="mt-0.5 text-[11px] text-slate-300">Identidade ZION</p></div>
                   </div>
@@ -170,12 +173,12 @@ export default function ResaNavigation() {
         </div>
       </header>
 
-      <aside className="fixed bottom-4 left-4 top-[82px] z-50 hidden w-[76px] flex-col items-center rounded-[26px] border border-white/80 bg-[#11151D]/90 py-3 shadow-[0_18px_55px_rgba(15,35,65,0.10)] backdrop-blur-2xl lg:flex" aria-label="Navegação principal RESA">
+      <aside className="fixed bottom-4 left-4 top-[82px] z-50 hidden w-[76px] flex-col items-center rounded-[26px] border border-white/10 bg-[#11151D]/95 py-3 shadow-[0_18px_55px_rgba(0,0,0,0.34)] backdrop-blur-2xl lg:flex" aria-label="Navegação principal RESA">
         <nav className="flex w-full flex-1 flex-col items-center gap-1.5">
           {primaryNavigation.map(([name, icon, href]) => {
             const active = isActive(href);
             return (
-              <Link key={href} href={href} aria-label={name} aria-current={active ? "page" : undefined} title={name} className={`group flex w-[62px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${active ? "bg-[#091735] text-white shadow-[0_8px_22px_rgba(9,23,53,0.18)]" : "text-slate-400 hover:bg-white/[0.08] hover:text-[#F0D99A]"}`}>
+              <Link key={href} href={href} aria-label={name} aria-current={active ? "page" : undefined} title={name} className={`group flex w-[62px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B66B] ${active ? "bg-[rgba(214,182,107,.12)] text-[#F0D99A] shadow-[0_8px_22px_rgba(0,0,0,0.24)]" : "text-slate-400 hover:bg-white/[0.08] hover:text-[#F0D99A]"}`}>
                 <ResaIcon name={icon} size={19} />
                 <span className="text-[9px] font-semibold leading-none">{name}</span>
               </Link>
@@ -186,7 +189,7 @@ export default function ResaNavigation() {
           <button ref={desktopMoreButtonRef} type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-controls="resa-desktop-more-menu" aria-haspopup="menu" aria-label="Mais áreas do RESA" title="Mais áreas" className={`flex w-full flex-col items-center gap-1 rounded-2xl py-3 text-slate-400 transition hover:bg-white/[0.08] hover:text-[#F0D99A] ${activeMore || moreOpen ? "bg-white/[0.08] text-[#F0D99A]" : ""}`}>
             <ResaIcon name="more" size={19} /><span className="text-[9px] font-semibold">Mais</span>
           </button>
-          {moreOpen && <div id="resa-desktop-more-menu" role="menu" className="absolute bottom-0 left-[calc(100%+12px)] w-56 rounded-2xl border border-white/10 bg-[#11151D] p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.16)]">
+          {moreOpen && <div id="resa-desktop-more-menu" role="menu" className="absolute bottom-0 left-[calc(100%+12px)] w-56 rounded-2xl border border-white/10 bg-[#11151D] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.48)]">
             {secondaryNavigation.map(([name, icon, href]) => <Link key={href} role="menuitem" href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${isActive(href) ? "bg-white/[0.08] text-[#F0D99A]" : "text-slate-300 hover:bg-white/[0.06]"}`}><ResaIcon name={icon} size={16} />{name}</Link>)}
           </div>}
         </div>
@@ -204,7 +207,7 @@ export default function ResaNavigation() {
             <button ref={mobileMoreButtonRef} type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-controls="resa-mobile-more-menu" aria-haspopup="menu" className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold ${activeMore || moreOpen ? "text-[#F0D99A]" : "text-slate-400"}`}>
               <span className={`flex h-8 w-10 items-center justify-center rounded-xl ${activeMore || moreOpen ? "bg-[rgba(214,182,107,.12)]" : ""}`}><ResaIcon name="more" size={19} /></span><span>Mais</span>
             </button>
-            {moreOpen && <div id="resa-mobile-more-menu" role="menu" className="absolute bottom-[calc(100%+12px)] right-0 w-60 rounded-2xl border border-white/10 bg-[#11151D] p-1.5 shadow-[0_22px_60px_rgba(15,23,42,0.18)]">
+            {moreOpen && <div id="resa-mobile-more-menu" role="menu" className="absolute bottom-[calc(100%+12px)] right-0 w-60 rounded-2xl border border-white/10 bg-[#11151D] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.48)]">
               {mobileMoreNavigation.map(([name, icon, href]) => <Link key={href} role="menuitem" href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActive(href) ? "bg-white/[0.08] text-[#F0D99A]" : "text-slate-300 hover:bg-white/[0.06]"}`}><ResaIcon name={icon} size={16} />{name}</Link>)}
             </div>}
           </div>
