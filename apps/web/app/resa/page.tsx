@@ -18,6 +18,12 @@ const destinations = [
 export default function RESA() {
   return (
     <main className="mx-auto max-w-[1440px]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
+        <Link href="/" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#10213d] shadow-sm transition hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+          <span aria-hidden="true">←</span> Voltar ao portal ZION OS
+        </Link>
+        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">ZION OS · RESA</span>
+      </div>
       <section className="relative mb-6 overflow-hidden rounded-[30px] border border-[#dce5f0] bg-white shadow-[0_18px_55px_rgba(15,35,65,0.06)]">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(87,145,221,0.13),transparent_34%),linear-gradient(115deg,#fff_0%,#f8fbff_62%,#eef4ff_100%)]" />
         <div className="relative flex flex-col gap-5 px-5 py-6 sm:px-8 sm:py-7 lg:flex-row lg:items-end lg:justify-between">
