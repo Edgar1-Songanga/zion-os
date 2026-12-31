@@ -14,6 +14,10 @@ const uniqueKeys = [...new Set(keys)];
 const catalogDir = resolve(root, "components/i18n/catalogs");
 const files = new Set((await readdir(catalogDir)).filter((name) => name.endsWith(".json")));
 const registry = await readFile(resolve(catalogDir, "index.ts"), "utf8");
+const provider = await readFile(resolve(root, "components/i18n/TranslationProvider.tsx"), "utf8");
+if (!provider.includes('process.env.NEXT_PUBLIC_ZION_TRANSLATION_RUNTIME === "true"')) {
+  throw new Error("External translation must remain explicitly opt-in; offline catalogs are the free default.");
+}
 const errors = [];
 
 for (const locale of locales) {
@@ -54,13 +58,15 @@ const coverage = [];
 for (const locale of locales) {
   const catalog = JSON.parse(await readFile(resolve(catalogDir, `${locale}.json`), "utf8"));
   const missing = uniqueKeys.filter((key) => typeof catalog[key] !== "string" || !catalog[key].trim());
-  if (missing.length) coverage.push(`${locale}: ${uniqueKeys.length - missing.length}/${uniqueKeys.length} translated; ${missing.length} use English fallback`);
+  const translated = uniqueKeys.length - missing.length;
+  const percent = Math.round((translated / uniqueKeys.length) * 100);
+  if (missing.length) coverage.push(`${locale}: ${translated}/${uniqueKeys.length} (${percent}%) catalog coverage; ${missing.length} use English fallback`);
 }
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Validated ${locales.length} locale catalogs, registry entries, JSON integrity and ${uniqueKeys.length} English fallback messages.`);
+  console.log(`Validated ${locales.length} locale catalogs, registry entries, JSON integrity and ${uniqueKeys.length} English fallback messages. External translation is opt-in; offline mode is the default.`);
   if (coverage.length) {
     console.warn("Translation coverage (incomplete locales use the English fallback):");
     console.warn(coverage.join("\n"));
