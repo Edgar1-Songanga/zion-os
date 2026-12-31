@@ -67,14 +67,19 @@ export default function AccountPage() {
       return;
     }
     setSavingEmail(true);
-    const supabase = createClient();
-    const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() });
-    if (updateError) setError(updateError.message);
-    else {
-      setMessage("Pedido de alteração enviado. Confirme o novo endereço através do email recebido.");
-      setNewEmail("");
+    try {
+      const supabase = createClient();
+      const { error: updateError } = await supabase.auth.updateUser({ email: newEmail.trim() });
+      if (updateError) setError(updateError.message);
+      else {
+        setMessage("Pedido de alteração enviado. Confirme o novo endereço através do email recebido.");
+        setNewEmail("");
+      }
+    } catch {
+      setError("Não foi possível solicitar a alteração do email. Verifique a ligação e tente novamente.");
+    } finally {
+      setSavingEmail(false);
     }
-    setSavingEmail(false);
   }
 
   async function updatePrivacy() {
@@ -96,14 +101,19 @@ export default function AccountPage() {
       return;
     }
     setSavingPassword(true);
-    const supabase = createClient();
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    if (updateError) setError(updateError.message);
-    else {
-      setMessage("Palavra-passe atualizada com sucesso.");
-      setPassword(""); setConfirmPassword("");
+    try {
+      const supabase = createClient();
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) setError(updateError.message);
+      else {
+        setMessage("Palavra-passe atualizada com sucesso.");
+        setPassword(""); setConfirmPassword("");
+      }
+    } catch {
+      setError("Não foi possível atualizar a palavra-passe. Verifique a ligação e tente novamente.");
+    } finally {
+      setSavingPassword(false);
     }
-    setSavingPassword(false);
   }
 
   async function signOutOtherSessions() {
