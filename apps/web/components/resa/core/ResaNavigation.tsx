@@ -137,11 +137,11 @@ export default function ResaNavigation() {
 
   return (
     <>
-      <header className="sticky top-0 z-[60] border-b border-slate-200/70 bg-white/90 px-3 py-2.5 backdrop-blur-2xl sm:px-6 lg:px-8">
+      <header className="zion-resa-chrome sticky top-0 z-[60] border-b border-slate-200/70 bg-white/90 px-3 py-2.5 backdrop-blur-2xl sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 lg:ml-[88px]">
           <Link href="/resa" className="flex shrink-0 items-center gap-2.5 rounded-xl px-1 py-1" aria-label="RESA — Mural">
             <span className="flex h-9 w-9 items-center justify-center rounded-[13px] bg-[#091735] text-sm font-black text-white shadow-[0_5px_16px_rgba(9,23,53,0.2)]">R</span>
-            <span className="text-sm font-extrabold tracking-[0.12em] text-[#091735]">RESA</span>
+            <span className="zion-resa-brand text-sm font-extrabold tracking-[0.12em] text-[#091735]">RESA</span>
             <span className="hidden rounded-full border border-sky-100 bg-sky-50 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-sky-800 sm:inline-flex">Comunidade</span>
           </Link>
 
