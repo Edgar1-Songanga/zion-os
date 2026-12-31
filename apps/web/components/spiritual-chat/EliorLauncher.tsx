@@ -39,7 +39,7 @@ export default function EliorLauncher() {
           aria-modal="false"
           id="zion-elior-panel"
           aria-label="Conversa privada com ELIOR, guia espiritual do ZION"
-          className="absolute bottom-[calc(100%+14px)] right-0 flex h-[min(760px,calc(100dvh-112px))] max-h-[min(760px,calc(100dvh-112px))] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] border border-[#c8a24a]/25 bg-[#090d16] shadow-[0_28px_100px_rgba(0,0,0,0.55)]"
+          className="absolute bottom-[calc(100%+14px)] right-0 flex h-[min(760px,calc(100dvh_-_112px))] max-h-[min(760px,calc(100dvh_-_112px))] w-[min(440px,calc(100vw_-_24px))] flex-col overflow-hidden rounded-[26px] border border-[#c8a24a]/25 bg-[#090d16] shadow-[0_28px_100px_rgba(0,0,0,0.55)]"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0d1421] px-4 py-3">
             <div className="flex items-center gap-3">
