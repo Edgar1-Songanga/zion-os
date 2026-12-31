@@ -34,11 +34,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const authRevision = useRef(0);
 
-  const applyTheme = useCallback((value: ZionThemeId, storageKey = KEY) => {
+  const applyTheme = useCallback((value: ZionThemeId, storageKey?: string) => {
     setThemeState(value);
     document.documentElement.dataset.zionTheme = value;
     document.documentElement.style.colorScheme = ZION_THEMES.find((item) => item.id === value)?.scheme ?? "dark";
-    try { window.localStorage.setItem(storageKey, value); } catch { /* Storage may be unavailable; the active theme still applies. */ }
+    if (storageKey) { try { window.localStorage.setItem(storageKey, value); } catch { /* Storage may be unavailable; the active theme still applies. */ } }
   }, []);
 
   useEffect(() => {
@@ -91,9 +91,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const { data, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
+      const key = data.user ? accountKey(data.user.id) : KEY;
+      try { window.localStorage.setItem(key, next); } catch { /* Account metadata remains the durable preference. */ }
       if (data.user) {
-        const key = accountKey(data.user.id);
-        try { window.localStorage.setItem(key, next); } catch { /* Account metadata remains the durable preference. */ }
         const { error } = await supabase.auth.updateUser({ data: { preferred_theme: next } });
         if (error) throw error;
       }
