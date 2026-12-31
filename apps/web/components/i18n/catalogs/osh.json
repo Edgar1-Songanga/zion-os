@@ -35,7 +35,7 @@
   "canon": "Canon",
   "ai": "IA",
   "growthCommunity": "Growth and Community",
-  "open": "Open",
+  "open": "Yuulula",
   "engineAvailable": "Existing engine · experience available",
   "apiIntegrated": "API integrated · experience available",
   "contentRepository": "API integrated · content depends on repository",
@@ -99,7 +99,7 @@
   "message": "Message",
   "call": "Call",
   "liked": "Liked",
-  "like": "Like",
+  "like": "Hole",
   "saving": "Saving…",
   "save": "Save",
   "reposting": "Reposting…",
@@ -174,5 +174,10 @@
   "navSignOut": "Sign out",
   "navSignOutLoading": "Signing out…",
   "navPermissionsHint": "Navigation only shows the areas available to your role.",
-  "navSignOutError": "Could not sign out. Please try again."
+  "navSignOutError": "Could not sign out. Please try again.",
+  "topSearch": "Konga",
+  "topOpenNav": "Yuulula",
+  "topCloseNav": "Edila",
+  "topCloseSearch": "Edila",
+  "profileFollow": "Landula"
 }
