@@ -86,3 +86,13 @@ These are repository changes only. GitHub has not yet reported a CI run or statu
 ## Remaining correctness gate
 
 The name/date-of-birth guard is intentionally a conservative same-church duplicate signal, not a universal identity proof. It can still flag two genuinely different people with identical names and birth dates. A reviewed exception workflow is required before such a record can be admitted safely; the system must not silently merge them or provide a caller-controlled bypass. Records without a birth date also need a controlled review path. The production identity migration sequence and ledger drift must be reconciled before deployment.
+
+
+## Additional API path audit
+
+The API implementation was inspected after the SQL correction:
+
+- The online `ChurchMembersService.create()` path calls `find_zion_member_identity_candidates` before inserting when a birth date is supplied. Production currently does not have this RPC, so this path is not schema-compatible until the identity migration is installed.
+- The offline `syncOffline(..., action='create')` path currently calls `sync_church_member_offline` directly and does not run the cross-church candidate search first. The database insert guard protects exact same-church name/date-of-birth duplicates, but this offline path is not yet protected by the cross-church review rule.
+- Do not solve this by weakening the database guard or by silently allowing an offline insert when the candidate RPC is missing. The API and database migration need a coordinated release: candidate check, conflict response with review context, and a safe offline retry after authorized review.
+- The production recheck on 2026-12-31 confirmed the identity table, identity column, candidate RPC and candidate guard are absent; the production database has one member record and no transfer records. The transfer acceptance function is present but is the older implementation.
