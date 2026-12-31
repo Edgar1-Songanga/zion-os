@@ -11,7 +11,7 @@ O ZION RESA já contém uma base espiritual e ministerial considerável. Não de
 
 A expansão deve concentrar-se em três frentes:
 1. **Consolidar fluxos existentes:** Bíblia e fontes adventistas, Escola Sabatina, ministérios, juventude, oração e acompanhamento.
-2. **Adicionar capacidades realmente ausentes:** ação solidária/ADRA e um fluxo privado de cuidado e encaminhamento que vá além do feed de oração.
+2. **Adicionar capacidades realmente ausentes:** serviço à comunidade e um fluxo privado de cuidado e encaminhamento que vá além do feed de oração.
 3. **Fechar salvaguardas:** consentimento parental verificável, proteção de menores, acessos por função, retenção e auditoria.
 
 ## 2. Capacidades existentes no código — preservar e ampliar
@@ -30,13 +30,13 @@ A expansão deve concentrar-se em três frentes:
 
 ## 3. Lacunas confirmadas na inspeção do repositório
 
-### 3.1 Ação solidária / ADRA
+### 3.1 Serviço à Comunidade e Solidariedade
 
 A pesquisa de nomes e ficheiros do repositório não encontrou um domínio ADRA, gestão de voluntariado, campanhas de ajuda, registo de necessidades ou confirmação de entrega de assistência.
 
 A ocorrência de `VOLUNTEER` na fundação de RH/Payroll representa um tipo de vínculo laboral; não constitui um sistema de voluntariado comunitário.
 
-**Decisão:** acrescentar uma capacidade de ação solidária ligada ao catálogo de ministérios e à missão da igreja, sem criar um segundo sistema de membros ou uma carteira financeira.
+**Decisão:** acrescentar uma capacidade de serviço comunitário ligada aos ministérios e à missão da Igreja, apresentada na experiência administrativa e pública sob a designação discreta **Serviço à Comunidade**. O propósito solidário deve ser percebido pelas atividades e pelo serviço prestado, sem transformar o nome de uma organização ou sigla num rótulo central da plataforma. A identidade denominacional permanece no contexto institucional, na governação e nas políticas, não como publicidade obrigatória em cada ecrã. Não criar um segundo sistema de membros ou uma carteira financeira.
 
 Capacidades mínimas a desenhar:
 - projetos e campanhas com entidade responsável, âmbito territorial, objetivo, datas e estado;
@@ -116,7 +116,7 @@ Não aplicar a migração de conteúdo à produção enquanto a reconciliação 
 1. **Concluir a reconciliação de migrações Frame.** O CI verde valida testes do repositório; não prova que o ledger de produção esteja reconciliado. Não executar migrações de produção nem reparar o ledger até existir correspondência forense e plano aprovado.
 2. **Fechar proteção de menores.** Rever RLS, inscrição, autorização parental, comunicação, mídia e retenção. Acrescentar testes de acesso negado e de consentimento ausente/retirado.
 3. **Completar o cuidado privado.** Reutilizar identidade, autenticação e mecanismos de consentimento existentes; acrescentar apenas o fluxo privado e o painel operacional real.
-4. **Construir ação solidária.** Novo domínio por lacuna confirmada, com projetos, voluntariado, necessidades, apoio entregue e auditoria. Não misturar com finanças ou dados sociais.
+4. **Construir Serviço à Comunidade.** Novo domínio por lacuna confirmada, com projetos, voluntariado, necessidades, apoio entregue e auditoria. A interface deve usar linguagem humana e neutra, sem expor siglas institucionais como nome de produto. Não misturar com finanças ou dados sociais.
 5. **Integrar a missão no conteúdo e na experiência.** Expandir o catálogo e os percursos existentes, sem criar uma segunda biblioteca bíblica, segundo feed ou segundo módulo de ministérios.
 6. **Validar ponta a ponta.** Testes de API, RLS, multi-organização, concorrência, acessibilidade, dispositivos móveis, redes fracas e fluxos reais.
 
