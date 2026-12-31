@@ -271,3 +271,91 @@ The first candidate source domains have now been inspected at service, API and m
 5. Preserve `SECURITY INVOKER`/RLS protections. If a new RPC is required, explicitly grant only authenticated execution, validate hierarchy permission inside the function, and add negative tests for unrelated organizations and roles.
 6. Do not widen existing ministry/youth RLS policies globally to make dashboards work. The reporting capability must have a separate, narrow aggregate contract.
 7. Compare only periods for which source records contain reliable timestamps. The current ministry program table has `created_at` but no `updated_at`; ministry report submissions have `submitted_at`; youth activity tables have event timestamps. Metric definitions must reflect those differences instead of implying complete historical coverage.
+
+
+## 15. Authoritative church appointment and delegated permissions model
+
+This section is an explicit product and authorization requirement. It supersedes any ambiguous interpretation of pastor self-registration or self-authorization.
+
+### 15.1 Appointment authority
+
+- A pastor's appointment/authorization to serve a specific local church is granted by the competent Mission/Association authority (or a formally delegated approver whose delegation is active and auditable).
+- A pastor cannot approve their own appointment, create their own institutional authority, or gain church-wide permissions merely by selecting "pastor" during registration.
+- The Mission/Association records the appointment against the pastor's institutional ZION identity and the exact local church, including effective date, status, authorizing actor, evidence/reference and any end/revocation date.
+- The appointment is scope-bound. Authorization for Church A grants no authority over Church B or any other organization.
+- Changes, suspension, expiry and revocation must take effect server-side and be recorded in an immutable audit history.
+
+### 15.2 Delegation inside the local church
+
+After the Mission/Association has authorized the pastor for the specific church:
+
+- The pastor may assign approved church-level roles and permissions to the church secretary, departmental leaders and other eligible officers, within the pastor's own delegated authority.
+- The pastor may delegate operational administration to a secretary (for example, report coordination, record maintenance and submission tracking) without automatically granting pastoral, financial, membership-approval or other restricted powers.
+- A secretary may further manage work only where an explicit permission permits it. Delegation cannot exceed the delegator's own scope or permissions.
+- Department leaders receive access only to their assigned department, its permitted records and its reporting tasks.
+- Sensitive domains (including finance, HR/payroll, safeguarding and pastoral/counselling information) require separate explicit permissions and must never be implied by a generic secretary or pastor role.
+- Every grant must identify the grantor, grantee, organization, role/permission set, start/end dates and reason; every change and revocation is audited.
+
+### 15.3 Multiple roles held by one person
+
+A single institutional user may hold several concurrent roles in the same church (for example, elder plus responsibilities in multiple departments). The user keeps one ZION institutional account. Roles are represented as separate, scope-bound assignments and their effective permissions are calculated as the authorized union of those assignments, subject to explicit denials and sensitive-domain segregation. The interface should show the user's active role/context and allow switching context when necessary. Multiple roles must not create duplicate accounts or bypass least privilege.
+
+### 15.4 Mandatory authorization tests
+
+Before release, tests must prove:
+- Mission-authorized appointment succeeds for the intended pastor and exact church.
+- A pastor cannot appoint themselves or another pastor to a church unless separately delegated that Mission-level authority.
+- A pastor can grant only roles/permissions allowed by policy for their church.
+- A secretary cannot grant permissions they do not possess or access another church.
+- Department leaders cannot read or modify another department's restricted records.
+- A role in one church cannot authorize access to another church.
+- Revoked, expired or suspended appointments and grants stop authorizing requests immediately.
+- Every approval, grant, change and revocation is auditable.
+- Finance, HR/payroll, safeguarding and pastoral confidential data remain separately protected.
+
+## 16. Reports: simple collection, mobile capture and verified document intake
+
+Reports must be easy to understand and easy to submit, including for church officers who hold multiple roles. The experience must work well on a mobile phone, not assume a desktop workflow.
+
+### 16.1 One clear reporting workspace
+
+- Present a simple "My reports and tasks" view showing what is due, what is submitted, what needs correction, what is approved and what is overdue.
+- Organize the workspace by the user's authorized church, department and active role assignments. Do not force a user with several roles to create separate accounts or search through unrelated departments.
+- Provide a guided submission flow: choose reporting period, confirm department/role, enter or capture evidence, review extracted information, validate and submit.
+- Use plain labels, short instructions, sensible defaults, visible progress and clear confirmation/error messages.
+- Support draft save, resume, correction requests, submission history and receipt/confirmation.
+- Show only report templates the user is authorized and expected to complete. Do not silently route a report to a department based only on an unverified image.
+
+### 16.2 Camera capture and OCR-assisted intake
+
+- On mobile, allow the user to open the camera directly or select an existing image/PDF. Capture should support retake, crop, rotate and quality checks for blur, glare, framing and legibility.
+- Quarantine and validate uploads: enforce file type/size limits, ownership and malware scanning before processing or storage in a trusted location.
+- Use OCR/document parsing to extract text and candidate fields such as reporting period, church, department, totals, dates, names or reference numbers only where the selected report template defines those fields.
+- OCR output is a draft extraction, not an authoritative record. Display the source image beside the extracted fields and highlight uncertain or unreadable values.
+- Ask the submitter to confirm or correct extracted fields before saving/submitting. Preserve the original file and record extraction engine/version, confidence, corrections, actor and timestamps.
+- Never infer attendance, membership status, giving, consent, approval or outcomes solely from a photograph. Require the relevant structured fields and authorized validation.
+- Do not send sensitive church, finance, HR, safeguarding or pastoral documents to an external AI/OCR provider unless that provider and data flow have been explicitly approved for the relevant data class. Prefer an approved, privacy-preserving processing path.
+
+### 16.3 Correct department routing for multi-role officers
+
+- A person holding multiple roles must be able to choose the report context (church, department, role and reporting period) from their actual active assignments.
+- The system may suggest a department based on the user's active assignment and document content, but the suggestion must be visibly labelled and confirmed by the user before submission.
+- If OCR identifies conflicting departments, periods or organizations, stop automatic routing and request clarification.
+- A user must not be able to submit into an organization or department outside their active authorization, even if the image contains that organization's name.
+- Reports should be stored once under the correct canonical organization/department/reporting period, with links to the submitter's role assignment and source evidence; avoid duplicate copies created merely because the submitter holds multiple roles.
+
+### 16.4 Review and reporting lifecycle
+
+Use explicit, auditable states appropriate to each report type, such as DRAFT, PROCESSING, NEEDS_REVIEW, SUBMITTED, RETURNED_FOR_CORRECTION, APPROVED and REJECTED. Submission, review and approval authority must be defined per report type and organization level; OCR must never approve a report. Record who submitted, who reviewed, who approved or returned it, when, and the reason.
+
+### 16.5 Acceptance criteria
+
+A complete release must demonstrate:
+- Camera capture and upload work on supported Android and iOS mobile browsers/devices, including low-bandwidth and retry behavior.
+- OCR handles supported document types and languages declared by the product; unsupported or low-confidence documents fall back to manual entry without data loss.
+- Extracted fields can be corrected and traced to the original evidence.
+- A multi-role officer can select the correct assignment and submit distinct reports to the correct departments with one account.
+- Cross-church and cross-department negative authorization tests pass at API and database layers.
+- Report totals and extracted fields reconcile with the confirmed submission.
+- Mobile accessibility, upload progress, empty/error/offline states and clear confirmation are tested.
+- No OCR result is treated as an approval or final fact before human confirmation.
