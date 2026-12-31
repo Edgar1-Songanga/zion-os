@@ -35,7 +35,7 @@
   "canon": "Cânone",
   "ai": "IA",
   "growthCommunity": "Kukula ne Komunidade",
-  "open": "kujikula",
+  "open": "Kujikula",
   "engineAvailable": "Motor yikala · experiência yikala",
   "apiIntegrated": "API integrada · experiência yikala",
   "contentRepository": "API integrada · vinu vyokutoka kumweka repositório",
@@ -176,11 +176,13 @@
   "navPermissionsHint": "Navigation only shows the areas available to your role.",
   "navSignOutError": "Could not sign out. Please try again.",
   "topOpenNav": "kujikula",
-  "topSearch": "kusota",
+  "topSearch": "Kusota",
   "feedSend": "kutuma",
-  "close": "kuxita",
+  "close": "Kuxita",
   "topCloseNav": "kuxita",
   "topCloseSearch": "kuxita",
   "profileFollow": "kubatesa",
-  "feedReply": "Kukumbulula"
+  "feedReply": "Kukumbulula",
+  "feedWriteComment": "Kusoneka",
+  "feedWriteReply": "Kusonekena"
 }
