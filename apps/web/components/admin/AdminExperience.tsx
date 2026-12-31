@@ -36,7 +36,7 @@ export default function AdminExperience() {
               <Link
                 key={area.href}
                 href={area.href}
-                className="group flex min-h-[168px] flex-col rounded-[18px] border border-slate-200 bg-white p-5 shadow-[0_3px_14px_rgba(9,27,47,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(9,27,47,0.085)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315F86] focus-visible:ring-offset-2"
+                className="zion-theme-card group flex min-h-[168px] flex-col rounded-[18px] border border-slate-200 bg-white p-5 shadow-[0_3px_14px_rgba(9,27,47,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_32px_rgba(9,27,47,0.085)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#315F86] focus-visible:ring-offset-2"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-sm font-semibold leading-6 text-slate-900">{area.title}</h3>
