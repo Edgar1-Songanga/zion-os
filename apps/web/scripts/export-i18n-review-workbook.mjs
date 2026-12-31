@@ -23,7 +23,7 @@ for (const locale of locales) {
       english[key],
       portuguese[key] ?? "",
       value,
-      missing ? "missing" : "existing_unreviewed",
+      missing ? "missing" : value === portuguese[key] ? "temporary_pt_ao_fallback" : "existing_unreviewed",
     ]);
   }
 }
@@ -32,4 +32,4 @@ const output = rows.map((row) => row.map(quote).join("\t")).join("\n") + "\n";
 const destination = resolve(process.cwd(), "i18n-translation-review.tsv");
 await writeFile(destination, output, "utf8");
 console.log("Exported " + (rows.length - 1) + " locale/key review rows to " + destination);
-console.log("Existing values are marked existing_unreviewed; blank values are marked missing. No translation quality is implied.");
+console.log("Values identical to pt-AO are marked temporary_pt_ao_fallback; other existing values are marked existing_unreviewed; blank values are marked missing. No translation quality is implied.");
