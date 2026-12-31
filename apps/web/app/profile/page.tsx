@@ -103,8 +103,8 @@ export default function ProfilePage() {
 
   function selectAvatar(file?: File) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Escolha uma imagem para a fotografia de perfil.");
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      setError("A fotografia deve estar em formato JPG, PNG, WebP ou GIF.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -323,7 +323,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[var(--zion-dark)]">Imagem de capa</p><p className="mt-1 text-xs text-[var(--zion-muted)]">Imagem panorâmica JPG, PNG ou WebP até 8 MB.</p></div>
-                  <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => selectCover(e.target.files?.[0])} />
+                  <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { selectCover(e.target.files?.[0]); e.currentTarget.value = ""; }} />
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => { setRemoveCover(false); coverInputRef.current?.click(); }} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{coverFile ? "Escolher outra capa" : profile.cover_url ? "Alterar capa" : "Adicionar capa"}</button>
                     {profile.cover_path && <button type="button" onClick={() => { setCoverFile(null); setRemoveCover((current) => !current); setSaved(false); setError(""); }} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-red-300 hover:text-red-700">{removeCover ? "Cancelar remoção" : "Remover capa"}</button>}
@@ -338,7 +338,7 @@ export default function ProfilePage() {
                   <p className="text-sm font-semibold text-[var(--zion-dark)]">Fotografia de perfil</p>
                   <p className="mt-1 text-xs text-[var(--zion-muted)]">Escolha uma fotografia real. JPG, PNG ou WebP até 5 MB.</p>
                 </div>
-                <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => selectAvatar(e.target.files?.[0])} />
+                <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => { selectAvatar(e.target.files?.[0]); e.currentTarget.value = ""; }} />
                 <button type="button" onClick={() => avatarInputRef.current?.click()} className="rounded-xl border border-[var(--zion-border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--zion-dark)] transition hover:border-[var(--zion-sky)] hover:text-[var(--zion-primary)]">{avatarFile ? "Escolher outra" : "Alterar fotografia"}</button>
               </div>
             </div>
