@@ -28,7 +28,9 @@ export default function ForgotPasswordPage() {
       setError("Não foi possível contactar o serviço de autenticação. Verifique a ligação e tente novamente.");
     }
 
-    setLoading(false);
+    finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -39,13 +41,14 @@ export default function ForgotPasswordPage() {
         <p className="text-sm font-semibold tracking-[0.22em] text-[var(--zion-muted)]">ZION OS</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--zion-dark)]">Recuperar acesso</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">Introduza o email da sua conta.</p>
-        <form onSubmit={handleSubmit} className="zion-form mt-8 space-y-5">
-          <input type="email" required autoComplete="email" value={email}
+        <form onSubmit={handleSubmit} className="zion-form mt-8 space-y-5" aria-busy={loading}>
+          <label htmlFor="recovery-email" className="block text-sm font-medium text-[var(--zion-dark)]">Email da conta</label>
+          <input id="recovery-email" type="email" required autoComplete="email" value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-xl border border-[var(--zion-border)] bg-white px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10"
             placeholder="nome@exemplo.com" />
-          {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-          {message && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
+          {error && <p role="alert" aria-live="assertive" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
           <button type="submit" disabled={loading}
             className="w-full rounded-xl bg-[var(--zion-primary)] px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-60">
             {loading ? "A enviar..." : "Enviar instruções"}
