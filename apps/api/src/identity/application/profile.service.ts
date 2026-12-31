@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { IdentityService } from './identity.service';
 import { SupabaseRestClient } from '../../common/supabase/supabase-rest.client';
+import { env } from '../../config/env';
 
 type ProfilePrivacy = {
   profile_visibility: 'public' | 'friends' | 'friends_of_friends' | 'private';
@@ -75,6 +76,22 @@ export class ProfileService {
     return /^cover-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}-[0-9]{13}\.(?:jpg|jpeg|png|webp)$/i.test(parts[1]);
   }
 
+  private validAvatarUrl(value: unknown, userId: string): value is string {
+    if (typeof value !== 'string' || value.length > 2048) return false;
+    try {
+      const base = new URL(env.supabaseUrl);
+      const avatar = new URL(value);
+      if (avatar.protocol !== 'https:' || avatar.origin !== base.origin) return false;
+      if (avatar.username || avatar.password || avatar.search || avatar.hash) return false;
+      const prefix = `/storage/v1/object/public/resa-media/${userId}/`;
+      if (!avatar.pathname.startsWith(prefix)) return false;
+      const filename = avatar.pathname.slice(prefix.length);
+      return /^avatar-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(?:jpg|jpeg|png|webp|gif)$/i.test(filename);
+    } catch {
+      return false;
+    }
+  }
+
   async getOrCreate(accessToken: string): Promise<ProfileResponse> {
     const user = await this.identity.getCurrentUser(accessToken);
     const rows = await this.db.get<Profile[]>(
@@ -147,6 +164,9 @@ export class ProfileService {
         throw new UnauthorizedException('Invalid privacy value for follow_policy');
       }
       updates.privacy = { ...DEFAULT_PRIVACY, ...privacy };
+    }
+    if ('avatar_url' in updates && updates.avatar_url !== null && !this.validAvatarUrl(updates.avatar_url, user.id)) {
+      throw new BadRequestException('avatar_url must reference an image in the authenticated user storage namespace.');
     }
     let verifiedCoverUrl: string | undefined;
     if ('cover_path' in updates && updates.cover_path !== null) {
