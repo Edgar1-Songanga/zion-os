@@ -69,3 +69,20 @@ The candidate guard is also not a global identity proof:
 ## Release gate
 
 Do not deploy the identity migrations or member self-service association until the trigger conflict is fixed, the migration sequence passes the regression suite, the existing production member is safely backfilled, the ledger is reconciled, and RLS/advisor checks pass. The member-facing portal and transfer UI must use this one canonical identity model; no parallel person registry is permitted.
+
+
+## Repository correction applied on 2026-12-31
+
+The source migration and regression suite were corrected after reviewing the actual trigger interaction:
+
+- The insert guard now serializes and blocks exact normalized name + birth-date matches **within the target church only**. It no longer rejects a valid cross-church transfer merely because the source membership still exists.
+- Cross-church matches remain visible only through the authorized candidate-review RPC and are not automatically linked.
+- The guard no longer depends on `auth.uid()` or the caller's visibility of other churches, so service-mediated inserts cannot bypass the same-church check.
+- Global official-identifier uniqueness now requires both an HMAC and a non-null server verification timestamp. An unverified HMAC cannot claim the globally unique identifier slot.
+- Regression SQL now covers a valid transfer through the real acceptance trigger, identity preservation, origin status update, replay idempotency, same-church duplicate rejection, and verified-identifier uniqueness.
+
+These are repository changes only. GitHub has not yet reported a CI run or status check for the latest commit, so the regression is **not yet marked as passed**. Production remains unchanged.
+
+## Remaining correctness gate
+
+The name/date-of-birth guard is intentionally a conservative same-church duplicate signal, not a universal identity proof. It can still flag two genuinely different people with identical names and birth dates. A reviewed exception workflow is required before such a record can be admitted safely; the system must not silently merge them or provide a caller-controlled bypass. Records without a birth date also need a controlled review path. The production identity migration sequence and ledger drift must be reconciled before deployment.
