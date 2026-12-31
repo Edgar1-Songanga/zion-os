@@ -138,7 +138,7 @@ export default function CreatorStudioPage() {
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Publicação automática</span>
           </div>
-          <form onSubmit={schedule} className="mt-6 space-y-4">
+          <form onSubmit={schedule} className="zion-form mt-6 space-y-4">
             <input value={title} onChange={e => setTitle(e.target.value)} maxLength={180} placeholder="Título (opcional)" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#0C1A3D]/40" />
             <textarea value={body} onChange={e => setBody(e.target.value)} maxLength={10000} rows={5} placeholder="Escreva a mensagem, reflexão ou conteúdo que pretende publicar…" className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6 outline-none focus:border-[#0C1A3D]/40" />
             <div className="grid gap-4 sm:grid-cols-2">
