@@ -193,7 +193,7 @@ export const ADVENTIST_MINISTRY_CATALOG: MinistryCatalogEntry[] = [
   },
   {
     id: "adventist-community-services",
-    name: "Ação Solidária Adventista (ASA)",
+    name: "Serviço à Comunidade",
     category: "Serviço e Comunidade",
     summary: "Organiza ações práticas de solidariedade, assistência e serviço às pessoas em situação de necessidade.",
     mission: "Demonstrar o amor de Cristo através do serviço compassivo, da resposta às necessidades locais e da mobilização de voluntários.",
