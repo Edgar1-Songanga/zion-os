@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { resaRequest } from "@/lib/resa/api";
 import { playNotificationAlert, type NotificationAlertPreferences } from "@/lib/notifications/notification-alerts";
+import { useTranslation } from "@/components/i18n";
 
 type NotificationItem = {
   id: string;
@@ -18,6 +19,7 @@ type NotificationItem = {
 };
 
 export default function NotificationBell() {
+  const { t } = useTranslation();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -349,7 +351,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={unread ? `Notificações: ${unread} por ler` : "Notificações"}
+        aria-label={unread ? `${t("notifAll")}: ${unread} por ler` : t("notifAll")}
         className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--zion-border)] bg-white text-[var(--zion-muted)] shadow-[var(--zion-shadow-sm)] transition hover:border-[var(--zion-sky)] hover:bg-[var(--zion-light)] hover:text-[var(--zion-primary)]"
       >
         <span aria-hidden="true" className="text-lg">🔔</span>
@@ -365,19 +367,19 @@ export default function NotificationBell() {
           <div className="border-b border-[var(--zion-border)] px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-[var(--zion-dark)]">Notificações</p>
-                <p className="text-[11px] text-[var(--zion-muted)]">{unread ? `${unread} por ler` : "Tudo em dia"}</p>
+                <p className="text-sm font-semibold text-[var(--zion-dark)]">{t("notifAll")}</p>
+                <p className="text-[11px] text-[var(--zion-muted)]">{unread ? `${unread} por ler` : t("notifEverythingOk")}</p>
               </div>
-              {unread > 0 && <button onClick={() => void markAllRead()} disabled={busy} className="text-xs font-semibold text-[var(--zion-primary)] hover:text-[var(--zion-primary-deep)]">Marcar todas como lidas</button>}
+              {unread > 0 && <button onClick={() => void markAllRead()} disabled={busy} className="text-xs font-semibold text-[var(--zion-primary)] hover:text-[var(--zion-primary-deep)]">{t("notifAllRead")}</button>}
             </div>
             <div className="mt-3 rounded-xl border border-[var(--zion-border)] bg-white p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[var(--zion-dark)]">Som das notificações</p>
+                  <p className="text-xs font-bold text-[var(--zion-dark)]">{t("notifSound")}</p>
                   <p className="mt-1 text-[11px] text-[var(--zion-muted)]">Escolhe e ouve o estilo do alerta.</p>
                 </div>
                 <select
-                  aria-label="Tipo de som das notificações"
+                  aria-label={t("notifSoundStyle")}
                   value={soundStyle}
                   disabled={soundSaving}
                   onChange={(event) => void changeSoundStyle(event.target.value as NonNullable<NotificationAlertPreferences["sound_style"]>)}
@@ -394,7 +396,7 @@ export default function NotificationBell() {
             <div className="mt-3 rounded-xl border border-[var(--zion-border)] bg-slate-50 p-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[var(--zion-dark)]">Notificações neste dispositivo</p>
+                  <p className="text-xs font-bold text-[var(--zion-dark)]">{t("notifThisDevice")}</p>
                   <p className="mt-1 text-[11px] leading-4 text-[var(--zion-muted)]">{pushEnabled ? "Ativadas neste dispositivo." : "Ativa para receber alertas mesmo quando não estás com o RESA aberto."}</p>
                 </div>
                 <button
@@ -410,11 +412,11 @@ export default function NotificationBell() {
               {!pushPublicKey && !pushEnabled && <p className="mt-2 text-[11px] text-[var(--zion-muted)]">A configuração das chaves ainda não está concluída.</p>}
             </div>
             <div className="mt-3 flex justify-end">
-              <Link href="/resa/settings/notifications" onClick={() => setOpen(false)} className="text-xs font-semibold text-[var(--zion-primary)] hover:underline">Mais definições de notificações</Link>
+              <Link href="/resa/settings/notifications" onClick={() => setOpen(false)} className="text-xs font-semibold text-[var(--zion-primary)] hover:underline">{t("notifMoreSettings")}</Link>
             </div>
           </div>
           {loadError && <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">A ligação às notificações está instável. O sistema tentará atualizar novamente.</div>}\n          <div className="max-h-80 overflow-y-auto">
-            {!items.length && <p className="px-5 py-10 text-center text-sm text-[var(--zion-muted)]">{loadError ? "Não foi possível atualizar as notificações." : "Não há notificações."}</p>}
+            {!items.length && <p className="px-5 py-10 text-center text-sm text-[var(--zion-muted)]">{loadError ? "Não foi possível atualizar as notificações." : t("notifNone")}</p>}
             {items.map((item) => {
               const data = item.data ?? {};
               const conversationId = typeof data.conversation_id === "string" ? data.conversation_id : "";
