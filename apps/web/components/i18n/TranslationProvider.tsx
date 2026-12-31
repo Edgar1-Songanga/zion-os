@@ -205,6 +205,27 @@ const sourceStrings = {
   dashJourneyDesc: "Consulta os espaços de acompanhamento e reflexão da tua caminhada.",
   dashViewJourney: "Ver jornada",
   dashClosing: "A tua jornada não é uma corrida. Avança ao teu ritmo e leva contigo aquilo que faz sentido.",
+  navPrimary: "Principal",
+  navSpiritualLife: "Estudo e vida espiritual",
+  navMinistriesParticipation: "Ministérios e participação",
+  navAdministrationSection: "Administração",
+  navResaCommunity: "RESA — Comunidade",
+  navYouthMinistry: "Ministério Jovem",
+  navChristianStewardship: "Mordomia Cristã",
+  navGlobalAdministration: "Administração Global",
+  navPlatformUsers: "Utilizadores da plataforma",
+  navAccountVerification: "Verificação de contas",
+  navChurchAdministration: "Administração da Igreja",
+  navMinistriesDepartments: "Ministérios e departamentos",
+  navSecretariat: "Secretaria",
+  navFinance: "Finanças",
+  navHumanResources: "Recursos Humanos",
+  navPayroll: "Processamento salarial",
+  navReports: "Relatórios",
+  navSignOut: "Terminar sessão",
+  navSignOutLoading: "A terminar sessão…",
+  navPermissionsHint: "A navegação apresenta apenas as áreas disponíveis para a tua função.",
+  navSignOutError: "Não foi possível terminar a sessão. Tente novamente.",
 } as const;
 
 type TranslationKey = keyof typeof sourceStrings;
@@ -417,6 +438,17 @@ export function TranslationProvider({ children, countryCode }: { children: React
     contentType: "ui" | "dynamic" | "spiritual" | "system" = "dynamic",
   ) => {
     if (!text.trim() || locale === SOURCE_LOCALE) return text;
+
+    const sourceCatalog = ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE] ?? {};
+    const targetCatalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
+    const englishCatalog = ZION_TRANSLATION_CATALOGS.en ?? {};
+    const staticKey = (Object.keys(sourceStrings) as TranslationKey[]).find((key) =>
+      sourceCatalog[key] === text || sourceStrings[key] === text || englishCatalog[key] === text,
+    );
+    if (staticKey) {
+      const bundled = targetCatalog[staticKey] ?? englishCatalog[staticKey];
+      if (bundled) return bundled;
+    }
 
     const cacheKey = `${SOURCE_LOCALE}:${locale}:${contentType}:${text}`;
     const cached = translations[locale]?.[cacheKey];
