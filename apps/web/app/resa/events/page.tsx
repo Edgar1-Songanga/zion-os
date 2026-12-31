@@ -162,7 +162,7 @@ export default function EventsPage() {
         <section className="mt-7 rounded-[1.75rem] border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Organização</p>
           <h2 className="mt-1 text-xl font-semibold text-[#0C1A3D]">Criar evento</h2>
-          <form onSubmit={createEvent} className="mt-5 grid gap-4 md:grid-cols-2">
+          <form onSubmit={createEvent} className="zion-form mt-5 grid gap-4 md:grid-cols-2">
             <label className="block md:col-span-2"><span className="mb-2 block text-xs font-semibold text-slate-600">Título</span><input required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="Nome do evento" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label>
             <label className="block md:col-span-2"><span className="mb-2 block text-xs font-semibold text-slate-600">Descrição</span><textarea maxLength={5000} rows={3} value={description} onChange={e => setDescription(e.target.value)} placeholder="O que vai acontecer?" className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label>
             <label className="block"><span className="mb-2 block text-xs font-semibold text-slate-600">Início</span><input required type="datetime-local" value={startsAt} onChange={e => setStartsAt(e.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label>
