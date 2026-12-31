@@ -38,7 +38,7 @@ function shortId(value: string) {
 
 function MetricCard({ label, value, note, accent }: { label: string; value: string; note: string; accent?: boolean }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 shadow-[0_18px_50px_rgba(0,0,0,.18)] backdrop-blur-xl">
+    <article className="zion-theme-card rounded-2xl border border-white/10 bg-white/[0.045] p-5 shadow-[0_18px_50px_rgba(0,0,0,.18)] backdrop-blur-xl">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400">{label}</p>
         <span className={"h-2 w-2 rounded-full " + (accent ? "bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,.8)]" : "bg-sky-400")} />
@@ -59,7 +59,7 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
   const line = points.map((point, index) => (index === 0 ? "M" : "L") + point[0] + " " + point[1]).join(" ");
   const area = line + " L640 160 L0 160 Z";
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 backdrop-blur-xl sm:p-6">
+    <section className="zion-theme-card rounded-2xl border border-white/10 bg-white/[0.045] p-5 backdrop-blur-xl sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Crescimento da plataforma" contentType="ui" /></p>
@@ -89,9 +89,9 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
 export default function PlatformControlCentre({ overview, error }: { overview: Overview | null; error: string | null }) {
   const metrics = overview?.metrics;
   return (
-    <main className="min-h-full bg-[#080D18] px-4 py-6 text-white sm:px-7 lg:px-9">
+    <main className="zion-theme-content min-h-full bg-[#080D18] px-4 py-6 text-white sm:px-7 lg:px-9">
       <div className="mx-auto max-w-[1500px] space-y-6">
-        <header className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.22),transparent_32%),linear-gradient(120deg,#111C30,#0A1020_62%,#151A26)] p-6 shadow-[0_28px_80px_rgba(0,0,0,.28)] sm:p-9">
+        <header className="zion-theme-hero relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.22),transparent_32%),linear-gradient(120deg,#111C30,#0A1020_62%,#151A26)] p-6 shadow-[0_28px_80px_rgba(0,0,0,.28)] sm:p-9">
           <div className="absolute -right-16 -top-28 h-80 w-80 rounded-full border border-amber-200/10" />
           <div className="absolute -right-4 -top-16 h-56 w-56 rounded-full border border-amber-200/15" />
           <div className="relative flex flex-wrap items-end justify-between gap-6">
