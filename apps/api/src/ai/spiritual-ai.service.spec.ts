@@ -107,6 +107,19 @@ describe("SpiritualAiService", () => {
     expect(ai.generate.mock.calls[3][0].systemContext).toContain("REQUEST ROUTING: member_transfer");
   });
 
+  it("defines ELIOR as a transparent AI guide with consent-led discipleship and privacy boundaries", async () => {
+    const ai = makeAi();
+    const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+
+    await service.enhance({ prompt: "Quero começar um plano de estudo bíblico." });
+
+    const context = ai.generate.mock.calls[0][0].systemContext;
+    expect(context).toContain("You are ELIOR, the ZION Spiritual Guide");
+    expect(context).toContain("not a human, ordained pastor, prophet or divine messenger");
+    expect(context).toContain("Ask permission before starting a structured discipleship plan");
+    expect(context).toContain("Never disclose, summarize or forward a user's private conversation");
+  });
+
   it("preserves caller context while appending the platform baseline", async () => {
     const ai = makeAi();
     const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
