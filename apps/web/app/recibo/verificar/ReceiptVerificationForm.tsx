@@ -81,6 +81,7 @@ export default function ReceiptVerificationForm({ initialCode }: Props) {
 
         <section className="rounded-[26px] border border-[#e7e2d6] bg-white p-5 shadow-sm sm:p-7">
           <form
+            className="zion-form"
             onSubmit={(event) => {
               event.preventDefault();
               void verify(code);
