@@ -13,11 +13,11 @@ export default function GlassPanel({ children, theme = "core", className = "" }:
 
   return (
     <section
-      className={`relative isolate overflow-hidden rounded-[22px] border border-slate-200/80 bg-white/95 shadow-[0_12px_34px_rgba(9,27,47,0.07)] backdrop-blur-xl transition-[border-color,box-shadow] duration-200 hover:border-slate-300 hover:shadow-[0_18px_44px_rgba(9,27,47,0.10)] ${className}`}
+      className={`relative isolate overflow-hidden rounded-[24px] border border-[#D6B66B]/15 bg-[linear-gradient(145deg,rgba(25,30,40,.96),rgba(12,15,22,.98))] shadow-[0_18px_48px_rgba(0,0,0,.28)] transition-[border-color,box-shadow] duration-300 hover:border-[#D6B66B]/30 hover:shadow-[0_24px_65px_rgba(0,0,0,.38)] ${className}`}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-80"
+        className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-80"
         style={{ background: `linear-gradient(90deg, transparent, ${themeConfig.secondary}, transparent)` }}
       />
       <div className="relative z-10">{children}</div>
