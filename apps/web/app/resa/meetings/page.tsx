@@ -234,7 +234,7 @@ export default function ResaGroupMeetingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 px-3 py-5 sm:px-6 sm:py-8">
+    <main className="zion-form min-h-screen bg-slate-100 px-3 py-5 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-7xl">
         <section className="overflow-hidden rounded-[28px] bg-[#071b34] p-6 text-white shadow-[0_20px_60px_rgba(8,21,47,0.15)] sm:p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
