@@ -70,12 +70,6 @@ jobs:
           version: 10.32.1
           run_install: false
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -104,15 +98,15 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -print -quit)"
-          names="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort)"
-          timestamped_names="$(printf '%s\n' "$names" | grep -E '^[0-9]{14}_' || true)"
-          duplicate_versions="$(printf '%s\n' "$timestamped_names" | cut -c1-14 | sort | uniq -d)"
+          names="$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\\n' | sort)"
+          timestamped_names="$(printf '%s\\n' "$names" | grep -E '^[0-9]{14}_' || true)"
+          duplicate_versions="$(printf '%s\\n' "$timestamped_names" | cut -c1-14 | sort | uniq -d)"
           if [[ -n "$duplicate_versions" ]]; then
             echo "Duplicate 14-digit migration timestamps:" >&2
-            printf '%s\n' "$duplicate_versions" >&2
+            printf '%s\\n' "$duplicate_versions" >&2
             exit 1
           fi
-          printf '%s\n' "$names"
+          printf '%s\\n' "$names"
 
       - name: Generate and validate read-only Frame migration manifest
         run: node apps/api/scripts/frame-migration-manifest.cjs > /tmp/frame-migration-manifest.json
@@ -156,10 +150,9 @@ jobs:
           FRAME_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: python apps/api/scripts/test_frame_approval_postgres.py
 
-      - name: Stop disposable PostgreSQL
+      - name: Stop Frame audit PostgreSQL
         if: always()
         run: docker rm -f zion-frame-audit-postgres || true
-
 
       - name: Start disposable PostgreSQL for identity candidate review
         run: |
@@ -178,9 +171,10 @@ jobs:
           docker exec -i zion-identity-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/zion_identity_candidate_permissions_fixture.sql
           docker exec -i zion-identity-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110160000_global_member_identity_transfer_integrity.sql
           docker exec -i zion-identity-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261113130000_zion_identity_candidate_discovery.sql
+          docker exec -i zion-identity-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261231160000_require_birth_date_for_new_memberships.sql
           docker exec -i zion-identity-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/zion_identity_candidate_discovery_regression.sql
 
-      - name: Stop identity candidate PostgreSQL
+      - name: Stop identity review PostgreSQL
         if: always()
         run: docker rm -f zion-identity-review-postgres || true
 
