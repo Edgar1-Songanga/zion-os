@@ -1,147 +1,43 @@
 "use client";
 
-
 interface AvatarProps {
-
-src?:string;
-
-name:string;
-
-size?: "sm" | "md" | "lg";
-
-verified?:boolean;
-
+  src?: string;
+  name: string;
+  size?: "sm" | "md" | "lg";
+  verified?: boolean;
 }
-
-
 
 export default function Avatar({
+  src,
+  name,
+  size = "md",
+  verified = false,
+}: AvatarProps) {
+  const sizes = {
+    sm: "h-10 w-10 text-sm",
+    md: "h-16 w-16 text-lg",
+    lg: "h-24 w-24 text-2xl",
+  };
 
-src,
-
-name,
-
-size="md",
-
-verified=false
-
-}:AvatarProps){
-
-
-
-const sizes={
-
-sm:"w-10 h-10 text-sm",
-
-md:"w-16 h-16 text-lg",
-
-lg:"w-24 h-24 text-2xl"
-
-};
-
-
-
-return (
-
-<div
-
-className="
-relative
-inline-flex
-items-center
-justify-center
-"
-
->
-
-
-<div
-
-className={`
-
-${sizes[size]}
-
-rounded-full
-
-overflow-hidden
-
-backdrop-blur-xl
-
-bg-white/20
-
-border
-
-border-white/30
-
-shadow-lg
-
-flex
-
-items-center
-
-justify-center
-
-font-bold
-
-text-[#0C1A3D]
-
-`}
-
->
-
-
-{src ?
-
-<img
-
-src={src}
-
-alt={name}
-
-className="
-w-full
-h-full
-object-cover
-"
-
-/>
-
-:
-
-name.charAt(0)
-
-}
-
-
-</div>
-
-
-
-{verified && (
-
-<div
-
-className="
-absolute
-bottom-0
-right-0
-w-5
-h-5
-rounded-full
-bg-blue-600
-border-2
-border-white
-"
-
->
-
-</div>
-
-)}
-
-
-</div>
-
-);
-
+  return (
+    <span className="relative inline-flex shrink-0" aria-label={name}>
+      <span
+        className={`flex ${sizes[size]} items-center justify-center overflow-hidden rounded-full border border-[var(--zion-border-strong)] bg-[linear-gradient(145deg,#252d3a,#11151d)] font-semibold tracking-tight text-[var(--zion-text)] shadow-[0_8px_24px_rgba(0,0,0,.24)]`}
+      >
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={name} className="h-full w-full object-cover" />
+        ) : (
+          <span aria-hidden="true">{name.trim().charAt(0).toLocaleUpperCase()}</span>
+        )}
+      </span>
+      {verified && (
+        <span
+          aria-label="Conta verificada"
+          title="Conta verificada"
+          className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-[var(--zion-canvas)] bg-[#7894B5] shadow-[0_0_0_1px_rgba(120,148,181,.25)]"
+        />
+      )}
+    </span>
+  );
 }
