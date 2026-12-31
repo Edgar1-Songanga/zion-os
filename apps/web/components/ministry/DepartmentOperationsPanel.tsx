@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { resaRequest } from "@/lib/resa/api";
 import type { Ministry } from "./types";
+import { useTranslation } from "@/components/i18n";
 
 type RetentionDomain = "SABBATH_SCHOOL_ATTENDANCE" | "PERSONAL_MINISTRY_FOLLOW_UP";
 type RetentionPolicy = { data_domain: RetentionDomain; retention_days: number; approved_policy_label: string; confirmed_at: string };
@@ -33,6 +34,7 @@ const inputClass = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2
 const buttonClass = "rounded-xl bg-[#0C1A3D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#182c58] disabled:cursor-not-allowed disabled:bg-slate-300";
 
 export default function DepartmentOperationsPanel({ ministry, organizationId }: { ministry: Ministry; organizationId: string }) {
+  const { t } = useTranslation();
   const isSabbathPersonal = ministry.department === "sabbath-school-personal-ministries";
   const isStewardship = ministry.department === "stewardship";
   const [tab, setTab] = useState<"sabbath" | "personal" | "stewardship">(isStewardship ? "stewardship" : "sabbath");
@@ -86,13 +88,13 @@ export default function DepartmentOperationsPanel({ ministry, organizationId }: 
   return (
     <section className="mt-8 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 bg-slate-50 px-5 py-5 sm:px-7">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B772A]">Operações departamentais · fase 2</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B772A]">{t("ministryDepartmentOps")}</p>
         <h2 className="mt-2 text-xl font-semibold text-[#0C1A3D]">{ministry.name}</h2>
-        <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-600">Funcionalidades específicas com acesso limitado por organização e departamento. A Secretaria e os registos de dízimos/ofertas não são alterados nem expostos por estes fluxos.</p>
+        <p className="mt-1 max-w-4xl text-sm leading-6 text-slate-600">{t("ministryDepartmentDesc")}</p>
         {isSabbathPersonal && (
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setTab("sabbath")} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === "sabbath" ? "bg-[#0C1A3D] text-white" : "border border-slate-200 text-slate-600"}`}>Escola Sabatina</button>
-            <button type="button" onClick={() => setTab("personal")} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === "personal" ? "bg-[#0C1A3D] text-white" : "border border-slate-200 text-slate-600"}`}>Ministério Pessoal</button>
+            <button type="button" onClick={() => setTab("sabbath")} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === "sabbath" ? "bg-[#0C1A3D] text-white" : "border border-slate-200 text-slate-600"}`}>{t("ministrySabbathSchool")}</button>
+            <button type="button" onClick={() => setTab("personal")} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === "personal" ? "bg-[#0C1A3D] text-white" : "border border-slate-200 text-slate-600"}`}>{t("ministryPersonal")}</button>
           </div>
         )}
       </div>
@@ -106,7 +108,7 @@ export default function DepartmentOperationsPanel({ ministry, organizationId }: 
           <div className="border-t border-slate-100 pt-5">
             <details>
               <summary className="cursor-pointer text-sm font-semibold text-slate-700">Configurar prazo de conservação aprovado pela igreja (administração da organização)</summary>
-              <p className="mt-2 max-w-3xl text-xs leading-5 text-slate-500">Não existe prazo predefinido. A política local aprovada determina o número de dias. Sem este registo, o sistema bloqueia a gravação de presenças/roster e contactos. Os registos ficam inacessíveis após expirar e são purgados na próxima consulta do módulo; não há processo de limpeza em segundo plano nesta fase.</p>
+              <p className="mt-2 max-w-3xl text-xs leading-5 text-slate-500">{t("ministryRetentionDesc")}</p>
               <RetentionEditor domain="SABBATH_SCHOOL_ATTENDANCE" value={retentionDays.SABBATH_SCHOOL_ATTENDANCE} label={policyLabel.SABBATH_SCHOOL_ATTENDANCE} confirmed={policyConfirmed.SABBATH_SCHOOL_ATTENDANCE} busy={busy} setValue={(v) => setRetentionDays((x) => ({ ...x, SABBATH_SCHOOL_ATTENDANCE: v }))} setLabel={(v) => setPolicyLabel((x) => ({ ...x, SABBATH_SCHOOL_ATTENDANCE: v }))} setConfirmed={(v) => setPolicyConfirmed((x) => ({ ...x, SABBATH_SCHOOL_ATTENDANCE: v }))} onSave={() => void savePolicy("SABBATH_SCHOOL_ATTENDANCE")} current={policyFor("SABBATH_SCHOOL_ATTENDANCE")} />
               <RetentionEditor domain="PERSONAL_MINISTRY_FOLLOW_UP" value={retentionDays.PERSONAL_MINISTRY_FOLLOW_UP} label={policyLabel.PERSONAL_MINISTRY_FOLLOW_UP} confirmed={policyConfirmed.PERSONAL_MINISTRY_FOLLOW_UP} busy={busy} setValue={(v) => setRetentionDays((x) => ({ ...x, PERSONAL_MINISTRY_FOLLOW_UP: v }))} setLabel={(v) => setPolicyLabel((x) => ({ ...x, PERSONAL_MINISTRY_FOLLOW_UP: v }))} setConfirmed={(v) => setPolicyConfirmed((x) => ({ ...x, PERSONAL_MINISTRY_FOLLOW_UP: v }))} onSave={() => void savePolicy("PERSONAL_MINISTRY_FOLLOW_UP")} current={policyFor("PERSONAL_MINISTRY_FOLLOW_UP")} />
             </details>
@@ -126,11 +128,11 @@ function RetentionEditor({ domain, value, label, confirmed, busy, setValue, setL
       <p className="text-sm font-semibold text-slate-800">{domain === "SABBATH_SCHOOL_ATTENDANCE" ? "Presenças e roster da Escola Sabatina" : "Acompanhamento do Ministério Pessoal"}</p>
       {current && <p className="mt-1 text-xs text-emerald-700">Ativo: {current.retention_days} dias · {current.approved_policy_label}</p>}
       <div className="mt-3 grid gap-3 md:grid-cols-[160px_minmax(0,1fr)]">
-        <FieldLabel>Dias de conservação<input type="number" min={1} max={3650} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Definido na política local" className={inputClass} /></FieldLabel>
-        <FieldLabel>Referência/nome da política aprovada<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} placeholder="Ex.: política de proteção de dados, secção 4" className={inputClass} /></FieldLabel>
+        <FieldLabel>{t("ministryRetentionDays")}<input type="number" min={1} max={3650} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Definido na política local" className={inputClass} /></FieldLabel>
+        <FieldLabel>{t("ministryPolicyReference")}<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} placeholder="Ex.: política de proteção de dados, secção 4" className={inputClass} /></FieldLabel>
       </div>
-      <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />Confirmo que sou responsável autorizado e que este prazo corresponde à política aprovada para esta organização.</label>
-      <button type="button" disabled={busy || !value || !label.trim() || !confirmed} onClick={onSave} className={`${buttonClass} mt-3`}>Guardar confirmação do prazo</button>
+      <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />{t("ministryRetentionConfirm")}</label>
+      <button type="button" disabled={busy || !value || !label.trim() || !confirmed} onClick={onSave} className={`${buttonClass} mt-3`}>{t("ministrySaveRetention")}</button>
     </div>
   );
 }
@@ -230,26 +232,26 @@ function SabbathOperations({ ministry, organizationId, retention, userId, busy, 
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">O sistema usa apenas referências a membros ativos já existentes, sem criar nem alterar o cadastro da Secretaria. O roster e as presenças só são guardados com prazo local de conservação confirmado.{retention ? ` Prazo atual: ${retention.retention_days} dias.` : " Prazo ainda não confirmado — escrita bloqueada."}</div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-4 rounded-2xl border border-slate-200 p-4">
-          <h3 className="font-semibold text-[#0C1A3D]">Turmas e unidades</h3>
+          <h3 className="font-semibold text-[#0C1A3D]">{t("ministryClassesUnits")}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <FieldLabel>Nome da turma<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={inputClass} placeholder="Ex.: Adultos · Unidade 1" /></FieldLabel>
-            <FieldLabel>Dia de reunião<select value={day} onChange={(e) => setDay(e.target.value)} className={inputClass}><option value="">Por definir</option>{WEEKDAYS.map((label, index) => <option key={label} value={index}>{label}</option>)}</select></FieldLabel>
+            <FieldLabel>{t("ministryClassName")}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={inputClass} placeholder="Ex.: Adultos · Unidade 1" /></FieldLabel>
+            <FieldLabel>{t("ministryMeetingDay")}<select value={day} onChange={(e) => setDay(e.target.value)} className={inputClass}><option value="">Por definir</option>{WEEKDAYS.map((label, index) => <option key={label} value={index}>{label}</option>)}</select></FieldLabel>
             <FieldLabel>Sala/local (opcional)<input value={room} onChange={(e) => setRoom(e.target.value)} maxLength={120} className={inputClass} /></FieldLabel>
-            <div className="flex items-end"><button type="button" disabled={busy || name.trim().length < 2} onClick={() => void createClass()} className={buttonClass}>Criar turma</button></div>
+            <div className="flex items-end"><button type="button" disabled={busy || name.trim().length < 2} onClick={() => void createClass()} className={buttonClass}>{t("ministryCreateClass")}</button></div>
           </div>
-          <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={selfAsTeacher} onChange={(e) => setSelfAsTeacher(e.target.checked)} className="mt-1" />Atribuir a minha conta como professor/a desta turma</label><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={publishClass} onChange={(e) => setPublishClass(e.target.checked)} className="mt-1" />Publicar esta turma no RESA para a comunidade consultar nome e horário</label></div>
-          <FieldLabel>Turma selecionada<select value={selectedClassId} onChange={(e) => setSelectedClassId(e.target.value)} className={inputClass}><option value="">Selecione…</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.is_active ? "" : " · inativa"}</option>)}</select></FieldLabel>
+          <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={selfAsTeacher} onChange={(e) => setSelfAsTeacher(e.target.checked)} className="mt-1" />{t("ministryAssignTeacher")}</label><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" checked={publishClass} onChange={(e) => setPublishClass(e.target.checked)} className="mt-1" />{t("ministryPublishClassCommunity")}</label></div>
+          <FieldLabel>{t("ministrySelectedClass")}<select value={selectedClassId} onChange={(e) => setSelectedClassId(e.target.value)} className={inputClass}><option value="">Selecione…</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.is_active ? "" : " · inativa"}</option>)}</select></FieldLabel>
           {selectedClass && <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-slate-500">{selectedClass.meeting_day == null ? "dia não definido" : WEEKDAYS[selectedClass.meeting_day]}{selectedClass.meeting_time ? ` · ${selectedClass.meeting_time}` : ""}{selectedClass.room_label ? ` · ${selectedClass.room_label}` : ""}</p><button type="button" disabled={busy} onClick={() => void toggleClassPublication()} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[#0C1A3D]">{selectedClass.is_public ? "Retirar do RESA" : "Publicar no RESA"}</button></div>}
           {selectedClassId && (
             <>
             <div className="flex flex-wrap gap-2">
-                <select value={selectedMember} onChange={(e) => setSelectedMember(e.target.value)} className={`${inputClass} min-w-[240px] flex-1`}><option value="">Selecionar membro ativo…</option>{candidates.filter((candidate) => !roster.some((member) => member.member_record_id === candidate.id)).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.last_name}, {candidate.first_name}</option>)}</select>
-                <button type="button" disabled={busy || !selectedMember || !retention} onClick={() => void enroll()} className={buttonClass}>Associar membro</button>
+                <select value={selectedMember} onChange={(e) => setSelectedMember(e.target.value)} className={`${inputClass} min-w-[240px] flex-1`}><option value="">{t("ministrySelectMember")}</option>{candidates.filter((candidate) => !roster.some((member) => member.member_record_id === candidate.id)).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.last_name}, {candidate.first_name}</option>)}</select>
+                <button type="button" disabled={busy || !selectedMember || !retention} onClick={() => void enroll()} className={buttonClass}>{t("ministryAssociateMember")}</button>
               </div>
               {candidateError && <p className="text-xs text-amber-700">A seleção de membros é limitada a contas com permissão de leitura do cadastro.</p>}
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-slate-600">Roster ativo ({roster.length})</p>
-                {roster.length === 0 && <p className="text-xs text-slate-400">Sem membros associados ou a política de conservação ainda não está ativa.</p>}
+                {roster.length === 0 && <p className="text-xs text-slate-400">{t("ministryNoRetention")}</p>}
                 {roster.map((person) => <div key={person.member_record_id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm"><span>{person.first_name} {person.last_name}</span></div>)}
               </div>
             </>
