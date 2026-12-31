@@ -6,7 +6,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import Footer from "@/components/layout/Footer";
 import SessionPermissionRefresh from "@/components/auth/SessionPermissionRefresh";
-import EliorLauncher from "@/components/spiritual-chat/EliorLauncher";
+import AlphaLauncher from "@/components/spiritual-chat/AlphaLauncher";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   // Public entry and authentication pages stay outside the private dashboard shell.
   if (isResa || isPublicEntry) {
-    return <><SessionPermissionRefresh />{children}<EliorLauncher /></>;
+    return <><SessionPermissionRefresh />{children}<AlphaLauncher /></>;
   }
 
   return (
@@ -34,7 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
-    <EliorLauncher />
+    <AlphaLauncher />
     </>
   );
 }
