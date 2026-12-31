@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ZION_TRANSLATION_CATALOGS } from "./catalogs";
 
 export const ZION_LOCALES = [
@@ -234,6 +234,7 @@ export function TranslationProvider({ children, countryCode }: { children: React
   const [translations, setTranslations] = useState<Record<string, Record<string, string>>>(readCached);
   const [ready, setReady] = useState(false);
   const [dynamicTranslationUnavailable, setDynamicTranslationUnavailable] = useState(false);
+  const warmedLocales = useRef(new Set<ZionLocale>());
 
   useEffect(() => {
     let active = true;
@@ -300,6 +301,78 @@ export function TranslationProvider({ children, countryCode }: { children: React
     document.documentElement.setAttribute("data-zion-locale", locale);
     window.localStorage.setItem(STORAGE_KEY, locale);
   }, [locale]);
+
+  useEffect(() => {
+    if (!ready || locale === SOURCE_LOCALE || warmedLocales.current.has(locale)) return;
+    const catalog = ZION_TRANSLATION_CATALOGS[locale] ?? {};
+    const missing = (Object.keys(sourceStrings) as TranslationKey[])
+      .filter((key) => !catalog[key] && !translations[locale]?.[`${SOURCE_LOCALE}:${locale}:ui:${ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE]?.[key] ?? sourceStrings[key]}`]);
+
+    if (!missing.length) {
+      warmedLocales.current.add(locale);
+      return;
+    }
+
+    let active = true;
+    warmedLocales.current.add(locale);
+    void (async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL;
+        if (!token || !apiUrl) {
+          if (active) setDynamicTranslationUnavailable(true);
+          return;
+        }
+
+        const nextTranslations: Record<string, string> = {};
+        for (let offset = 0; offset < missing.length; offset += 30) {
+          const batch = missing.slice(offset, offset + 30);
+          const response = await fetch(`${apiUrl}/v1/translation/translate/batch`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              sourceLocale: SOURCE_LOCALE,
+              targetLocale: locale,
+              items: batch.map((key) => ({
+                id: key,
+                text: ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE]?.[key] ?? sourceStrings[key],
+                contentType: "ui",
+                context: "ZION OS and RESA product interface. Translate faithfully into the selected language; preserve product names, Bible references and proper nouns.",
+              })),
+            }),
+          });
+          if (!response.ok) throw new Error(`Translation batch returned HTTP ${response.status}`);
+          const result = (await response.json()) as { items?: Array<{ id: string; text?: string; translated?: boolean }> };
+          for (const item of result.items ?? []) {
+            if (item.text?.trim() && item.translated !== false) {
+              const key = item.id as TranslationKey;
+              const sourceText = ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE]?.[key] ?? sourceStrings[key];
+              nextTranslations[`${SOURCE_LOCALE}:${locale}:ui:${sourceText}`] = item.text;
+            }
+          }
+        }
+
+        if (!active) return;
+        setTranslations((current) => {
+          const updated = { ...current, [locale]: { ...(current[locale] ?? {}), ...nextTranslations } };
+          window.localStorage.setItem(CACHE_KEY, JSON.stringify(updated));
+          return updated;
+        });
+        setDynamicTranslationUnavailable(false);
+      } catch (error) {
+        warmedLocales.current.delete(locale);
+        if (active) setDynamicTranslationUnavailable(true);
+        console.error("[ZION i18n] Could not complete the selected language catalog.", error);
+      }
+    })();
+
+    return () => { active = false; };
+  }, [locale, ready]);
 
   const setLocale = useCallback((next: ZionLocale) => {
     setDynamicTranslationUnavailable(false);
@@ -393,16 +466,14 @@ export function TranslationProvider({ children, countryCode }: { children: React
 
   const t = useCallback((key: TranslationKey): string => {
     const sourceText: string = sourceStrings[key];
-    if (locale === SOURCE_LOCALE) return sourceText;
+    const sourceCatalogText = ZION_TRANSLATION_CATALOGS[SOURCE_LOCALE]?.[key] ?? sourceText;
     const catalog: Record<string, string> = ZION_TRANSLATION_CATALOGS[locale] ?? {};
-    const cached = translations[locale]?.[`${SOURCE_LOCALE}:${locale}:ui:${sourceText}`];
-    // Keep the interface readable when a locale catalog is still being translated.
-    // A completed target-language catalog wins, then saved AI translation, then English.
+    const cached = translations[locale]?.[`${SOURCE_LOCALE}:${locale}:ui:${sourceCatalogText}`];
+    if (locale === SOURCE_LOCALE) return catalog[key] ?? sourceCatalogText;
+    // Incomplete catalogs are completed through the authenticated batch translation
+    // service; English is the explicit temporary fallback, never mixed source copy.
     const englishFallback = ZION_TRANSLATION_CATALOGS.en?.[key];
-    // Portuguese (Portugal) must not silently switch to English while its
-    // regional catalog is incomplete; use the Portuguese source copy instead.
-    const portugueseFallback = locale === "pt-PT" ? sourceText : undefined;
-    return catalog[key] ?? cached ?? portugueseFallback ?? englishFallback ?? sourceText;
+    return catalog[key] ?? cached ?? englishFallback ?? sourceCatalogText;
   }, [locale, translations]);
 
   const value = useMemo(() => ({
