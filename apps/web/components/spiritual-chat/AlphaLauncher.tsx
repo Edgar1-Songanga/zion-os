@@ -106,12 +106,12 @@ export default function AlphaLauncher() {
     }
   }
 
-  if (!authenticated || pathname === "/spiritual-chat" || pathname === "/resa" || pathname.startsWith("/resa/") || pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/") return null;
+  if (!authenticated || pathname === "/spiritual-chat" || pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/") return null;
 
   return (
     <div
       className="fixed z-[70]"
-      style={position ? { left: position.left, top: position.top } : { bottom: "1.25rem", right: "1rem" }}
+      style={position ? { left: position.left, top: position.top } : { bottom: "5.25rem", right: "1rem" }}
     >
       {open && (
         <section
