@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import { resaRequest } from "@/lib/resa/api";
 
 type Summary = { total: number; by_event: Record<string, number> };
@@ -8,6 +9,7 @@ type Summary = { total: number; by_event: Record<string, number> };
 const numberFormat = new Intl.NumberFormat("pt-PT");
 
 export default function AnalyticsPage() {
+  const { t } = useTranslation();
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,8 +35,8 @@ export default function AnalyticsPage() {
           <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/10" />
           <div className="relative max-w-3xl">
             <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E2C477]">ZION OS · Product intelligence</p>
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">Utilização do produto</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">Actividade registada para a tua conta. Este painel mede utilização do produto; não representa os indicadores institucionais da Igreja.</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{t("analyticsHeading")}</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">{t("analyticsIntro")}</p>
           </div>
         </header>
 
@@ -42,14 +44,14 @@ export default function AnalyticsPage() {
 
         <section aria-labelledby="usage-summary-title" className="grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
           <article className="relative overflow-hidden rounded-2xl border border-[#19385B] bg-[#0B2544] p-6 text-white shadow-[0_12px_30px_rgba(7,21,43,0.12)] sm:p-7">
-            <p id="usage-summary-title" className="text-xs font-medium text-slate-300">Eventos registados</p>
+            <p id="usage-summary-title" className="text-xs font-medium text-slate-300">{t("analyticsEvents")}</p>
             {loading ? <div className="mt-4 h-10 w-28 animate-pulse rounded-lg bg-white/10" /> : <p className="mt-3 text-4xl font-semibold tracking-tight tabular-nums text-[#E2C477]">{data ? numberFormat.format(data.total) : "—"}</p>}
             <p className="mt-3 text-xs leading-5 text-slate-400">Total devolvido pelo serviço de analytics para a conta autenticada.</p>
           </article>
 
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_6px_24px_rgba(15,23,42,0.035)] sm:p-7">
             <div className="flex items-center justify-between gap-3">
-              <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Leitura dos dados</p><h2 className="mt-1 text-lg font-semibold">O que está a ser utilizado</h2></div>
+              <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Leitura dos dados</p><h2 className="mt-1 text-lg font-semibold">{t("analyticsUsage")}</h2></div>
               <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500">Conta actual</span>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-500">A distribuição abaixo é calculada directamente a partir dos eventos devolvidos pela API. Não são estimativas nem métricas de outras organizações.</p>
@@ -62,7 +64,7 @@ export default function AnalyticsPage() {
             <h2 className="mt-1 text-lg font-semibold">Actividade por tipo</h2>
           </div>
           {loading ? <div className="space-y-5 p-5 sm:p-7">{[0, 1, 2].map((item) => <div key={item} className="space-y-2"><div className="h-3 w-32 animate-pulse rounded bg-slate-100" /><div className="h-2 animate-pulse rounded-full bg-slate-100" /></div>)}</div>
-            : events.length === 0 ? <div className="p-8 text-center"><p className="text-sm font-semibold text-[#0C1A3D]">Ainda não há eventos disponíveis</p><p className="mt-2 text-sm text-slate-500">Quando a actividade for registada, a distribuição aparecerá aqui.</p></div>
+            : events.length === 0 ? <div className="p-8 text-center"><p className="text-sm font-semibold text-[#0C1A3D]">{t("analyticsNoEvents")}</p><p className="mt-2 text-sm text-slate-500">{t("analyticsNoEventsDesc")}</p></div>
               : <div className="divide-y divide-slate-100">
                 {events.map(([name, count]) => <div key={name} className="grid gap-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:px-7">
                   <div className="min-w-0">
