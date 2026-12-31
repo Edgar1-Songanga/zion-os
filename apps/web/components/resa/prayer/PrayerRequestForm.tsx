@@ -27,7 +27,7 @@ export default function PrayerRequestForm({ onCreated }: { onCreated?: () => voi
   }
 
   return (
-    <form onSubmit={submit} className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,0.07)] sm:p-7">
+    <form onSubmit={submit} className="zion-form rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,0.07)] sm:p-7">
       <div className="flex items-start gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0C1A3D] text-white shadow-lg"><ResaIcon name="prayer" size={20} /></div>
         <div>
