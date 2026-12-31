@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/components/i18n";
 import Link from "next/link";
 import { resaRequest } from "@/lib/resa/api";
 
@@ -60,6 +61,7 @@ function formatDate(value: string) {
 }
 
 export default function ResaMinistryHub() {
+  const { t } = useTranslation();
   const [classes, setClasses] = useState<PublicClass[]>([]);
   const [activities, setActivities] = useState<PublicActivity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,9 +88,9 @@ export default function ResaMinistryHub() {
     <section aria-labelledby="resa-ministry-heading" className="mt-7">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">Vida da igreja</p>
-          <h2 id="resa-ministry-heading" className="mt-1 text-xl font-semibold tracking-tight text-[#0C1A3D]">Estudos e ministérios</h2>
-          <p className="mt-1 text-sm text-slate-500">Conteúdos, classes e iniciativas que a comunidade pode acompanhar no RESA.</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9B7A34]">{t("navSpiritualLife")}</p>
+          <h2 id="resa-ministry-heading" className="mt-1 text-xl font-semibold tracking-tight text-[#0C1A3D]">{t("navMinistriesParticipation")}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t("resaGrowDescription")}</p>
         </div>
         <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Acesso comunitário</span>
       </div>
@@ -111,13 +113,13 @@ export default function ResaMinistryHub() {
         <section aria-labelledby="resa-classes-heading" className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B7A34]">Comunhão e estudo</p>
-              <h3 id="resa-classes-heading" className="mt-1 text-lg font-semibold text-[#0C1A3D]">Classes da Escola Sabatina</h3>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B7A34]">{t("notifActivity")}</p>
+              <h3 id="resa-classes-heading" className="mt-1 text-lg font-semibold text-[#0C1A3D]">{t("topQuickSabbath")}</h3>
             </div>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{classes.length}</span>
           </div>
-          {loading ? <p className="mt-4 text-sm text-slate-400">A carregar classes publicadas…</p> : classes.length === 0 ? (
-            <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Ainda não há classes publicadas pela igreja. Quando os responsáveis as publicarem, o nome e o horário aparecerão aqui. Os nomes dos membros e os registos de presença nunca são expostos.</p>
+          {loading ? <p className="mt-4 text-sm text-slate-400">{t("loading")}</p> : classes.length === 0 ? (
+            <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">{t("emptyWallDescription")}</p>
           ) : (
             <div className="mt-4 divide-y divide-slate-100">
               {classes.map((item) => (
@@ -138,12 +140,12 @@ export default function ResaMinistryHub() {
         <section aria-labelledby="resa-youth-activities-heading" className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B7A34]">Agenda comunitária</p>
-              <h3 id="resa-youth-activities-heading" className="mt-1 text-lg font-semibold text-[#0C1A3D]">Atividades do Ministério Jovem</h3>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B7A34]">{t("topQuickResa")}</p>
+              <h3 id="resa-youth-activities-heading" className="mt-1 text-lg font-semibold text-[#0C1A3D]">{t("reportsYouthActivities")}</h3>
             </div>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{activities.length}</span>
           </div>
-          {loading ? <p className="mt-4 text-sm text-slate-400">A carregar atividades publicadas…</p> : activities.length === 0 ? (
+          {loading ? <p className="mt-4 text-sm text-slate-400">{t("loading")}</p> : activities.length === 0 ? (
             <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-500">Ainda não há atividades publicadas para a comunidade. Os responsáveis podem publicar reuniões, acampamentos, congressos, formação, missão e serviço comunitário.</p>
           ) : (
             <div className="mt-4 divide-y divide-slate-100">
