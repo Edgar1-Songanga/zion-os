@@ -185,7 +185,7 @@ export default function ResaMemberProfile({ userId }: { userId: string }) {
             ["videos", "Vídeos"],
             ["about", "Sobre"],
           ] as [ProfileTab, string][]).map(([key, label]) => (
-            <button key={key} type="button" onClick={() => setTab(key)} className={"shrink-0 border-b-2 px-4 py-4 text-xs font-bold transition " + (tab === key ? "border-[#b38a3e] text-[#10284a]" : "border-transparent text-slate-400 hover:text-slate-700")}>{label}</button>
+            <button key={key} type="button" onClick={() => setTab(key)} className={"shrink-0 border-b-2 px-4 py-4 text-xs font-bold transition " + (tab === key ? "border-[var(--zion-accent)] text-[var(--zion-accent)]" : "border-transparent text-slate-400 hover:text-slate-700")}>{label}</button>
           ))}
         </nav>
       </section>
