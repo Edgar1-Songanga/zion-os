@@ -532,5 +532,7 @@
   "postEveryone": "Everyone",
   "postFollowersOnly": "Followers only (no media)",
   "postMediaButton": "Image / video",
-  "postRemoveMedia": "Remove media"
+  "postRemoveMedia": "Remove media",
+  "loading": "Loading…",
+  "resetting": "Resetting…"
 }
