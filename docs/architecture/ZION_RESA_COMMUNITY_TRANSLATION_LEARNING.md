@@ -182,3 +182,69 @@ The search in this implementation pass did not establish a sufficiently
 reliable Mbunda phrase or dictionary source. Do not invent Mbunda wording from
 neighboring languages. Keep English fallback until a credible Mbunda lexicon,
 learning resource, or native-speaker reviewer is available.
+
+### Kinyarwanda and broader Angola coverage — 31 December 2026
+
+The existing `rw` locale is now populated with 155 keys and is already wired
+into the locale registry and Rwanda country default. It contains 93 provisional
+Kinyarwanda interface strings and 62 English source fallbacks. It remains Beta;
+these draft strings require review by proficient Kinyarwanda speakers before
+being treated as approved product language. Kinyarwanda is official in Rwanda
+and is also spoken in communities in the Democratic Republic of Congo, Uganda,
+Burundi, and Tanzania. Do not map Kenya or Zambia to Kinyarwanda as their
+country default.
+
+Kinyarwanda research references used for initial draft terminology and review:
+
+- African Development Bank, *Survival Kinyarwanda Vocabulary*:
+  https://www.afdb.org/fileadmin/uploads/afdb/Documents/Knowledge/2014_AM_-_Survival_Kinyarwanda_Vocabulary_-_Copie.pdf
+- Kinyarwanda lessons and useful expressions:
+  https://kinyarwanda.com/wp-content/uploads/2021/12/learn-kinyarwanda.pdf
+- Omniglot Kinyarwanda phrase reference:
+  https://www.omniglot.com/language/phrases/kinyarwanda.php
+- University of Wisconsin Kinyarwanda background and regional distribution:
+  https://wisc.pb.unizin.org/lctlresources/chapter/introduction-and-background-of-kinyarwanda/
+
+#### Angola language expansion priority
+
+The 2024 Angola census questionnaire lists 36 national-language response
+categories, including Mbongala, Cokwe, Ifyoti/Fiote, Oxihelelo/Herero, Humbi,
+Handa, Kimbundu, Kikongo, Oxikwanyama, Khoi Khoi, Khoisan, Kimbali, Kisumbe,
+Kiswahili, Lucumai, Lunda, Luchazi, Luvale, Mbunda, Muhumbi, Mwalabi,
+Mucilengue, Muko, Mukubale, Mudimba, Mumbalga, Olunyaneka, Ngoya, Ngangela,
+Sela, Sikabunda, Songo, Umbundu, Ukumbi, and Angolan Sign Language. The
+census report groups several local varieties under broader regional labels;
+this must not be mistaken for proof that all are interchangeable dialects.
+
+The definitive census report identifies Umbundu, Kimbundu, Cokwe, Kikongo,
+Olunyaneka, Oxikwanyama, Nganguela, Ifyoti, Muhumbi, and Luvale among the
+reported mother tongues. It notes that Kimbundu includes Mbongala, Songo and
+Ngoya; Olunyaneka includes Humbi, Handa, Mucilengue, Sela and Kimbali; Nganguela
+includes Luchazi, Mbunda and Ukumbi; and Kwanhama includes Herero and Mudimba.
+Use these official groupings as a planning aid, not as a reason to erase local
+names, speaker identity, or dialect choices.
+
+Sources:
+- INE Angola, 2024 census language questionnaire:
+  https://censo2024.ine.gov.ao/BENGO.pdf
+- INE Angola, definitive 2024 census results, language section:
+  https://censo2024.ine.gov.ao/Relatorio_Resultados_Definitivos_Censo.pdf
+- Government of Angola, provincial language information:
+  https://governo.gov.ao/angola/provincias
+
+Next Angola language candidates, in practical order, are Ngangela (including
+its locally identified varieties), Fiote/Ifyoti, Herero/Oxihelelo, Humbi and
+Handa within the Olunyaneka language context, then Songo, Lunda, and other
+census-listed local languages. Before adding each as a selectable locale,
+confirm its language identifier, orthography, dialect scope, and a reviewer or
+reliable lexicon. Do not assign guessed ISO codes or silently merge a local
+language into a neighbouring catalogue. Angolan Sign Language requires its
+own language-accessibility workstream rather than a text translation catalogue.
+
+#### Measurement correction
+
+The catalogue checker now distinguishes actual localized values from exact
+English-source fallbacks. A key existing in JSON is only structural coverage;
+it is not counted as translated when its value exactly matches the English
+source. Report both figures so a 155/155 key catalogue cannot be misrepresented
+as 100% linguistic translation.
