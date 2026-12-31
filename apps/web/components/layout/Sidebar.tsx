@@ -122,14 +122,20 @@ export default function Sidebar({ collapsed = false, mobileOpen = false, onClose
     if (signingOut) return;
     setSigningOut(true);
     setSignOutError(false);
-    const { error } = await createClient().auth.signOut();
-    if (error) {
-      console.error("[ZION auth] Sign out failed.", error);
+    try {
+      const { error } = await createClient().auth.signOut({ scope: "local" });
+      if (error) {
+        console.error("[ZION auth] Sign out failed.", error);
+        setSigningOut(false);
+        setSignOutError(true);
+        return;
+      }
+      window.location.replace("/auth/sign-in?force=1");
+    } catch (error) {
+      console.error("[ZION auth] Sign out request failed.", error);
       setSigningOut(false);
       setSignOutError(true);
-      return;
     }
-    window.location.replace("/auth/sign-in");
   }
 
   const hasRole = (...keys: string[]) => globalAdmin || roleKeys.some((key) => keys.includes(key));
