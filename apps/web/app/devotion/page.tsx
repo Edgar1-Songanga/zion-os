@@ -51,7 +51,7 @@ export default function DevotionPage() {
       <p className="mt-4 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">Registe momentos reais de estudo, reflexão e oração. Cada entrada fica associada à sua conta e protegida por RLS.</p></div>
     </section>
     <div className="mt-7 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-      <form onSubmit={submit} className="rounded-[28px] border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)]">
+      <form onSubmit={submit} className="zion-form rounded-[28px] border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)]">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--zion-muted)]">Nova reflexão</p><h2 className="mt-2 text-xl font-semibold text-[var(--zion-primary)]">Concluir uma devoção</h2>
         <div className="mt-6 space-y-4">
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Título" className="w-full rounded-2xl border border-[var(--zion-border)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10" />
