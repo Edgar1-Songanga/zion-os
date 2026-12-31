@@ -65,7 +65,7 @@ export default function UpdatePasswordPage() {
         <p className="text-sm font-semibold tracking-[0.22em] text-[var(--zion-muted)]">ZION OS</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--zion-dark)]">Nova palavra-passe</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--zion-muted)]">Defina uma nova palavra-passe para a sua conta.</p>
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <form onSubmit={handleSubmit} className="zion-form mt-8 space-y-5">
           <input type="password" required minLength={8} autoComplete="new-password" value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-xl border border-[var(--zion-border)] bg-white px-4 py-3 outline-none transition focus:border-[var(--zion-sky)] focus:ring-4 focus:ring-[var(--zion-sky)]/10"
