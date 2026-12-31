@@ -12,6 +12,7 @@ export function OrganizationSelector({ value, onChange, allowedOrganizationTypes
   allowedOrganizationTypes?: string[];
   preferredOrganizationName?: string;
 }) {
+  const { t } = useTranslation();
   const [organizations, setOrganizations] = useState<ZionOrganization[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
