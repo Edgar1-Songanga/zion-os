@@ -66,7 +66,10 @@ as $$
     );
 $$;
 
-grant usage on schema private to authenticated;\ngrant usage on schema auth to authenticated;\n\nrevoke all on function private.resa_can_read_follow_edge(uuid, uuid, uuid) from public;
+grant usage on schema private to authenticated;
+grant usage on schema auth to authenticated;
+
+revoke all on function private.resa_can_read_follow_edge(uuid, uuid, uuid) from public;
 revoke all on function private.resa_can_read_follow_edge(uuid, uuid, uuid) from anon;
 grant execute on function private.resa_can_read_follow_edge(uuid, uuid, uuid) to authenticated;
 
