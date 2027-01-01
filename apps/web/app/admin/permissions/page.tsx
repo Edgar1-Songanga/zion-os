@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobalAdmin } from "@/lib/auth/require-role";
+import PermissionsEditor from "./permissions-editor";
 
 export const dynamic = "force-dynamic";
 
@@ -76,28 +77,12 @@ export default async function PlatformPermissionsPage() {
             <article className="zion-theme-card rounded-2xl border border-white/10 bg-white/[.045] p-5"><p className="text-[10px] uppercase tracking-wider text-slate-500">Atribuições função-permissão</p><p className="mt-3 text-3xl font-semibold">{assignmentCount}</p></article>
           </section>
 
-          <section className="zion-theme-card rounded-2xl border border-white/10 bg-white/[.045] p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h2 className="text-xl font-semibold">Matriz de acesso</h2><p className="mt-1 text-sm text-slate-400">Cada função apresenta as permissões actualmente associadas na base de dados.</p></div>
-              <span className="rounded-full border border-sky-300/20 bg-sky-300/[.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-200">Consulta administrativa</span>
-            </div>
-            <div className="mt-5 grid gap-3 xl:grid-cols-2">
-              {roles.map((role) => (
-                <article key={role.id} className="rounded-2xl border border-white/[.08] bg-black/10 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div><h3 className="font-semibold text-slate-100">{role.name}</h3><p className="mt-1 font-mono text-[10px] text-slate-500">{role.key}</p></div>
-                    <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-slate-400">{role.is_system ? "Função de sistema" : "Função personalizada"}</span>
-                  </div>
-                  {role.description ? <p className="mt-3 text-xs leading-5 text-slate-400">{role.description}</p> : null}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {role.permissions.length ? role.permissions.map((permission) => (
-                      <span key={permission.id} title={permission.description ?? permission.key} className="rounded-lg border border-emerald-300/15 bg-emerald-300/[.06] px-2.5 py-1.5 text-[10px] text-emerald-100">{permission.name} <span className="ml-1 text-emerald-200/50">{permission.key}</span></span>
-                    )) : <p className="text-xs text-slate-500">Nenhuma permissão associada na matriz actual.</p>}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          <PermissionsEditor
+            roles={roles}
+            permissions={permissions}
+            accessToken={session?.access_token ?? ""}
+            apiUrl={apiUrl ?? ""}
+          />
 
           <section className="rounded-2xl border border-amber-200/15 bg-amber-200/[.045] p-5">
             <h2 className="text-sm font-semibold text-amber-100">Integridade e segurança</h2>
