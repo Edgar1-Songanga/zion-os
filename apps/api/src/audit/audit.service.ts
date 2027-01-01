@@ -41,7 +41,8 @@ export interface CreateFrameApprovalInput {
 /**
  * Supabase migration manifests may contain multiple legacy YYYYMMDD files
  * sharing the same eight-digit version. Timestamped YYYYMMDDHHMMSS versions
- * must remain unique. The list is kept in non-decreasing manifest order.
+ * must remain unique. The executor later verifies the exact manifest order
+ * against the approved plan hash; legacy filename order is not chronological.
  */
 function isValidFrameMigrationVersions(value: unknown): value is string[] {
   if (!Array.isArray(value)) return false;
