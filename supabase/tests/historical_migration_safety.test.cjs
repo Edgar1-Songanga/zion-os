@@ -42,3 +42,13 @@ test('Bible review schedule migration revokes unused authenticated DELETE privil
   const sql = active('20261012173000_bible_review_schedule_sync.sql');
   assert.match(sql, /revoke\s+delete\s+on\s+public\.spiritual_bible_review_schedule\s+from\s+authenticated/i);
 });
+
+
+test('ministry profile migration is additive, idempotent and does not alter authorization', () => {
+  const sql = active('20261011100000_ministry_profile_management.sql');
+  for (const column of ['cover_image_url', 'focus_areas', 'age_range', 'official_url', 'source_label']) {
+    assert.match(sql, new RegExp('add\\s+column\\s+if\\s+not\\s+exists\\s+' + column, 'i'), column + ' must be added idempotently');
+  }
+  assert.match(sql, /jsonb_typeof\\(focus_areas\\)\\s*=\\s*'array'/i);
+  assert.doesNotMatch(sql, /drop\\s+policy|create\\s+policy|grant\\s+|revoke\\s+/i);
+});
