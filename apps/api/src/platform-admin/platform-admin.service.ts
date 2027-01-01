@@ -82,6 +82,19 @@ export class PlatformAdminService {
       ),
     ]);
 
+    const actorIds = Array.from(new Set(recentActivity.map((event) => event.actor_user_id).filter((id): id is string => Boolean(id))));
+    const actorProfiles = actorIds.length
+      ? await this.db.get<Array<Pick<ProfileRow, 'id' | 'display_name' | 'first_name' | 'last_name'>>>(
+          'profiles',
+          token,
+          '?select=id,display_name,first_name,last_name&id=in.(' + actorIds.join(',') + ')',
+        )
+      : [];
+    const actorNames = new Map(actorProfiles.map((profile) => [
+      profile.id,
+      profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || null,
+    ]));
+
     const byDay = new Map<string, number>();
     for (let offset = 0; offset < 14; offset += 1) {
       const day = new Date(fourteenDaysAgo);
@@ -110,7 +123,10 @@ export class PlatformAdminService {
         display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
         created_at: row.created_at,
       })),
-      recent_activity: recentActivity,
+      recent_activity: recentActivity.map((event) => ({
+        ...event,
+        actor_display_name: event.actor_user_id ? actorNames.get(event.actor_user_id) ?? null : null,
+      })),
       telemetry: {
         online_presence: 'not_instrumented',
         subscriptions: 'not_configured',
