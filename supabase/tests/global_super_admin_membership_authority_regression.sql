@@ -40,6 +40,13 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    update public.organization_memberships
+    set status='INACTIVE'
+    where id='50000000-0000-4000-8000-000000000003';
+    raise exception 'Super Admin deactivated the only active owner';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     delete from public.organization_memberships
     where id='50000000-0000-4000-8000-000000000003';
     raise exception 'Local administrator deleted owner membership';
