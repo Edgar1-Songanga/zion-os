@@ -51,7 +51,7 @@ jobs:
       - name: Verify valid levels, invalid parent relationships and privileged creation
         run: docker exec -i zion-hierarchy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/institutional_hierarchy_regression.sql
       - name: Apply duplicate local church name guard
-        run: docker exec -i zion-hierarchy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110103000_prevent_duplicate_local_churches.sql
+        run: docker exec -i zion-hierarchy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261110103000_prevent_duplicate_local_churches.sql
       - name: Verify duplicate church names are blocked per jurisdiction
         run: docker exec -i zion-hierarchy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/organization_duplicate_guard_regression.sql
       - name: Apply audited local church archive workflow
