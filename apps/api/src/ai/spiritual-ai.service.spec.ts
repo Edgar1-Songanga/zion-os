@@ -2,6 +2,34 @@ import { SpiritualAiService, routeSpiritualRequest } from "./spiritual-ai.servic
 import { AiOrchestrator, type AiRequest } from "./ai.orchestrator";
 
 describe("SpiritualAiService", () => {
+  it("answers current-date questions from the server clock without calling the language model", async () => {
+    jest.useFakeTimers().setSystemTime(new Date("2027-01-01T12:00:00.000Z"));
+    try {
+      const ai = makeAi();
+      const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+      const result = await service.enhance({ prompt: "Que dia é hoje e de que ano?" });
+      expect(result.content).toContain("1 de janeiro de 2027");
+      expect(result.content).toContain("Africa/Luanda");
+      expect(result.provider).toBe("zion-runtime-clock");
+      expect(ai.generate).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("supplies authoritative Angola runtime date context to non-date AI requests", async () => {
+    jest.useFakeTimers().setSystemTime(new Date("2027-01-01T12:00:00.000Z"));
+    try {
+      const ai = makeAi();
+      const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+      await service.enhance({ prompt: "Explica a esperança cristã." });
+      const context = ai.generate.mock.calls[0][0].systemContext;
+      expect(context).toContain("Current local date in Angola (Africa/Luanda): sexta-feira, 1 de janeiro de 2027");
+      expect(context).toContain("Never guess from model training data");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   const makeAi = () => ({
     generate: jest.fn(async (_request: AiRequest) => ({
       content: "João 3:16 apresenta o amor de Deus.",
