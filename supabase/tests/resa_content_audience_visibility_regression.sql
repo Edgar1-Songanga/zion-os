@@ -49,7 +49,8 @@ insert into public.resa_comments(id,content_id,author_id,body,status) values
  ('95000000-0000-4000-8000-000000000002','93000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000001','Followers comment','active'),
  ('95000000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000001','Community comment','active'),
  ('95000000-0000-4000-8000-000000000004','93000000-0000-4000-8000-000000000004','91000000-0000-4000-8000-000000000001','Private comment','active'),
- ('95000000-0000-4000-8000-000000000005','93000000-0000-4000-8000-000000000005','91000000-0000-4000-8000-000000000001','Organization comment','active');
+ ('95000000-0000-4000-8000-000000000005','93000000-0000-4000-8000-000000000005','91000000-0000-4000-8000-000000000001','Organization comment','active'),
+ ('95000000-0000-4000-8000-000000000006','93000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','Removed comment','removed');
 
 
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000002',false);
@@ -149,6 +150,21 @@ do $test$
 begin
   if (select count(*) from public.resa_contents where id='93000000-0000-4000-8000-000000000005') <> 1 then
     raise exception 'Active organization member could not read organization content';
+  end if;
+end;
+$test$;
+reset role;
+
+select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000002',false);
+select set_config('test.blocked_user','91000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+do $test$
+begin
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000001') <> 0 then
+    raise exception 'Blocked viewer could read comments by the blocked author';
+  end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000006') <> 0 then
+    raise exception 'Inactive comment was visible';
   end if;
 end;
 $test$;
