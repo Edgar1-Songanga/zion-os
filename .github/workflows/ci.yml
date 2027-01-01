@@ -356,5 +356,28 @@ jobs:
         if: always()
         run: docker rm -f zion-governance-atomic-postgres || true
 
+      - name: Start disposable PostgreSQL for institutional intelligence and platform admin reads
+        run: |
+          docker run --rm -d --name zion-institutional-intelligence-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5442:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-institutional-intelligence-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify institutional intelligence scope, aggregation privacy and global-admin read access
+        run: |
+          set -euo pipefail
+          docker exec -i zion-institutional-intelligence-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/institutional_intelligence_fixture.sql
+          docker exec -i zion-institutional-intelligence-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261123170000_institutional_intelligence_aggregation.sql
+          docker exec -i zion-institutional-intelligence-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261204090000_platform_admin_read_access.sql
+          docker exec -i zion-institutional-intelligence-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/institutional_intelligence_regression.sql
+          docker exec -i zion-institutional-intelligence-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/platform_admin_read_access_regression.sql
+
+      - name: Stop institutional intelligence PostgreSQL
+        if: always()
+        run: docker rm -f zion-institutional-intelligence-postgres || true
+
       - name: Check whitespace
         run: git diff --check
