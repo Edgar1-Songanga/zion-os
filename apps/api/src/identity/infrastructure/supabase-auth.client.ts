@@ -44,6 +44,7 @@ export async function getSupabaseUser(accessToken: string): Promise<SupabaseAuth
       cache: 'no-store',
     },
   );
+  if (statusResponse.status === 403) return null;
   if (!statusResponse.ok) throw new Error('Unable to verify global platform account status');
   const accountState = await statusResponse.json() as {
     is_founder?: boolean;
