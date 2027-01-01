@@ -168,6 +168,7 @@ export class PlatformAdminService {
         return {
           id: row.id,
           display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
+          full_name: [row.first_name, row.last_name].filter(Boolean).join(' ') || null,
           created_at: row.created_at,
           verification_status: status?.verification_status ?? 'not_verified',
           verification_type: status?.verification_type ?? null,
