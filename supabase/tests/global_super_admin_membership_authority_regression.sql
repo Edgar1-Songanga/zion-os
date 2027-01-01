@@ -4,14 +4,14 @@ select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001'
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","app_metadata":{"zion_global_role":"global_admin","zion_verified":true}}',false);
 set role authenticated;
 insert into public.organization_memberships(id,organization_id,user_id,role_id,status)
-values ('50000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','ACTIVE');
+values ('50000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','ACTIVE');
 -- Once a replacement owner exists, Super Admin can demote the former owner.
 update public.organization_memberships
 set role_id='30000000-0000-4000-8000-000000000003'
 where id='50000000-0000-4000-8000-000000000002';
 -- Global administrator can delete a non-owner membership.
 delete from public.organization_memberships
-where id='50000000-0000-4000-8000-000000000004';
+where id='50000000-0000-4000-8000-000000000003';
 reset role;
 do $test$
 begin
@@ -36,7 +36,7 @@ declare
 begin
   update public.organization_memberships
   set role_id='30000000-0000-4000-8000-000000000003'
-  where id='50000000-0000-4000-8000-000000000003';
+  where id='50000000-0000-4000-8000-000000000004';
   get diagnostics v_rows = row_count;
   if v_rows <> 0 then
     raise exception 'Local administrator changed the owner membership';
