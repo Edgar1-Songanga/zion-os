@@ -95,7 +95,7 @@ begin
   select request_fingerprint into v_fingerprint
   from public.zion_offline_operation_receipts
   where operation_id = '22222222-2222-4222-8222-222222222222';
-  if length(v_fingerprint) <> 64 or v_fingerprint !~ '^[0-9a-f]{64}
+  if length(v_fingerprint) <> 64 or v_fingerprint !~ '^[0-9a-f]{64}$' then
 -- Authenticated users must not be able to forge or mutate idempotency receipts
   -- through direct table DML. Only sync_church_member_offline may write them.
   begin
