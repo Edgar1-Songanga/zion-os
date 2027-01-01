@@ -1,14 +1,14 @@
-# Auditoria das 42 migrações pendentes — 2027-01-01
+# Auditoria das 43 migrações pendentes — 2027-01-01
 
 Projeto Supabase: `wwdchvadowqakvrxcnkz`  
 Branch auditada: `main`  
-HEAD verificado: `9e20e192b508a6c8f8b132790aeead01071b2270`
+HEAD verificado: `d1a572e9c54e7b633ef64552f8d60db06239b061`
 
 ## Estado confirmado
 
-- Migrações locais activas: 216.
+- Migrações locais activas: 217.
 - Migrações no ledger remoto: 174.
-- Migrações locais ainda não registadas no ledger: 42.
+- Migrações locais ainda não registadas no ledger: 43.
 - A comparação foi feita pelos prefixos de versão de 14 dígitos.
 - Esta auditoria foi somente de leitura. Nenhum SQL foi aplicado, nenhum dado foi alterado e o ledger não foi reparado.
 
@@ -282,3 +282,25 @@ As políticas instaladas de `resa_contents` e `resa_live_sessions` também são 
 - Nenhum registo do ledger remoto foi criado, removido ou reparado.
 - O workflow Frame continua a ser o único canal de execução de migrações.
 - A fila restante continua a exigir revisão individual; esta passagem não declara as restantes migrações como seguras.
+
+
+## Reconciliação de migrações espirituais e RESA — 2027-01-01
+
+Foram revistos seis ficheiros adicionais, comparando SQL, policies, funções, privilégios, constraints, índices e dados existentes em produção.
+
+| Migração | Evidência | Decisão |
+|---|---|---|
+| `20261006190000_spiritual_canonical_content.sql` | As duas tabelas existem, com constraints e índices de pesquisa correspondentes; RLS está activo; as duas policies de leitura autenticada e grants estão presentes. A tabela de lições tem ainda colunas adicionais posteriores. Existem 2 lições e 0 linhas no catálogo canónico. | Mantida como reassert idempotente da estrutura base e das policies já existentes. |
+| `20261006200000_harden_resa_search_profiles.sql` | A RPC instalada é mais restritiva: exige consulta entre 2 e 120 caracteres, usa `private.resa_profile_visibility_allowed`, respeita mutes e só pesquisa e-mail quando o perfil é público. | SQL antigo arquivado e migração neutralizada para não rebaixar a privacidade. |
+| `20261006202000_harden_spiritual_growth_rls.sql` | As quatro policies de proprietário (SELECT/INSERT em devotions e growth events) já existem com as mesmas expressões de `auth.uid()`. | Mantida como reassert idempotente das policies actuais. |
+| `20261006204500_fix_resa_community_rls_recursion.sql` | A função instalada liga `p_user_id` a `auth.uid()`; as policies actuais preservam membros de comunidades privadas e limitam a auto-actualização a sair como membro normal. A versão histórica remove esses limites e poderia permitir auto-promoção para owner/moderator. | SQL antigo arquivado e migração neutralizada para evitar escalada de privilégios e regressão de acesso. |
+| `20261007094500_harden_search_rpc_privacy.sql` | A RPC actual é SECURITY INVOKER, usa o search_path esperado, respeita visibilidade pública ou membership organizacional e não permite EXECUTE a anon; authenticated tem EXECUTE. | Mantida; reassert de implementação e privilégios compatível com o estado real. |
+| `20261007120000_normalize_profile_locale.sql` | Default já é `pt-AO`, mas ainda existe 1 perfil com locale `pt` e 6 com `pt-AO`. | Mantida como correcção de dados pendente; altera apenas as linhas legadas com locale `pt` e actualiza `updated_at`. |
+
+### Nota de segurança do catálogo canónico
+
+A policy actual de `spiritual_adventist_canonical_content` permite SELECT a todos os utilizadores autenticados (`USING (true)`) apesar de a tabela distinguir `draft`, `published` e `archived`. A tabela está vazia neste momento, pelo que não há registos actuais expostos. A política de publicação editorial deve ser definida antes de inserir conteúdo em estado draft/archived: publicação pública autenticada versus acesso reservado a editores/administração. Não foi alterada nesta passagem para não inventar um papel editorial que ainda não está confirmado no modelo.
+
+### Preservação histórica
+
+Os SQL originais das migrações neutralizadas nesta passagem foram preservados em `supabase/migration-archive/`. As migrações activas executam apenas `SELECT 1`, permitindo ao Frame registar a versão histórica sem reaplicar permissões obsoletas. Não houve alteração de schema nem de dados de produção.
