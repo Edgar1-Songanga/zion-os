@@ -63,7 +63,6 @@ function spiritualRoutingPolicy(route: SpiritualRoute): string {
 }
 
 
-@Injectable()
 function isCurrentDateQuestion(prompt: string): boolean {
   const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
   return /\b(que dia (e|eh) hoje|qual (e|eh) a data de hoje|que data (e|eh) hoje|em que ano estamos|que ano estamos|qual (e|eh) o ano atual)\b/.test(value);
@@ -75,6 +74,8 @@ function formatAngolaCurrentDate(now: Date): string {
   }).format(now);
   return formatted.charAt(0).toLocaleUpperCase("pt-AO") + formatted.slice(1);
 }
+
+@Injectable()
 export class SpiritualAiService {
   constructor(private readonly ai: AiOrchestrator) {}
 
