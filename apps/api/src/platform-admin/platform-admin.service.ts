@@ -168,6 +168,37 @@ export class PlatformAdminService {
     };
   }
 
+  async accessControl(token: string) {
+    await this.authorize(token);
+    const [roles, permissions, rolePermissions] = await Promise.all([
+      this.db.get<Array<{ id: string; key: string; name: string; description: string | null; is_system: boolean }>>(
+        'roles', token, '?select=id,key,name,description,is_system&order=name.asc&limit=500',
+      ),
+      this.db.get<Array<{ id: string; key: string; name: string; description: string | null }>>(
+        'permissions', token, '?select=id,key,name,description&order=key.asc&limit=1000',
+      ),
+      this.db.get<Array<{ role_id: string; permission_id: string }>>(
+        'role_permissions', token, '?select=role_id,permission_id&limit=5000',
+      ),
+    ]);
+    const permissionIdsByRole = new Map<string, Set<string>>();
+    for (const assignment of rolePermissions) {
+      const assigned = permissionIdsByRole.get(assignment.role_id) ?? new Set<string>();
+      assigned.add(assignment.permission_id);
+      permissionIdsByRole.set(assignment.role_id, assigned);
+    }
+    return {
+      generated_at: new Date().toISOString(),
+      roles: roles.map((role) => ({
+        ...role,
+        permissions: permissions.filter((permission) => permissionIdsByRole.get(role.id)?.has(permission.id)),
+      })),
+      permissions,
+      assignment_count: rolePermissions.length,
+      management_mode: 'read_only',
+    };
+  }
+
   async organizations(token: string) {
     await this.authorize(token);
     return this.db.get<Array<Record<string, unknown>>>(
