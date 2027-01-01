@@ -199,5 +199,26 @@ jobs:
         if: always()
         run: docker rm -f zion-membership-authority-postgres || true
 
+      - name: Start disposable PostgreSQL for RESA follow privacy
+        run: |
+          docker run --rm -d --name zion-resa-follow-privacy-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5435:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-resa-follow-privacy-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify RESA follow graph privacy and mutual-friend visibility
+        run: |
+          set -euo pipefail
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_visibility_privacy_fixture.sql
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20270101040000_resa_follow_visibility_privacy_hardening.sql
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_visibility_privacy_regression.sql
+
+      - name: Stop RESA follow privacy PostgreSQL
+        if: always()
+        run: docker rm -f zion-resa-follow-privacy-postgres || true
+
       - name: Check whitespace
         run: git diff --check
