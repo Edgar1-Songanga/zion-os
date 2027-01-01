@@ -38,6 +38,21 @@ create table public.governance_votes (
   council_member_id uuid not null references public.governance_council_members(id), choice text not null,
   unique(motion_id,council_member_id)
 );
+-- Reproduce the permissive pre-migration production policy so the migration
+-- must replace it rather than merely add a second permissive policy.
+alter table public.governance_votes enable row level security;
+create policy gov_votes_select_member on public.governance_votes
+  for select to authenticated
+  using (
+    exists (
+      select 1
+      from public.governance_council_members cm
+      join public.governance_councils c on c.id=cm.council_id
+      where cm.id=governance_votes.council_member_id
+        and private.is_org_member(c.organization_id)
+    )
+  );
+grant select on public.governance_votes to authenticated;
 create table public.governance_decisions (
   id uuid primary key default gen_random_uuid(), motion_id uuid not null unique references public.governance_motions(id),
   outcome text not null, yes_count integer not null, no_count integer not null,
