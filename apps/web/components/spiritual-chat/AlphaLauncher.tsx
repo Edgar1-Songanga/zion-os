@@ -106,7 +106,7 @@ export default function AlphaLauncher() {
     }
   }
 
-  if (!authenticated || pathname === "/spiritual-chat" || pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/") return null;
+  if (!authenticated || pathname === "/spiritual-chat" || pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/" || pathname === "/admin" || pathname.startsWith("/admin/")) return null;
 
   return (
     <div
