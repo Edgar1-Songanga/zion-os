@@ -30,8 +30,8 @@ as $$ select p_user_id=auth.uid() and (
  exists(select 1 from public.resa_communities c where c.id=p_community_id and c.created_by=auth.uid())
  or exists(select 1 from public.resa_community_members m where m.community_id=p_community_id and m.user_id=auth.uid() and m.status='active' and m.role in ('owner','moderator'))
 ) $$;
-create or replace function private.resa_enforce_account_action(p_action text)
-returns trigger language plpgsql as $$ begin return new; end $$;
+create or replace function private.resa_enforce_account_action()
+returns trigger language plpgsql as $ begin perform tg_argv[0]; return new; end $;
 create trigger resa_account_guard_communities before insert or update on public.resa_communities
 for each row execute function private.resa_enforce_account_action('publishing');
 create trigger resa_account_guard_community_members before insert on public.resa_community_members
