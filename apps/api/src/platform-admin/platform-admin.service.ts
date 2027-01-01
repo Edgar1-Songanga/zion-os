@@ -138,7 +138,8 @@ export class PlatformAdminService {
   async users(token: string, limit?: string, offset?: string) {
     await this.authorize(token);
     const size = this.limit(limit, 50, 200);
-    const start = this.limit(offset, 0, 100000000);
+    const parsedOffset = Number(offset ?? 0);
+    const start = Number.isFinite(parsedOffset) ? Math.min(Math.max(0, Math.floor(parsedOffset)), 100000000) : 0;
     const page = await this.db.getRange<ProfileRow[]>(
       'profiles',
       token,
