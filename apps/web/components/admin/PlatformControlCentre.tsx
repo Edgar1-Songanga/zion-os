@@ -17,6 +17,7 @@ type Overview = {
   recent_activity: Array<{
     id: string;
     actor_user_id: string | null;
+    actor_display_name?: string | null;
     action: string;
     resource_type: string | null;
     created_at: string;
@@ -133,8 +134,9 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
               <div className="mt-5 grid gap-2">
                 {[
                   ["Gestão de utilizadores", "/admin/users", "Consultar perfis, registos e estado de verificação"],
-                  ["Verificação de contas", "/admin/verification", "Rever pedidos e autorizações"],
-                  ["Moderação e sanções", "/admin/moderation", "Analisar denúncias e medidas"],
+                  ["Restrições de contas", "/admin/moderation/account-sanctions", "Aplicar, acompanhar ou revogar restrições fundamentadas"],
+                  ["Moderação e denúncias", "/admin/moderation", "Analisar denúncias, recursos e medidas de segurança"],
+                  ["Verificação de contas", "/admin/verification", "Rever identidade e pedidos de verificação"],
                   ["Instituições", "/admin/institutions", "Gerir a estrutura institucional"],
                   ["Analytics", "/analytics", "Consultar indicadores disponíveis"],
                 ].map(([label, href, description]) => (
@@ -166,7 +168,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
               <div className="mt-4 divide-y divide-white/[.07]">
                 {overview.recent_activity.length ? overview.recent_activity.map((event) => (
                   <div key={event.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || <LocalizedText text="Operação" contentType="ui" />} · {event.actor_user_id ? shortId(event.actor_user_id) : <LocalizedText text="Sistema" contentType="ui" />}</p></div>
+                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || <LocalizedText text="Operação" contentType="ui" />} · {event.actor_user_id ? (event.actor_display_name || shortId(event.actor_user_id)) : <LocalizedText text="Sistema" contentType="ui" />}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(event.created_at)}</time>
                   </div>
                 )) : <p className="py-6 text-sm text-slate-500"><LocalizedText text="Ainda não existem operações no registo de auditoria." contentType="ui" /></p>}
