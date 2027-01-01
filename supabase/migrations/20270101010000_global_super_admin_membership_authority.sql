@@ -164,6 +164,7 @@ with check (
 );
 
 drop policy if exists memberships_update_admin on public.organization_memberships;
+drop function if exists private.can_update_org_membership(uuid, uuid, uuid);
 create policy memberships_update_admin
 on public.organization_memberships
 for update to authenticated
