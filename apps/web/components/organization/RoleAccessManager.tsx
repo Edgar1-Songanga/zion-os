@@ -227,7 +227,7 @@ export default function RoleAccessManager() {
                 const candidateRole = Array.isArray(candidate.roles) ? candidate.roles[0] : candidate.roles;
                 return candidate.status.toUpperCase() === "ACTIVE" && (candidateRole?.key === "organization_owner" || roles.find((role) => role.id === candidate.role_id)?.key === "organization_owner");
               }).length;
-              const cannotRemoveLastOwner = isOwnerRole && item.status.toUpperCase() === "ACTIVE" && activeOwnerCount <= 1;
+              const cannotRemoveLastOwner = !isGlobalAdmin && isOwnerRole && item.status.toUpperCase() === "ACTIVE" && activeOwnerCount <= 1;
               return (
               <div key={item.id} className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(180px,0.8fr)_auto] sm:items-center">
                 <p className="truncate font-mono text-xs text-slate-700" title={item.user_id}>{item.user_id}</p>
