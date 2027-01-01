@@ -11,7 +11,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = pg_catalog, public, private
+set search_path = pg_catalog
 as $$
   select
     p_viewer_id is not null
