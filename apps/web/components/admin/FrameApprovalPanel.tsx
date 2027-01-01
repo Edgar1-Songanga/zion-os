@@ -25,14 +25,14 @@ export default function FrameApprovalPanel({
   const [busy, setBusy] = useState(false);
 
   const versions = useMemo(
-    () => migrationVersions.split(/[\\s,;]+/).map((value) => value.trim()).filter(Boolean),
+    () => migrationVersions.split(/[\s,;]+/).map((value) => value.trim()).filter(Boolean),
     [migrationVersions],
   );
   const valid = /^[a-f0-9]{64}$/.test(planHash)
     && /^[a-f0-9]{40}$/.test(commitSha)
     && versions.length > 0
     && versions.length <= 500
-    && versions.every((version) => /^\\d{8}(?:\\d{6})?$/.test(version));
+    && versions.every((version) => /^\d{8}(?:\d{6})?$/.test(version));
 
   async function createApproval() {
     if (!valid || busy) return;
@@ -40,7 +40,7 @@ export default function FrameApprovalPanel({
     setError(null);
     setApproval(null);
     try {
-      const response = await fetch(apiUrl.replace(/\\/+$/, "") + "/audit/frame/approvals", {
+      const response = await fetch(apiUrl.replace(/\/+$/, "") + "/audit/frame/approvals", {
         method: "POST",
         headers: {
           Authorization: "Bearer " + accessToken,
