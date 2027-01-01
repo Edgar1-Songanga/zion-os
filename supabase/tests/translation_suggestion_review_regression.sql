@@ -13,14 +13,14 @@ INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,sour
 VALUES ('pt-AO','umb','Hello','Wakolapo','a6000000-0000-4000-8000-000000000001');
 
 DO $test$
+DECLARE v_rows integer;
 BEGIN
   IF (SELECT count(*) FROM public.zion_translation_suggestions) <> 1 THEN
     RAISE EXCEPTION 'Contributor cannot read own suggestion';
   END IF;
-  BEGIN
-    UPDATE public.zion_translation_suggestions SET status='approved',reviewed_at=now(),reviewed_by=auth.uid();
-    RAISE EXCEPTION 'Contributor was able to approve a suggestion';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  UPDATE public.zion_translation_suggestions SET status='approved',reviewed_at=now(),reviewed_by=auth.uid();
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'Contributor was able to approve a suggestion'; END IF;
   BEGIN
     INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,source_text,suggested_translation,status,reviewed_by,reviewed_at,created_by)
     VALUES ('pt-AO','umb','Goodbye','Kepuka','approved',auth.uid(),now(),auth.uid());
@@ -42,7 +42,7 @@ SELECT set_config('request.jwt.claims','{"sub":"a6000000-0000-4000-8000-00000000
 SET LOCAL ROLE authenticated;
 
 DO $test$
-DECLARE v_id uuid;
+DECLARE v_id uuid; v_rows integer;
 BEGIN
   IF (SELECT count(*) FROM public.zion_translation_suggestions) <> 2 THEN
     RAISE EXCEPTION 'Verified reviewer cannot read the full review queue';
@@ -64,12 +64,11 @@ BEGIN
 
   INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,source_text,suggested_translation,created_by)
   VALUES ('pt-AO','umb','Own proposal','Own proposal translation',auth.uid());
-  BEGIN
-    UPDATE public.zion_translation_suggestions
-    SET status='in_review',reviewed_by=auth.uid()
-    WHERE created_by=auth.uid();
-    RAISE EXCEPTION 'Reviewer was able to review their own suggestion';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  UPDATE public.zion_translation_suggestions
+  SET status='in_review',reviewed_by=auth.uid()
+  WHERE created_by=auth.uid();
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'Reviewer was able to review their own suggestion'; END IF;
 END
 $test$;
 
