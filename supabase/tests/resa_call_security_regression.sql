@@ -34,10 +34,12 @@ insert into public.resa_call_signals(call_id,sender_id,recipient_id,kind,payload
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 
--- A valid ringing -> active transition remains available to conversation members.
+-- Only the joined recipient may answer a ringing call; the initiator cannot answer it.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 update public.resa_calls
 set status='active', answered_at=now()
 where id='20000000-0000-4000-8000-000000000001';
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 
 -- Even a member of both conversations cannot move a call to another conversation.
 do $test$
