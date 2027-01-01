@@ -442,5 +442,47 @@ jobs:
         if: always()
         run: docker rm -f zion-spiritual-canonical-postgres || true
 
+      - name: Start disposable PostgreSQL for profile locale normalization
+        run: |
+          docker run --rm -d --name zion-profile-locale-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5446:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-profile-locale-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify legacy locale normalization and default locale
+        run: |
+          set -euo pipefail
+          docker exec -i zion-profile-locale-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/profile_locale_normalization_fixture.sql
+          docker exec -i zion-profile-locale-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261007120000_normalize_profile_locale.sql
+          docker exec -i zion-profile-locale-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/profile_locale_normalization_regression.sql
+
+      - name: Stop profile locale PostgreSQL
+        if: always()
+        run: docker rm -f zion-profile-locale-postgres || true
+
+      - name: Start disposable PostgreSQL for Bible review schedule RLS
+        run: |
+          docker run --rm -d --name zion-bible-review-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5447:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-bible-review-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify Bible review schedule ownership and no-delete boundary
+        run: |
+          set -euo pipefail
+          docker exec -i zion-bible-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/bible_review_schedule_fixture.sql
+          docker exec -i zion-bible-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261012173000_bible_review_schedule_sync.sql
+          docker exec -i zion-bible-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/bible_review_schedule_regression.sql
+
+      - name: Stop Bible review schedule PostgreSQL
+        if: always()
+        run: docker rm -f zion-bible-review-postgres || true
+
       - name: Check whitespace
         run: git diff --check
