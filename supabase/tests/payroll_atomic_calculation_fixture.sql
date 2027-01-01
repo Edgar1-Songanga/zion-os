@@ -85,6 +85,11 @@ grant execute on function private.has_org_permission_in_hierarchy(uuid, text) to
 alter table public.payroll_runs enable row level security;
 alter table public.payroll_items enable row level security;
 alter table public.payroll_item_lines enable row level security;
+create policy payroll_runs_insert_test on public.payroll_runs
+  for insert to authenticated with check (
+    private.has_org_permission_in_hierarchy(organization_id,'payroll.manage')
+    or private.has_org_permission_in_hierarchy(organization_id,'payroll.approve')
+  );
 create policy payroll_runs_select_test on public.payroll_runs
   for select to authenticated using (
     private.has_org_permission_in_hierarchy(organization_id,'payroll.manage')
