@@ -134,6 +134,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
               <div className="mt-5 grid gap-2">
                 {[
                   ["Gestão de utilizadores", "/admin/users", "Consultar perfis, registos e estado de verificação"],
+                  ["Funções e permissões", "/admin/permissions", "Consultar a matriz global de funções e capacidades atribuídas"],
                   ["Restrições de contas", "/admin/moderation/account-sanctions", "Aplicar, acompanhar ou revogar restrições fundamentadas"],
                   ["Moderação e denúncias", "/admin/moderation", "Analisar denúncias, recursos e medidas de segurança"],
                   ["Verificação de contas", "/admin/verification", "Rever identidade e pedidos de verificação"],
