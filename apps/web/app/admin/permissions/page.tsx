@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireGlobalAdmin } from "@/lib/auth/require-role";
 import PermissionsEditor from "./permissions-editor";
+import RoleAccessManager from "@/components/organization/RoleAccessManager";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +84,12 @@ export default async function PlatformPermissionsPage() {
             accessToken={session?.access_token ?? ""}
             apiUrl={apiUrl ?? ""}
           />
+
+          <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
+            <h2 className="text-lg font-semibold text-slate-100">Atribuição de administradores e funções</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">Escolha a organização, seleccione uma conta membro e atribua-lhe a função institucional. O Super Admin Global pode gerir funções em qualquer organização; as permissões efectivas são aplicadas pela base de dados.</p>
+            <RoleAccessManager />
+          </section>
 
           <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
             <h2 className="text-sm font-semibold text-slate-200">Integridade e segurança</h2>
