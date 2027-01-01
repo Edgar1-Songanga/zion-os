@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 create schema auth;
 create schema private;
 do $$ begin
@@ -13,7 +14,7 @@ returns uuid language sql stable
 as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create or replace function private.has_org_permission(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $$ select target_org is not null and permission_key = 'church.members.manage' $$;
+as $ select target_org is not null and permission_key = 'church.members.manage' and coalesce(current_setting('test.offline_permission', true), 'true') = 'true' $;
 
 create table public.organizations (id uuid primary key, name text not null);
 create table public.church_member_records (
