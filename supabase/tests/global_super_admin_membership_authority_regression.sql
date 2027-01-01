@@ -26,32 +26,36 @@ begin
   ) then raise exception 'Replacement owner was not assigned'; end if;
 end;
 $test$;
--- A local administrator cannot demote or delete the remaining owner.
+-- Local administrators cannot alter or remove the remaining owner.
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","app_metadata":{}}',false);
 set role authenticated;
 do $test$
+declare
+  v_rows integer;
 begin
-  begin
-    update public.organization_memberships
-    set role_id='30000000-0000-4000-8000-000000000003'
-    where id='50000000-0000-4000-8000-000000000003';
-    raise exception 'Local administrator changed global-protected owner membership';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    update public.organization_memberships
-    set status='INACTIVE'
-    where id='50000000-0000-4000-8000-000000000003';
-    raise exception 'Super Admin deactivated the only active owner';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    delete from public.organization_memberships
-    where id='50000000-0000-4000-8000-000000000003';
-    raise exception 'Local administrator deleted owner membership';
-  exception when insufficient_privilege then null;
-  end;
+  update public.organization_memberships
+  set role_id='30000000-0000-4000-8000-000000000003'
+  where id='50000000-0000-4000-8000-000000000003';
+  get diagnostics v_rows = row_count;
+  if v_rows <> 0 then
+    raise exception 'Local administrator changed the owner membership';
+  end if;
+
+  update public.organization_memberships
+  set status='INACTIVE'
+  where id='50000000-0000-4000-8000-000000000003';
+  get diagnostics v_rows = row_count;
+  if v_rows <> 0 then
+    raise exception 'Local administrator deactivated the only active owner';
+  end if;
+
+  delete from public.organization_memberships
+  where id='50000000-0000-4000-8000-000000000003';
+  get diagnostics v_rows = row_count;
+  if v_rows <> 0 then
+    raise exception 'Local administrator deleted the owner membership';
+  end if;
 end;
 $test$;
 reset role;
