@@ -55,7 +55,7 @@ function MetricCard({ label, value, note, accent }: { label: string; value: stri
   );
 }
 
-function RegistrationChart({ data }: { data: Overview["registrations_by_day"] }) {
+function RegistrationChart({ data, dataUnavailable }: { data: Overview["registrations_by_day"]; dataUnavailable: boolean }) {
   const max = Math.max(1, ...data.map((item) => item.count));
   const points = data.map((item, index) => {
     const x = data.length < 2 ? 0 : (index / (data.length - 1)) * 640;
@@ -87,7 +87,7 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
             <span>{new Intl.DateTimeFormat("pt-AO", { day: "2-digit", month: "short" }).format(new Date(data[data.length - 1].date))}</span>
           </div>
         </div>
-       ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">{/* distinguish unavailable from a genuine empty period */}<LocalizedText text="Ainda não existem registos suficientes para apresentar a evolução." contentType="ui" /></p>}
+       ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">{/* distinguish unavailable from a genuine empty period */}{dataUnavailable ? "Não foi possível carregar a série de registos." : <LocalizedText text="Ainda não existem registos suficientes para apresentar a evolução." contentType="ui" />}</p>}
     </section>
   );
 }
@@ -121,7 +121,9 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
 
         {error ? <div role="alert" className="rounded-2xl border border-amber-300/20 bg-amber-300/[.07] p-4 text-sm leading-6 text-amber-100">{error}</div> : null}
 
-        {overview?.unavailable_sections.length ? <div role="status" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-4 py-3 text-sm leading-6 text-amber-100">Algumas fontes de dados não responderam. Os indicadores afectados aparecem como indisponíveis, nunca como zero. A equipa técnica recebeu o identificador de cada consulta falhada.</div> : null}\n\n        <section className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {overview?.unavailable_sections.length ? <div role="status" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-4 py-3 text-sm leading-6 text-amber-100">Algumas fontes de dados não responderam. Os indicadores afectados aparecem como indisponíveis, nunca como zero. A equipa técnica recebeu o identificador de cada consulta falhada.</div> : null}
+
+        <section className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <MetricCard label="Perfis registados" value={metricValue(metrics?.total_users)} note={metrics?.new_users_30d != null ? "+" + number(metrics.new_users_30d) + " novos perfis nos últimos 30 dias" : "Dados de crescimento indisponíveis"} accent />
           <MetricCard label="Instituições activas" value={metricValue(metrics?.active_organizations)} note={metrics?.active_organizations == null ? "Consulta indisponível" : "Organizações não arquivadas"} />
           <MetricCard label="Membros institucionais" value={metricValue(metrics?.active_memberships)} note={metrics?.active_memberships == null ? "Consulta indisponível" : "Adesões com estado activo"} />
@@ -133,7 +135,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
 
         {overview ? (
           <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-            <RegistrationChart data={overview.registrations_by_day} />
+            <RegistrationChart data={overview.registrations_by_day} dataUnavailable={overview.unavailable_sections.includes("profiles.registration_series")} />
             <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
               <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400"><LocalizedText text="Acesso rápido" contentType="ui" /></p>
               <h2 className="mt-2 text-lg font-semibold text-white"><LocalizedText text="Operações administrativas" contentType="ui" /></h2>
