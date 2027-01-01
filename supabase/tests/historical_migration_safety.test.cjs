@@ -21,8 +21,8 @@ test('superseded historical migrations remain archived and cannot reintroduce ol
   for (const name of neutralized) {
     const current = active(name);
     const original = archived(name);
-    assert.match(current, /select\\s+1\\s*;/i, name + ' must remain a harmless recorded no-op');
-    assert.ok(!/create\\s+policy|create\\s+or\\s+replace\\s+function|alter\\s+publication|alter\\s+table/i.test(current), name + ' must not mutate the schema');
+    assert.match(current, /select\s+1\s*;/i, name + ' must remain a harmless recorded no-op');
+    assert.ok(!/create\s+policy|create\s+or\s+replace\s+function|alter\s+publication|alter\s+table/i.test(current), name + ' must not mutate the schema');
     assert.ok(original.length > current.length, name + ' original SQL must remain preserved');
   }
 });
@@ -32,11 +32,11 @@ test('ministry reconciliation only adds validated data constraints', () => {
   assert.match(sql, /ministry_programs_name_length_check/);
   assert.match(sql, /ministry_programs_date_range_check/);
   assert.match(sql, /ministry_reports_title_length_check/);
-  assert.match(sql, /validate\\s+constraint/i);
-  assert.doesNotMatch(sql, /create\\s+policy|drop\\s+policy|grant\\s+|revoke\\s+/i);
+  assert.match(sql, /validate\s+constraint/i);
+  assert.doesNotMatch(sql, /create\s+policy|drop\s+policy|grant\s+|revoke\s+/i);
 });
 
 test('Bible review schedule migration revokes unused authenticated DELETE privilege', () => {
   const sql = active('20261012173000_bible_review_schedule_sync.sql');
-  assert.match(sql, /revoke\\s+delete\\s+on\\s+public\\.spiritual_bible_review_schedule\\s+from\\s+authenticated/i);
+  assert.match(sql, /revoke\s+delete\s+on\s+public\.spiritual_bible_review_schedule\s+from\s+authenticated/i);
 });
