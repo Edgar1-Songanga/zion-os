@@ -48,6 +48,8 @@ create policy resa_community_members_insert on public.resa_community_members for
 create policy resa_community_members_update on public.resa_community_members for update to authenticated
 using(user_id=(select auth.uid()) or private.resa_is_community_moderator(community_id,(select auth.uid())))
 with check(private.resa_is_community_moderator(community_id,(select auth.uid())) or (user_id=(select auth.uid()) and status='left' and role='member'));
+create policy resa_community_members_delete on public.resa_community_members for delete to authenticated
+using(private.resa_is_community_moderator(community_id,(select auth.uid())));
 grant usage on schema public,auth,private to authenticated;
 grant execute on function auth.uid() to authenticated;
 grant select,insert,update on public.resa_communities to authenticated;
