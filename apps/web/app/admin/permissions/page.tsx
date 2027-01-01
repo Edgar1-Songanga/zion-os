@@ -84,9 +84,9 @@ export default async function PlatformPermissionsPage() {
             apiUrl={apiUrl ?? ""}
           />
 
-          <section className="rounded-2xl border border-amber-200/15 bg-amber-200/[.045] p-5">
-            <h2 className="text-sm font-semibold text-amber-100">Integridade e segurança</h2>
-            <p className="mt-2 text-xs leading-6 text-slate-300">Esta primeira versão apresenta a matriz real em modo de consulta. A atribuição de funções a pessoas e a alteração de permissões não são simuladas nem executadas directamente nesta página. Essas operações exigem fluxos transaccionais com validação de hierarquia, prevenção de auto-elevação, protecção das funções de sistema e registo de auditoria no backend.</p>
+          <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5">
+            <h2 className="text-sm font-semibold text-slate-200">Integridade e segurança</h2>
+            <p className="mt-2 text-xs leading-6 text-slate-400">As alterações são executadas no backend através de uma função transaccional protegida por verificação de Super Admin global. O PostgreSQL valida os identificadores, aplica a alteração de forma idempotente e regista cada mudança efectiva na auditoria. A atribuição de funções a utilizadores é uma operação separada e não é alterada por esta matriz.</p>
           </section>
         </> : null}
       </div>
