@@ -15,6 +15,7 @@ const neutralized = [
   '20261006200000_harden_resa_search_profiles.sql',
   '20261006204500_fix_resa_community_rls_recursion.sql',
   '20261008210000_resa_messaging_calling_convergence.sql',
+  '20261207000100_resa_future_profile_cover.sql',
 ];
 
 test('superseded historical migrations remain archived and cannot reintroduce old SQL', () => {
