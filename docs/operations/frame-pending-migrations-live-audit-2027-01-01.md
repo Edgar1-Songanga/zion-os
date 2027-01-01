@@ -114,3 +114,24 @@ A classificação completa das 42 migrações continua aberta. Para cada ficheir
 20261231193000_zion_translation_learning_feedback.sql
 20270101030000_global_platform_account_status.sql
 ```
+
+
+## Verificação adicional de funções em produção
+
+Uma segunda consulta ao catálogo de funções confirmou ausência das seguintes rotinas referenciadas pelas migrações pendentes:
+
+- Auditoria append-only: `prevent_audit_log_mutation()`.
+- Guardas de menções: `resa_guard_mention_insert()`.
+- Analytics do criador: `resa_creator_analytics(date,date)`.
+- Privacidade de follows: `resa_guard_follow_privacy()`.
+- Aprovação e cálculo de payroll: `guard_payroll_run_approval()`, `approve_payroll_run(uuid,uuid)` e `calculate_payroll_run(uuid,uuid,jsonb)`.
+- Expiração de chamadas: `expire_unanswered_resa_call(uuid)`.
+- Descoberta de candidatos de identidade: `find_zion_member_identity_candidates(...)` e `guard_zion_member_identity_candidate_insert()`.
+- Sincronização offline: `sync_church_member_offline(...)`.
+- Inteligência institucional: `zion_institutional_intelligence(uuid)`.
+- Estado global da conta: `platform_account_access_state()`, `platform_account_request_guard()` e `set_platform_account_status(...)`.
+- Actualização de notificações de chamadas: `resa_update_call_notification()`.
+
+Também se confirmou a existência de `private.resa_is_community_moderator()`, `public.resa_search_profiles(...)` e `public.search_zion_documents(...)`, o que reforça que algumas migrações históricas já foram aplicadas ou substituídas por versões equivalentes. A presença de uma função, contudo, não valida automaticamente a sua definição, grants ou search_path.
+
+**Implicação:** várias migrações pendentes não são redundantes. Existem funcionalidades de segurança e operação realmente ausentes. A lista de funções ausentes deve ser reconciliada com os triggers e grants antes de qualquer plano de execução.
