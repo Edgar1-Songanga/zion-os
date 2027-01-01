@@ -90,6 +90,94 @@ $function$;
 comment on function private.has_hr_permission_in_hierarchy(uuid, text) is
   'Allows verified ZION global Super Admin to administer HR and payroll at every organization level; ordinary access remains scoped to eligible organizational levels and inherited role permissions.';
 
+-- Global Super Admin membership changes are not constrained by local owner
+-- succession rules. Ordinary administrators retain the existing safeguards.
+create or replace function private.can_delete_org_membership(
+  target_org uuid,
+  target_membership uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+  select
+    (
+      private.is_verified_zion_global_admin()
+      and exists (
+        select 1
+        from public.organization_memberships target
+        where target.id = target_membership
+          and target.organization_id = target_org
+      )
+    )
+    or (
+      not private.is_verified_zion_global_admin()
+      and private.has_org_permission(target_org, 'membership.manage')
+      and exists (
+        select 1
+        from public.organization_memberships target
+        join public.roles target_role on target_role.id = target.role_id
+        where target.id = target_membership
+          and target.organization_id = target_org
+          and target_role.key <> 'organization_owner'
+      )
+    );
+$function$;
+
+create or replace function private.can_update_org_membership(
+  target_org uuid,
+  target_membership uuid,
+  target_role_id uuid,
+  target_status text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+  select
+    (
+      private.is_verified_zion_global_admin()
+      and exists (
+        select 1
+        from public.organization_memberships current_membership
+        join public.roles next_role on next_role.id = target_role_id
+        where current_membership.id = target_membership
+          and current_membership.organization_id = target_org
+      )
+    )
+    or (
+      not private.is_verified_zion_global_admin()
+      and private.has_org_permission(target_org, 'membership.manage')
+      and exists (
+        select 1
+        from public.organization_memberships current_membership
+        join public.roles current_membership_role on current_membership_role.id = current_membership.role_id
+        where current_membership.id = target_membership
+          and current_membership.organization_id = target_org
+          and current_membership_role.key <> 'organization_owner'
+      )
+      and (
+        private.can_assign_org_role(target_org, target_role_id)
+        or exists (
+          select 1
+          from public.organization_memberships current_membership
+          where current_membership.id = target_membership
+            and current_membership.organization_id = target_org
+            and current_membership.role_id = target_role_id
+        )
+      )
+    );
+$function$;
+
+revoke all on function private.can_delete_org_membership(uuid, uuid) from public, anon;
+grant execute on function private.can_delete_org_membership(uuid, uuid) to authenticated;
+revoke all on function private.can_update_org_membership(uuid, uuid, uuid, text) from public, anon;
+grant execute on function private.can_update_org_membership(uuid, uuid, uuid, text) to authenticated;
+
 -- The global Super Admin may repair ownership even when an organization has
 -- only one active owner. Ordinary administrators must retain the last owner.
 create or replace function private.guard_last_active_organization_owner()
