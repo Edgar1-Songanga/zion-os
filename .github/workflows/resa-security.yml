@@ -101,6 +101,9 @@ jobs:
       - name: Apply content audience visibility RLS
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108121500_resa_content_audience_visibility.sql
+      - name: Apply comment audience RLS against the canonical content visibility helper
+        run: |
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261116140000_resa_comment_audience_rls.sql
       - name: Verify public, followers, community, organization and private content access
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_content_audience_visibility_regression.sql
