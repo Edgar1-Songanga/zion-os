@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, Post, Query, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Patch, Post, Query, UnauthorizedException } from '@nestjs/common';
 import { PlatformAdminService } from './platform-admin.service';
 
 @Controller('v1/admin')
@@ -24,6 +24,15 @@ export class PlatformAdminController {
     @Query('search') search?: string,
   ) {
     return this.admin.users(this.token(authorization), limit, offset, search);
+  }
+
+  @Patch('users/:userId/account-status')
+  setAccountStatus(
+    @Headers('authorization') authorization: string | undefined,
+    @Param('userId') userId: string,
+    @Body() body: { status?: unknown; reason?: unknown; suspended_until?: unknown },
+  ) {
+    return this.admin.setAccountStatus(this.token(authorization), userId, body);
   }
 
   @Get('access-control')
