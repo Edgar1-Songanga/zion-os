@@ -1,28 +1,67 @@
 \set ON_ERROR_STOP on
 insert into public.profiles(id,privacy) values
 ('00000000-0000-0000-0000-000000000001','{"profile_visibility":"friends"}'),
-('00000000-0000-0000-0000-000000000002','{"profile_visibility":"friends"}'),
+('00000000-0000-0000-0000-000000000002','{"profile_visibility":"public"}'),
 ('00000000-0000-0000-0000-000000000003','{"profile_visibility":"public"}'),
 ('00000000-0000-0000-0000-000000000004','{"profile_visibility":"private"}'),
-('00000000-0000-0000-0000-000000000005','{"profile_visibility":"public"}');
+('00000000-0000-0000-0000-000000000005','{"profile_visibility":"public"}'),
+('00000000-0000-0000-0000-000000000006','{"profile_visibility":"friends_of_friends"}'),
+('00000000-0000-0000-0000-000000000007','{"profile_visibility":"public"}');
+
 insert into public.resa_follows(follower_id,followed_id) values
+-- The viewer's own mutual relationships.
 ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002'),
 ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001'),
 ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'),
 ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001'),
+-- Public-to-public third-party edge.
+('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000005'),
+-- The viewer has a mutual friend with profile 6, which allows friends-of-friends.
+('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000006'),
+('00000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-000000000002'),
+-- A private profile edge must remain hidden from unrelated viewers.
 ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000004'),
-('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000005');
+-- Public profiles are still hidden when either endpoint has blocked the viewer.
+('00000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000005'),
+('00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000007');
+
+insert into public.resa_user_blocks(blocker_id,blocked_id)
+values ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000007');
+
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 do $$
 declare visible_count integer;
 begin
+  if private.resa_profile_visibility_allowed(
+    auth.uid(),
+    '00000000-0000-0000-0000-000000000006',
+    'friends_of_friends'
+  ) is not true then
+    raise exception 'Friends-of-friends visibility must permit a shared mutual friend';
+  end if;
+  if private.resa_profile_visibility_allowed(
+    auth.uid(),
+    '00000000-0000-0000-0000-000000000007',
+    'public'
+  ) is not false then
+    raise exception 'A symmetric block must override public profile visibility';
+  end if;
+  if private.resa_profile_visibility_allowed(
+    auth.uid(),
+    '00000000-0000-0000-0000-000000000004',
+    'private'
+  ) is not false then
+    raise exception 'An unrelated viewer must not see a private profile';
+  end if;
+
   select count(*) into visible_count from public.resa_follows;
-  if visible_count <> 5 then
-    raise exception 'Expected own edges, mutual-friend edges and public-to-public edges, got %', visible_count;
+  if visible_count <> 7 then
+    raise exception 'Expected own, public and friends-of-friends edges only; got %', visible_count;
   end if;
 end $$;
 reset role;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
 do $$
@@ -30,7 +69,7 @@ declare visible_count integer;
 begin
   select count(*) into visible_count from public.resa_follows;
   if visible_count <> 1 then
-    raise exception 'Private profile owner should see only own edge, got %', visible_count;
+    raise exception 'Private profile owner should see only their edge to a public profile, got %', visible_count;
   end if;
 end $$;
 reset role;
