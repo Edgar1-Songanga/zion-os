@@ -9,6 +9,8 @@ on:
     paths:
       - 'supabase/migrations/**'
       - 'apps/api/scripts/frame-migration-manifest.cjs'
+      - 'apps/api/scripts/frame-production-plan.cjs'
+      - 'supabase/tests/**'
       - '.github/workflows/frame-production-migrations.yml'
       - 'FRAME_PRODUCTION_MIGRATION_GATE.md'
   workflow_dispatch:
