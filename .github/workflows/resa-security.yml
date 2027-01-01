@@ -138,7 +138,7 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_privacy_regression.sql
       - name: Apply private-profile contact visibility enforcement
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261116153000_resa_private_contact_policy_enforcement.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261116153000_resa_private_contact_policy_enforcement.sql
       - name: Verify private-profile message, call and group-contact boundaries
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_private_contact_policy_regression.sql
