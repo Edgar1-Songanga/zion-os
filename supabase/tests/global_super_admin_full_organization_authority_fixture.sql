@@ -104,6 +104,10 @@ using (created_by = (select auth.uid()) or private.is_org_member(id));
 create policy organizations_insert_authenticated
 on public.organizations for insert to authenticated
 with check (created_by = (select auth.uid()) and organization_type = 'LOCAL_CHURCH' and parent_id is null);
+create policy organizations_update_admin
+on public.organizations for update to authenticated
+using (private.has_org_permission(id, 'organization.manage'))
+with check (private.has_org_permission(id, 'organization.manage'));
 
 insert into public.organizations (id, name, slug, organization_type, parent_id, created_by)
 values (
