@@ -68,6 +68,12 @@ function isCurrentDateQuestion(prompt: string): boolean {
   return /\b(que dia (e|eh) hoje|qual (e|eh) a data de hoje|que data (e|eh) hoje|em que ano estamos|que ano estamos|qual (e|eh) o ano atual)\b/.test(value);
 }
 
+function isDateSourceFollowUp(prompt: string, context?: string): boolean {
+  const value = prompt.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim();
+  const asksForSource = /\\b(onde (foste|foi) buscar|onde (foste|foi) tirar|qual (e|eh) a fonte|de onde (vem|veio)|como sabes|como sabe|onde encontraste|onde encontraram)\\b/.test(value);
+  const priorDateAnswer = /ASSISTANT:[^\\n]*(hoje|dia|data|202[0-9]|19[0-9]{2})/i.test(context ?? "");
+  return asksForSource && priorDateAnswer && Boolean(context?.includes("RECENT CONVERSATION HISTORY"));
+}
 function formatAngolaCurrentDate(now: Date): string {
   const formatted = new Intl.DateTimeFormat("pt-AO", {
     timeZone: "Africa/Luanda", weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -81,9 +87,22 @@ export class SpiritualAiService {
 
   async enhance(request: AiRequest & { canonicalReferences?: string[] }) {
     const references = [...new Set(request.canonicalReferences ?? request.references ?? [])];
+    const currentDate = formatAngolaCurrentDate(new Date());
+    if (isDateSourceFollowUp(request.prompt, request.systemContext)) {
+      return {
+        content: "A resposta anterior estava incorrecta. Não foi obtida numa fonte fiável e não devia ter sido apresentada como certa. A data correcta é " + currentDate + ". A verificação é feita pelo relógio do servidor ZION, no fuso horário Africa/Luanda.",
+        references: [],
+        provider: "zion-runtime-clock",
+        canonicalReferences: references,
+      };
+    }
     if (isCurrentDateQuestion(request.prompt)) {
-      const date = formatAngolaCurrentDate(new Date());
-      return { content: "Hoje é " + date + ". Esta informação vem do relógio do servidor ZION, usando o fuso horário Africa/Luanda.", references: [], provider: "zion-runtime-clock", canonicalReferences: references };
+      return {
+        content: "Hoje é " + currentDate + ". Esta informação vem do relógio do servidor ZION, usando o fuso horário Africa/Luanda.",
+        references: [],
+        provider: "zion-runtime-clock",
+        canonicalReferences: references,
+      };
     }
     const runtimeNow = new Date();
     const runtimeDateContext = [
