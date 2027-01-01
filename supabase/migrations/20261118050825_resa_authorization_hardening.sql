@@ -194,6 +194,21 @@ begin
   if new.status = 'active' and old.status = 'ringing' and new.answered_at is null then
     raise exception 'An answered call must have answered_at' using errcode = '42501';
   end if;
+  -- Timestamp state must agree with the call state; callers cannot forge an
+  -- answered timestamp while cancelling/missing a call or attach an end time
+  -- to a call that is still active.
+  if new.status = 'active' and new.ended_at is not null then
+    raise exception 'An active call cannot have ended_at' using errcode = '42501';
+  end if;
+  if new.status in ('missed', 'declined') and new.answered_at is not null then
+    raise exception 'A missed or declined call cannot have answered_at' using errcode = '42501';
+  end if;
+  if old.status = 'ringing' and new.status = 'ended' and new.answered_at is not null then
+    raise exception 'A cancelled ringing call cannot have answered_at' using errcode = '42501';
+  end if;
+  if old.answered_at is null and new.answered_at is not null and new.status <> 'active' then
+    raise exception 'answered_at can only be set when a call becomes active' using errcode = '42501';
+  end if;
   if old.ended_at is not null and new.ended_at is distinct from old.ended_at then
     raise exception 'Call end time is immutable once set' using errcode = '42501';
   end if;
@@ -228,6 +243,19 @@ begin
       or (old.status = 'left' and new.status = 'joined')
     ) then
       raise exception 'Invalid call participant state transition' using errcode = '42501';
+    end if;
+
+    if new.status = 'joined' and not exists (
+      select 1 from public.resa_calls c
+      where c.id = new.call_id and c.status in ('ringing', 'active')
+    ) then
+      raise exception 'A participant cannot join a finished call' using errcode = '42501';
+    end if;
+    if new.status = 'declined' and not exists (
+      select 1 from public.resa_calls c
+      where c.id = new.call_id and c.status = 'ringing'
+    ) then
+      raise exception 'A participant cannot decline a call that is no longer ringing' using errcode = '42501';
     end if;
 
     if new.status = 'joined' then
