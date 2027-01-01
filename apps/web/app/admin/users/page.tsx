@@ -18,7 +18,7 @@ export default async function PlatformUsersPage() {
     error = "A ligação à API do ZION não está configurada.";
   } else {
     try {
-      const response = await fetch(apiUrl + "/api/v1/admin/users?limit=200", {
+      const response = await fetch(apiUrl + "/v1/admin/users?limit=200", {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store",
       });
