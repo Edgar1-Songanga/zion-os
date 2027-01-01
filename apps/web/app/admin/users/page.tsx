@@ -4,12 +4,20 @@ import PlatformUsersManager from "@/components/admin/PlatformUsersManager";
 
 export const dynamic = "force-dynamic";
 
-export default async function PlatformUsersPage() {
+type PageProps = { searchParams: Promise<{ page?: string }> };
+
+export default async function PlatformUsersPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const requestedPage = Number(params.page ?? 1);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1;
+  const pageSize = 100;
+  const offset = (page - 1) * pageSize;
   await requireGlobalAdmin("/admin/users");
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
   const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\/+$/, "");
   let users = null;
+  let totalCount = 0;
   let error: string | null = null;
 
   if (!session?.access_token) {
@@ -18,7 +26,7 @@ export default async function PlatformUsersPage() {
     error = "A ligação à API do ZION não está configurada.";
   } else {
     try {
-      const response = await fetch(apiUrl + "/v1/admin/users?limit=200", {
+      const response = await fetch(apiUrl + "/v1/admin/users?limit=" + pageSize + "&offset=" + offset, {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store",
       });
@@ -29,11 +37,12 @@ export default async function PlatformUsersPage() {
       } else {
         const payload = await response.json();
         users = payload.users ?? [];
+        totalCount = Number(payload.total_count ?? users.length);
       }
     } catch {
       error = "Não foi possível estabelecer ligação ao backend do ZION.";
     }
   }
 
-  return <PlatformUsersManager users={users} error={error} />;
+  return <PlatformUsersManager users={users} error={error} totalCount={totalCount} page={page} pageSize={pageSize} />;
 }
