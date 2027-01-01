@@ -410,7 +410,7 @@ jobs:
           done
           exit 1
 
-      - name: Verify contributor privacy, reviewer assignment, immutable text and audit trail
+      - name: Verify contributor privacy, reviewer assignment, immutable text and owner-scoped audit trail
         run: |
           set -euo pipefail
           docker exec -i zion-translation-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/translation_suggestion_review_fixture.sql
