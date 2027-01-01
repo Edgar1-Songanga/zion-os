@@ -98,8 +98,22 @@ export class ResaEnforcementService {
 
   async accountSanctionQueue(token: string, limit = 100) {
     await this.actor(token);
-    return this.db.get<any[]>('resa_account_sanctions', token,
+    const rows = await this.db.get<any[]>('resa_account_sanctions', token,
       `?select=id,target_user_id,restriction_type,reason,status,expires_at,created_by,created_at,revoked_at,revocation_note&order=created_at.desc&limit=${this.limit(limit)}`);
+    const ids = Array.from(new Set(rows.flatMap((row) => [row.target_user_id, row.created_by]).filter((id): id is string => typeof id === 'string')));
+    const profiles = ids.length ? await this.db.get<any[]>('profiles', token,
+      '?select=id,display_name,first_name,last_name&id=in.(' + ids.join(',') + ')') : [];
+    const names = new Map(profiles.map((profile) => [profile.id, {
+      display_name: profile.display_name || null,
+      full_name: [profile.first_name, profile.last_name].filter(Boolean).join(' ') || null,
+    }]));
+    return rows.map((row) => ({
+      ...row,
+      target_full_name: names.get(row.target_user_id)?.full_name ?? null,
+      target_display_name: names.get(row.target_user_id)?.display_name ?? null,
+      created_by_full_name: names.get(row.created_by)?.full_name ?? null,
+      created_by_display_name: names.get(row.created_by)?.display_name ?? null,
+    }));
   }
 
   async createAccountSanction(token: string, input: { target_user_id?: unknown; restriction_type?: unknown; reason?: unknown; expires_at?: unknown }) {
@@ -150,8 +164,21 @@ export class ResaEnforcementService {
   async accountSanctionAppeals(token: string, status = 'open', limit = 100) {
     await this.actor(token);
     if (!['open','reviewing','upheld','overturned','all'].includes(status)) throw new BadRequestException('Estado de recurso inválido.');
-    return this.db.get<any[]>('resa_account_sanction_appeals', token,
+    const rows = await this.db.get<any[]>('resa_account_sanction_appeals', token,
       `?select=*&${status === 'all' ? '' : `status=eq.${status}&`}order=created_at.asc&limit=${this.limit(limit)}`);
+    const ids = Array.from(new Set(rows.flatMap((row) => [row.appellant_id, row.reviewed_by]).filter((id): id is string => typeof id === 'string')));
+    const profiles = ids.length ? await this.db.get<any[]>('profiles', token,
+      '?select=id,display_name,first_name,last_name&id=in.(' + ids.join(',') + ')') : [];
+    const names = new Map(profiles.map((profile) => [profile.id, {
+      display_name: profile.display_name || null,
+      full_name: [profile.first_name, profile.last_name].filter(Boolean).join(' ') || null,
+    }]));
+    return rows.map((row) => ({
+      ...row,
+      appellant_full_name: names.get(row.appellant_id)?.full_name ?? null,
+      appellant_display_name: names.get(row.appellant_id)?.display_name ?? null,
+      reviewed_by_full_name: row.reviewed_by ? names.get(row.reviewed_by)?.full_name ?? null : null,
+    }));
   }
 
   async decideAccountSanctionAppeal(token: string, appealId: string, status: 'reviewing'|'upheld'|'overturned', note: unknown) {
