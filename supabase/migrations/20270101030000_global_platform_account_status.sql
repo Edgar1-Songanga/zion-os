@@ -205,6 +205,45 @@ create policy platform_account_active_gate
   using (private.is_platform_account_active((select auth.uid())))
   with check (private.is_platform_account_active((select auth.uid())));
 
+-- A narrowly scoped self-service RPC lets the API identify a blocked session
+-- without opening any other Data API route to a suspended account.
+create or replace function public.platform_account_access_state()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_is_founder boolean := false;
+  v_status text := 'active';
+  v_suspended_until timestamptz;
+begin
+  if v_user_id is null then
+    raise exception 'Authenticated account required' using errcode = '42501';
+  end if;
+
+  select coalesce(i.is_founder,false), s.status, s.suspended_until
+    into v_is_founder, v_status, v_suspended_until
+  from (select v_user_id as user_id) actor
+  left join public.account_identity_status i on i.user_id = actor.user_id
+  left join public.platform_account_status s on s.user_id = actor.user_id;
+
+  if v_status = 'suspended' and v_suspended_until is not null and v_suspended_until <= now() then
+    v_status := 'active';
+  end if;
+
+  return jsonb_build_object(
+    'is_founder', coalesce(v_is_founder,false),
+    'status', coalesce(v_status,'active'),
+    'suspended_until', v_suspended_until
+  );
+end;
+$function$;
+
+revoke all on function public.platform_account_access_state() from public, anon;
+grant execute on function public.platform_account_access_state() to authenticated, service_role;
+
 -- PostgREST pre-request enforcement also blocks authenticated RPC calls,
 -- which can otherwise execute SECURITY DEFINER functions outside table RLS.
 create or replace function public.platform_account_request_guard()
@@ -214,6 +253,10 @@ security definer
 set search_path = pg_catalog, public, private, auth
 as $function$
 begin
+  if current_setting('request.path', true) in ('rpc/platform_account_access_state','/rpc/platform_account_access_state') then
+    return;
+  end if;
+
   if current_setting('request.jwt.claim.role', true) <> 'authenticated' then
     return;
   end if;
