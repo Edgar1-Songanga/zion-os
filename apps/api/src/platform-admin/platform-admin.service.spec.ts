@@ -88,6 +88,22 @@ describe('PlatformAdminService', () => {
     });
   });
 
+  it('searches account candidates by profile name without exposing auth identifiers as search terms', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
+    db.getRange.mockResolvedValueOnce({ data: [], total: 0 });
+    const result = await service.users('admin-token', '10', '0', 'Maria Silva');
+    expect(db.getRange).toHaveBeenCalledWith(
+      'profiles',
+      'admin-token',
+      '?select=id,display_name,first_name,last_name,created_at&or=(display_name.ilike.*Maria%20Silva*,first_name.ilike.*Maria%20Silva*,last_name.ilike.*Maria%20Silva*)&order=created_at.desc,id.asc',
+      0,
+      10,
+    );
+    expect(result.total_count).toBe(0);
+    expect(result.users).toEqual([]);
+    expect(db.get).not.toHaveBeenCalled();
+  });
+
   it('does not call the permission RPC when global authorization fails', async () => {
     identity.requireGlobalAdmin.mockRejectedValue(new ForbiddenException());
     await expect(service.setRolePermission('member-token', 'role-id', 'permission-id', true))
