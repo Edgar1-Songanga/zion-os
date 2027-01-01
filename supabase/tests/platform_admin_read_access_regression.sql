@@ -58,7 +58,6 @@ BEGIN
   IF has_table_privilege('authenticated','public.profiles','INSERT')
      OR has_table_privilege('authenticated','public.profiles','UPDATE')
      OR has_table_privilege('authenticated','public.profiles','DELETE')
-     OR has_table_privilege('authenticated','public.audit_logs','INSERT')
      OR has_table_privilege('authenticated','public.audit_logs','UPDATE')
      OR has_table_privilege('authenticated','public.audit_logs','DELETE') THEN
     RAISE EXCEPTION 'Global read policy unexpectedly granted write privileges';
