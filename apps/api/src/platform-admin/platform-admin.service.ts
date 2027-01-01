@@ -138,7 +138,7 @@ export class PlatformAdminService {
   async users(token: string, limit?: string, offset?: string, search?: string) {
     await this.authorize(token);
     const size = this.limit(limit, 50, 200);
-    const term = typeof search === 'string' ? search.normalize('NFKC').trim().replace(/[,*()%_\\\\]/g, ' ').replace(/\\s+/g, ' ').slice(0, 80).trim() : '';
+    const term = typeof search === 'string' ? search.normalize('NFKC').trim().replace(/[,*()%_\\]/g, ' ').replace(/\s+/g, ' ').slice(0, 80).trim() : '';
     if (search && term.length < 2) return { total_returned: 0, total_count: 0, offset: 0, limit: size, has_more: false, users: [] };
     const filters = term ? '&or=(display_name.ilike.*' + encodeURIComponent(term) + '*,first_name.ilike.*' + encodeURIComponent(term) + '*,last_name.ilike.*' + encodeURIComponent(term) + '*)' : '';
     const parsedOffset = Number(offset ?? 0);
