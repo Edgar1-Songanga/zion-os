@@ -40,6 +40,12 @@ begin
   raise exception 'Moderator changed creator ownership';
  exception when check_violation then null;
  end;
+ begin
+  delete from public.resa_community_members
+  where community_id='a2000000-0000-4000-8000-000000000001' and user_id='a1000000-0000-4000-8000-000000000001';
+  raise exception 'Moderator deleted creator ownership';
+ exception when check_violation then null;
+ end;
 end $test$;
 reset role;
 
