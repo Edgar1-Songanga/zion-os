@@ -18,7 +18,9 @@ on:
       - "supabase/tests/resa_event_community_audience_regression.sql"
       - "supabase/tests/resa_user_blocking_regression.sql"
       - "supabase/migrations/*resa_follow_privacy_database_guard*"
+      - "supabase/migrations/*resa_follow_visibility_privacy_hardening*"
       - "supabase/tests/resa_follow_privacy_regression.sql"
+      - "supabase/tests/resa_follow_visibility_privacy_*"
       - "supabase/tests/resa_engagement_aggregate_regression.sql"
       - "supabase/tests/resa_story_view_tracking_regression.sql"
       - "supabase/tests/resa_interaction_audience_regression.sql"
@@ -41,6 +43,8 @@ on:
       - "supabase/tests/resa_call_security*"
       - "supabase/tests/resa_authorization_hardening_regression.sql"
       - "supabase/migrations/*resa_authorization_hardening*"
+      - "supabase/migrations/*resa_follow_visibility_privacy_hardening*"
+      - "supabase/tests/resa_follow_visibility_privacy_*"
       - "supabase/tests/resa_story_view_tracking_regression.sql"
       - ".github/workflows/resa-security.yml"
 
@@ -294,3 +298,27 @@ jobs:
       - name: Stop disposable PostgreSQL
         if: always()
         run: docker rm -f zion-resa-institutional-postgres || true
+
+  follow-privacy-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable PostgreSQL
+        run: |
+          docker run --rm -d --name zion-resa-follow-privacy-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-resa-follow-privacy-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Verify RESA follow privacy, friends-of-friends and block precedence
+        run: |
+          set -euo pipefail
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_visibility_privacy_fixture.sql
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20270101040000_resa_follow_visibility_privacy_hardening.sql
+          docker exec -i zion-resa-follow-privacy-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_visibility_privacy_regression.sql
+      - name: Stop disposable PostgreSQL
+        if: always()
+        run: docker rm -f zion-resa-follow-privacy-postgres || true
