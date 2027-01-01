@@ -115,7 +115,7 @@ create policy resa_community_members_update on public.resa_community_members
 for update to authenticated
 using (
   private.resa_is_community_creator(community_id,(select auth.uid()))
-  or (role='member' and private.resa_is_community_moderator(community_id,(select auth.uid())))
+  or private.resa_is_community_moderator(community_id,(select auth.uid()))
   or user_id=(select auth.uid())
 )
 with check (
