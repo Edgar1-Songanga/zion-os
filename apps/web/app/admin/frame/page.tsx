@@ -8,7 +8,7 @@ export default async function FrameAdminPage() {
   await requireGlobalAdmin("/admin/frame");
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
-  const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\\/+$/, "") ?? "";
+  const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\/+$/, "") ?? "";
 
   return (
     <FrameApprovalPanel
