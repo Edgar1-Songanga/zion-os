@@ -8,6 +8,7 @@ describe('PlatformAdminService', () => {
   const db = {
     count: jest.fn(),
     get: jest.fn(),
+    rpc: jest.fn(),
   };
   let service: PlatformAdminService;
 
