@@ -221,6 +221,75 @@ revoke all on function public.set_platform_account_status(uuid,text,text,timesta
 grant execute on function public.set_platform_account_status(uuid,text,text,timestamptz) to authenticated;
 
 
+-- Account-level RESA sanctions must never override the protected Super Admin identity.
+create or replace function private.resa_assert_account_action(p_user_id uuid,p_action text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_restriction text;
+begin
+  if p_user_id is null then
+    raise exception 'Authenticated actor is required';
+  end if;
+  if p_action not in ('publishing','interaction') then
+    raise exception 'Invalid RESA action';
+  end if;
+
+  if exists (
+    select 1 from public.account_identity_status
+    where user_id = p_user_id and is_founder = true
+  ) then
+    return;
+  end if;
+
+  if exists (
+    select 1 from public.resa_account_sanctions s
+    where s.target_user_id = p_user_id
+      and s.status = 'active'
+      and (s.expires_at is null or s.expires_at > now())
+      and s.restriction_type = 'account'
+  ) then
+    raise exception 'RESA_ACCOUNT_SUSPENDED' using errcode = '42501';
+  end if;
+
+  if exists (
+    select 1 from public.resa_account_sanctions s
+    where s.target_user_id = p_user_id
+      and s.status = 'active'
+      and (s.expires_at is null or s.expires_at > now())
+      and s.restriction_type = p_action
+  ) then
+    v_restriction := p_action;
+    raise exception 'RESA_ACTION_RESTRICTED:%', v_restriction using errcode = '42501';
+  end if;
+end;
+$function$;
+
+create or replace function private.prevent_founder_resa_account_sanction()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if exists (
+    select 1 from public.account_identity_status
+    where user_id = new.target_user_id and is_founder = true
+  ) then
+    raise exception 'The platform Super Admin is protected from RESA account sanctions' using errcode = '42501';
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists protect_founder_resa_account_sanction on public.resa_account_sanctions;
+create trigger protect_founder_resa_account_sanction
+  before insert or update of target_user_id on public.resa_account_sanctions
+  for each row execute function private.prevent_founder_resa_account_sanction();
+
 -- One database predicate protects every authenticated table and Storage object,
 -- including direct Supabase clients that do not pass through the NestJS API.
 create or replace function private.is_platform_account_active(p_user_id uuid)
