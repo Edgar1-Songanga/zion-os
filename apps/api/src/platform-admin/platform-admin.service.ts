@@ -82,12 +82,12 @@ export class PlatformAdminService {
       console.error(JSON.stringify({ event: 'zion_admin_overview_partial_failure', operation, status: Number.isInteger(status) ? status : undefined, error_type: failure?.constructor?.name ?? 'UnknownError' }));
       return fallback;
     };
-    const totalUsers = read(results[0], 'profiles.total_count', null);
-    const newUsers30d = read(results[1], 'profiles.new_users_30d', null);
-    const activeOrganizations = read(results[2], 'organizations.active_count', null);
-    const activeMemberships = read(results[3], 'organization_memberships.active_count', null);
-    const usageEvents30d = read(results[4], 'zion_analytics_events.events_30d', null);
-    const pendingVerifications = read(results[5], 'account_verification_requests.pending_count', null);
+    const totalUsers = read<number | null>(results[0], 'profiles.total_count', null);
+    const newUsers30d = read<number | null>(results[1], 'profiles.new_users_30d', null);
+    const activeOrganizations = read<number | null>(results[2], 'organizations.active_count', null);
+    const activeMemberships = read<number | null>(results[3], 'organization_memberships.active_count', null);
+    const usageEvents30d = read<number | null>(results[4], 'zion_analytics_events.events_30d', null);
+    const pendingVerifications = read<number | null>(results[5], 'account_verification_requests.pending_count', null);
     const registrations = read(results[6], 'profiles.registration_series', [] as Array<{ created_at: string }>);
     const recentRegistrations = read(results[7], 'profiles.recent_registrations', [] as ProfileRow[]);
     const recentActivity = read(results[8], 'audit_logs.recent_activity', [] as AuditRow[]);
