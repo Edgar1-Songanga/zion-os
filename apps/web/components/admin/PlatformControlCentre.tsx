@@ -103,6 +103,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Super Admin</span>
+              <a href="/admin/permissions" className="rounded-xl border border-amber-200/25 bg-amber-200/10 px-4 py-2.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-200/15">Funções e permissões</a>
               <a href="/admin" className="rounded-xl border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">Actualizar dados ↻</a>
             </div>
           </div>
