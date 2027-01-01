@@ -39,6 +39,9 @@ begin
   if private.resa_contact_allowed(auth.uid(),'96000000-0000-4000-8000-000000000002','group_invite_policy') then
     raise exception 'A non-follower can invite a private profile to a group';
   end if;
+  if private.resa_contact_allowed(auth.uid(),'96000000-0000-4000-8000-000000000002',null) then
+    raise exception 'A null contact policy field bypassed the allowlist';
+  end if;
 
   begin
     perform public.resa_create_conversation(
