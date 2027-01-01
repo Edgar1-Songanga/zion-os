@@ -96,40 +96,40 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_member_privacy_regression.sql
       - name: Apply content audience visibility RLS
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108121500_resa_content_audience_visibility.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108121500_resa_content_audience_visibility.sql
       - name: Verify public, followers, community, organization and private content access
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_content_audience_visibility_regression.sql
       - name: Apply public-bucket media visibility guard
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108123000_resa_public_bucket_media_visibility_guard.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108123000_resa_public_bucket_media_visibility_guard.sql
       - name: Verify non-public posts cannot reference public media
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_media_visibility_regression.sql
       - name: Apply event and community audience access policies
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108124500_resa_event_and_community_audience_access.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108124500_resa_event_and_community_audience_access.sql
       - name: Apply community membership reactivation hardening
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108130500_resa_community_membership_reactivation_hardening.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108130500_resa_community_membership_reactivation_hardening.sql
       - name: Apply private community member visibility
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108131000_resa_private_community_member_visibility.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108131000_resa_private_community_member_visibility.sql
       - name: Apply community RLS recursion guard
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108131500_resa_community_rls_recursion_guard.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108131500_resa_community_rls_recursion_guard.sql
       - name: Verify event and community access boundaries
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_event_community_audience_regression.sql
       - name: Apply RESA user blocking safety
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108133000_resa_user_blocking_safety.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108133000_resa_user_blocking_safety.sql
       - name: Apply four-level profile visibility
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108130000_resa_four_level_profile_visibility.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108130000_resa_four_level_profile_visibility.sql
       - name: Apply block-aware profile visibility
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108134500_resa_blocked_profile_visibility.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108134500_resa_blocked_profile_visibility.sql
       - name: Apply database-enforced follow privacy
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110210000_resa_follow_privacy_database_guard.sql
@@ -138,7 +138,7 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_follow_privacy_regression.sql
       - name: Apply private-profile contact visibility enforcement
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261116153000_resa_private_contact_policy_enforcement.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261116153000_resa_private_contact_policy_enforcement.sql
       - name: Verify private-profile message, call and group-contact boundaries
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_private_contact_policy_regression.sql
@@ -147,7 +147,7 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_user_blocking_regression.sql
       - name: Apply privacy-scoped engagement aggregates
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108135000_resa_content_engagement_aggregates.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108135000_resa_content_engagement_aggregates.sql
       - name: Verify engagement aggregate privacy boundaries
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_engagement_aggregate_regression.sql
@@ -156,29 +156,29 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_four_level_profile_visibility.sql
       - name: Apply secure RESA story view tracking
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108143000_resa_story_view_tracking.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108143000_resa_story_view_tracking.sql
       - name: Verify story view deduplication, audience, expiry, blocking and author-only reads
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_story_view_tracking_regression.sql
       # Exercise the private recording bucket, RLS and owner-path policy in the isolated PostgreSQL fixture.
       - name: Apply private RESA Live recording storage foundation
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108172000_resa_live_recording_foundation.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108172000_resa_live_recording_foundation.sql
       - name: Verify private RESA Live recording metadata and storage ownership
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_live_recording_foundation_regression.sql
       - name: Apply RESA account mute controls
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108183000_resa_user_mutes.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108183000_resa_user_mutes.sql
       - name: Apply RESA notification preference enforcement
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108184000_resa_notification_preferences_enforcement.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108184000_resa_notification_preferences_enforcement.sql
       - name: Apply mute-aware RESA profile search
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108190000_resa_mute_profile_search.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108190000_resa_mute_profile_search.sql
       - name: Apply RESA global moderation permissions
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108191000_resa_global_moderation_permissions.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108191000_resa_global_moderation_permissions.sql
       - name: Verify RESA account mute isolation and notification suppression
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_user_mutes_regression.sql
@@ -190,25 +190,25 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_global_moderation_regression.sql
       - name: Apply RESA report outcome appeals
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108192000_resa_moderation_report_appeals.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108192000_resa_moderation_report_appeals.sql
       - name: Verify RESA report appeal ownership and second-reviewer isolation
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_moderation_appeals_regression.sql
       - name: Apply RESA content sanctions and author appeals
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108200000_resa_content_enforcement_appeals.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108200000_resa_content_enforcement_appeals.sql
       - name: Verify RESA content sanctions, visibility and independent appeals
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_content_enforcement_appeals_regression.sql
       - name: Apply RESA account-level sanctions and independent appeals
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108210000_resa_account_level_enforcement.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108210000_resa_account_level_enforcement.sql
       - name: Verify RESA account restriction enforcement and independent appeals
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_account_level_enforcement_regression.sql
       - name: Apply RESA interaction audience enforcement
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261108233000_resa_interaction_audience_enforcement.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261108233000_resa_interaction_audience_enforcement.sql
       - name: Verify RESA interaction audience isolation
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_interaction_audience_regression.sql
@@ -253,7 +253,7 @@ jobs:
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110073355_resa_live_hand_raise_queue.sql
       - name: Grant authenticated parent-session reads for hand-raise RLS
         run: |
-          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110095500_grant_live_session_select_for_hand_raise_rls.sql
+          docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20261110095500_grant_live_session_select_for_hand_raise_rls.sql
       - name: Verify RESA Live Studio hand-raise persistence and RLS
         run: |
           docker exec -i zion-resa-security-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_live_hand_raise_queue_regression.sql
