@@ -10,14 +10,14 @@ create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
 create or replace function private.has_org_permission_in_hierarchy(p_organization_id uuid, p_permission text)
-returns boolean language sql stable as $
+returns boolean language sql stable as $$
   select p_organization_id is not null and case
     when p_permission = 'payroll.manage' then coalesce(current_setting('test.payroll.manage', true), 'false') = 'true'
     when p_permission = 'payroll.approve' then coalesce(current_setting('test.payroll.approve', true), 'false') = 'true'
     when p_permission = 'payroll.read' then coalesce(current_setting('test.payroll.manage', true), 'false') = 'true' or coalesce(current_setting('test.payroll.approve', true), 'false') = 'true'
     else false
   end
-$;
+$$;
 
 create table public.payroll_runs (
   id uuid primary key,
