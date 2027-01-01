@@ -290,5 +290,27 @@ jobs:
         if: always()
         run: docker rm -f zion-resa-interaction-integrity-postgres || true
 
+      - name: Start disposable PostgreSQL for secretariat offline synchronization
+        run: |
+          docker run --rm -d --name zion-secretariat-offline-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5439:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-secretariat-offline-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify offline sync idempotency, optimistic concurrency and receipt boundary
+        run: |
+          set -euo pipefail
+          docker exec -i zion-secretariat-offline-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/secretariat_offline_sync_fixture.sql
+          docker exec -i zion-secretariat-offline-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261112200000_secretariat_offline_sync.sql
+          docker exec -i zion-secretariat-offline-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261112230000_secretariat_offline_receipt_write_boundary.sql
+          docker exec -i zion-secretariat-offline-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/secretariat_offline_sync_regression.sql
+
+      - name: Stop secretariat offline PostgreSQL
+        if: always()
+        run: docker rm -f zion-secretariat-offline-postgres || true
+
       - name: Check whitespace
         run: git diff --check
