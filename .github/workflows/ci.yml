@@ -312,5 +312,49 @@ jobs:
         if: always()
         run: docker rm -f zion-secretariat-offline-postgres || true
 
+      - name: Start disposable PostgreSQL for payroll authorization and calculation
+        run: |
+          docker run --rm -d --name zion-payroll-atomic-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5440:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-payroll-atomic-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify payroll calculation, atomic rollback and separate approval authority
+        run: |
+          set -euo pipefail
+          docker exec -i zion-payroll-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/payroll_atomic_calculation_fixture.sql
+          docker exec -i zion-payroll-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261112120000_payroll_approval_authorization.sql
+          docker exec -i zion-payroll-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261112150000_atomic_payroll_calculation.sql
+          docker exec -i zion-payroll-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/payroll_atomic_calculation_regression.sql
+
+      - name: Stop payroll atomic PostgreSQL
+        if: always()
+        run: docker rm -f zion-payroll-atomic-postgres || true
+
+      - name: Start disposable PostgreSQL for atomic governance decisions
+        run: |
+          docker run --rm -d --name zion-governance-atomic-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5441:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-governance-atomic-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify governance quorum, vote scope and immutable approved minutes
+        run: |
+          set -euo pipefail
+          docker exec -i zion-governance-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/governance_atomic_fixture.sql
+          docker exec -i zion-governance-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261112180000_governance_atomic_decisions_minutes.sql
+          docker exec -i zion-governance-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261113110000_governance_vote_scope_rls.sql
+          docker exec -i zion-governance-atomic-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/governance_atomic_regression.sql
+
+      - name: Stop governance atomic PostgreSQL
+        if: always()
+        run: docker rm -f zion-governance-atomic-postgres || true
+
       - name: Check whitespace
         run: git diff --check
