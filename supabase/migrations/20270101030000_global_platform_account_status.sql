@@ -140,4 +140,93 @@ $function$;
 revoke all on function public.set_platform_account_status(uuid,text,text,timestamptz) from public, anon;
 grant execute on function public.set_platform_account_status(uuid,text,text,timestamptz) to authenticated;
 
+
+-- One database predicate protects every authenticated table and Storage object,
+-- including direct Supabase clients that do not pass through the NestJS API.
+create or replace function private.is_platform_account_active(p_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select p_user_id is null or exists (
+    select 1
+    from auth.users u
+    left join public.account_identity_status i on i.user_id = u.id
+    left join public.platform_account_status s on s.user_id = u.id
+    where u.id = p_user_id
+      and (
+        coalesce(i.is_founder,false) = true
+        or s.user_id is null
+        or s.status = 'active'
+        or (s.status = 'suspended' and s.suspended_until is not null and s.suspended_until <= now())
+      )
+  );
+$function$;
+
+revoke all on function private.is_platform_account_active(uuid) from public, anon;
+grant execute on function private.is_platform_account_active(uuid) to authenticated, service_role;
+
+do $policy$
+declare
+  v_table record;
+begin
+  for v_table in
+    select n.nspname, c.relname
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relkind in ('r','p')
+      and c.relrowsecurity = true
+  loop
+    execute format('drop policy if exists platform_account_active_gate on %I.%I', v_table.nspname, v_table.relname);
+    execute format(
+      'create policy platform_account_active_gate on %I.%I as restrictive for all to authenticated using (private.is_platform_account_active((select auth.uid()))) with check (private.is_platform_account_active((select auth.uid())))',
+      v_table.nspname, v_table.relname
+    );
+  end loop;
+end;
+$policy$;
+
+-- Storage objects are protected independently from PostgREST table access.
+drop policy if exists platform_account_active_gate on storage.objects;
+create policy platform_account_active_gate
+  on storage.objects as restrictive
+  for all to authenticated
+  using (private.is_platform_account_active((select auth.uid())))
+  with check (private.is_platform_account_active((select auth.uid())));
+
+-- PostgREST pre-request enforcement also blocks authenticated RPC calls,
+-- which can otherwise execute SECURITY DEFINER functions outside table RLS.
+create or replace function public.platform_account_request_guard()
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+begin
+  if current_setting('request.jwt.claim.role', true) <> 'authenticated' then
+    return;
+  end if;
+
+  if auth.uid() is null or private.is_platform_account_active(auth.uid()) then
+    return;
+  end if;
+
+  raise sqlstate 'PGRST'
+    using message = json_build_object(
+      'code', 'PLATFORM_ACCOUNT_RESTRICTED',
+      'message', 'This platform account is suspended or disabled.'
+    )::text,
+    detail = json_build_object('status', 403)::text;
+end;
+$function$;
+
+revoke all on function public.platform_account_request_guard() from public;
+grant execute on function public.platform_account_request_guard() to anon, authenticated, service_role;
+
+alter role authenticator set pgrst.db_pre_request = 'public.platform_account_request_guard';
+notify pgrst, 'reload config';
+
 commit;
