@@ -8,7 +8,7 @@ begin
 end;
 $roles$;
 create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create or replace function auth.jwt() returns jsonb language sql stable as $ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $;
+create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
 create table auth.users (id uuid primary key);
 create table public.profiles (id uuid primary key references auth.users(id), display_name text not null);
 create table public.organizations (id uuid primary key default gen_random_uuid(), name text not null, organization_type text not null, parent_id uuid references public.organizations(id), is_active boolean not null default true, updated_at timestamptz not null default now());
