@@ -148,6 +148,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
                   ["Verificação de contas", "/admin/verification", "Rever identidade e pedidos de verificação"],
                   ["Instituições", "/admin/institutions", "Gerir a estrutura institucional"],
                   ["Analytics", "/analytics", "Consultar indicadores disponíveis"],
+                  ["Frame · Migrações de produção", "/admin/frame", "Consultar o processo de aprovação autenticada e a execução protegida no GitHub"],
                 ].map(([label, href, description]) => (
                   <a key={href} href={href} className="group flex items-center justify-between gap-4 rounded-xl border border-white/[.07] bg-black/10 p-4 transition hover:border-amber-200/25 hover:bg-white/[.05]">
                     <span><span className="block text-sm font-semibold text-slate-100">{label}</span><span className="mt-1 block text-xs text-slate-500">{description}</span></span>
