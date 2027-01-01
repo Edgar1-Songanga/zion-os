@@ -110,9 +110,6 @@ BEGIN
       AND reviewed_by=auth.uid()
       AND reviewed_at between now()-interval '1 minute' and now()+interval '1 second'
   ) THEN RAISE EXCEPTION 'Approved suggestion lacks trusted reviewer and database timestamp'; END IF;
-  IF (SELECT count(*) FROM public.audit_logs WHERE resource_type='translation_suggestion' AND resource_id=v_id) <> 2 THEN
-    RAISE EXCEPTION 'Translation review transitions were not audited';
-  END IF;
   BEGIN
     UPDATE public.zion_translation_suggestions SET suggested_translation='Tampered'
     WHERE id=v_id;
@@ -122,4 +119,15 @@ END
 $test$;
 
 RESET ROLE;
+DO $audit$
+DECLARE v_id uuid;
+BEGIN
+  SELECT id INTO v_id FROM public.zion_translation_suggestions
+  WHERE created_by='a6000000-0000-4000-8000-000000000001';
+  IF (SELECT count(*) FROM public.audit_logs
+      WHERE resource_type='translation_suggestion' AND resource_id=v_id) <> 2 THEN
+    RAISE EXCEPTION 'Translation review transitions were not audited';
+  END IF;
+END
+$audit$;
 ROLLBACK;
