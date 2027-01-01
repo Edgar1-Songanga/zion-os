@@ -145,6 +145,10 @@ begin
     raise exception 'Invalid account target' using errcode = '22023';
   end if;
 
+  -- Serialize concurrent changes per target so the audit's previous_status
+  -- always reflects the immediately preceding committed account state.
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
   if p_status is null or p_status not in ('active','suspended','disabled') then
     raise exception 'Invalid platform account status' using errcode = '22023';
   end if;
