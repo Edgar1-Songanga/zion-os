@@ -8,6 +8,7 @@ const ACTION='33333333-3333-4333-8333-333333333333';
 const APPEAL='44444444-4444-4444-8444-444444444444';
 
 describe('ResaEnforcementService',()=>{
+  const futureExpiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   let service:ResaEnforcementService;
   let getSpy:jest.SpyInstance;
   let postSpy:jest.SpyInstance;
@@ -55,9 +56,10 @@ describe('ResaEnforcementService',()=>{
   });
 
   it('creates an account restriction through the global-admin RPC',async()=>{
-    await service.createAccountSanction('token',{target_user_id:CONTENT,restriction_type:'publishing',reason:'Violações repetidas das regras da comunidade.',expires_at:'2027-01-01T00:00:00.000Z'});
+    const expiresAt = futureExpiry();
+    await service.createAccountSanction('token',{target_user_id:CONTENT,restriction_type:'publishing',reason:'Violações repetidas das regras da comunidade.',expires_at:expiresAt});
     expect(rpcSpy).toHaveBeenCalledWith('resa_admin_create_account_sanction','token',{
-      p_target_user_id:CONTENT,p_restriction_type:'publishing',p_reason:'Violações repetidas das regras da comunidade.',p_expires_at:'2027-01-01T00:00:00.000Z',
+      p_target_user_id:CONTENT,p_restriction_type:'publishing',p_reason:'Violações repetidas das regras da comunidade.',p_expires_at:expiresAt,
     });
   });
 
