@@ -225,7 +225,7 @@ jobs:
 
       - name: Start disposable PostgreSQL for ministry data constraints
         run: |
-          docker run --rm -d --name zion-ministry-integrity-postgres \\
+          docker run --rm -d --name zion-ministry-integrity-postgres \
             -e POSTGRES_PASSWORD=postgres -p 5436:5432 postgres:16
           for attempt in $(seq 1 30); do
             if docker exec zion-ministry-integrity-postgres pg_isready -U postgres; then exit 0; fi
@@ -247,7 +247,7 @@ jobs:
 
       - name: Start disposable PostgreSQL for Bible review grants
         run: |
-          docker run --rm -d --name zion-bible-review-grants-postgres \\
+          docker run --rm -d --name zion-bible-review-grants-postgres \
             -e POSTGRES_PASSWORD=postgres -p 5437:5432 postgres:16
           for attempt in $(seq 1 30); do
             if docker exec zion-bible-review-grants-postgres pg_isready -U postgres; then exit 0; fi
