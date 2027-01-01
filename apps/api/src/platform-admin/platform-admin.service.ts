@@ -135,14 +135,18 @@ export class PlatformAdminService {
     };
   }
 
-  async users(token: string, limit?: string) {
+  async users(token: string, limit?: string, offset?: string) {
     await this.authorize(token);
     const size = this.limit(limit, 50, 200);
-    const rows = await this.db.get<ProfileRow[]>(
+    const start = this.limit(offset, 0, 100000000);
+    const page = await this.db.getRange<ProfileRow[]>(
       'profiles',
       token,
-      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc&limit=' + size,
+      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc,id.asc',
+      start,
+      size,
     );
+    const rows = page.data;
     const userIds = rows.map((row) => row.id);
     const identityRows = userIds.length
       ? await this.db.get<IdentityStatusRow[]>(
@@ -154,6 +158,10 @@ export class PlatformAdminService {
     const identityByUser = new Map(identityRows.map((row) => [row.user_id, row]));
     return {
       total_returned: rows.length,
+      total_count: page.total,
+      offset: start,
+      limit: size,
+      has_more: start + rows.length < page.total,
       users: rows.map((row) => {
         const status = identityByUser.get(row.id);
         return {
