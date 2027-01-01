@@ -43,6 +43,7 @@ CREATE TABLE public.test_private_data(id uuid PRIMARY KEY,value text NOT NULL);
 ALTER TABLE public.test_private_data ENABLE ROW LEVEL SECURITY;
 CREATE POLICY test_private_data_all ON public.test_private_data FOR ALL TO authenticated USING (true) WITH CHECK (true);
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.test_private_data TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.test_private_data TO service_role;
 
 CREATE TABLE public.audit_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -92,8 +93,10 @@ CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucke
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 CREATE POLICY storage_objects_all_test ON storage.objects FOR ALL TO authenticated USING (true) WITH CHECK (true);
 GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO service_role;
 
 CREATE TABLE realtime.messages(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,topic text NOT NULL,extension text NOT NULL,payload jsonb NOT NULL DEFAULT '{}'::jsonb);
 ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
 CREATE POLICY realtime_messages_all_test ON realtime.messages FOR ALL TO authenticated USING (true) WITH CHECK (true);
 GRANT SELECT,INSERT,UPDATE,DELETE ON realtime.messages TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON realtime.messages TO service_role;
