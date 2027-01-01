@@ -252,12 +252,15 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public, private, auth
 as $function$
+declare
+  v_claims jsonb;
 begin
   if current_setting('request.path', true) in ('rpc/platform_account_access_state','/rpc/platform_account_access_state') then
     return;
   end if;
 
-  if current_setting('request.jwt.claim.role', true) <> 'authenticated' then
+  v_claims := nullif(current_setting('request.jwt.claims', true), '')::jsonb;
+  if coalesce(v_claims->>'role','') <> 'authenticated' then
     return;
   end if;
 
