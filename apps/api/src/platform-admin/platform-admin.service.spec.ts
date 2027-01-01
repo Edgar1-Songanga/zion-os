@@ -60,12 +60,15 @@ describe('PlatformAdminService', () => {
       }],
       total: 201,
     });
-    db.get.mockResolvedValueOnce([{
-      user_id: 'user-1',
-      verification_status: 'verified',
-      verification_type: 'pastor',
-      is_founder: false,
-    }]);
+    db.get
+      .mockResolvedValueOnce([{
+        user_id: 'user-1',
+        verification_status: 'verified',
+        verification_type: 'pastor',
+        is_founder: false,
+      }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ is_founder: true }]);
 
     const result = await service.users('admin-token', '20');
     expect(result.total_returned).toBe(1);
@@ -85,7 +88,11 @@ describe('PlatformAdminService', () => {
       verification_status: 'verified',
       verification_type: 'pastor',
       is_founder: false,
+      platform_status: 'active',
+      platform_status_reason: null,
+      platform_suspended_until: null,
     });
+    expect(result.can_manage_platform_accounts).toBe(true);
   });
 
   it('searches account candidates by profile name without exposing auth identifiers as search terms', async () => {
@@ -101,7 +108,38 @@ describe('PlatformAdminService', () => {
     );
     expect(result.total_count).toBe(0);
     expect(result.users).toEqual([]);
-    expect(db.get).not.toHaveBeenCalled();
+    expect(db.get).toHaveBeenCalledTimes(1);
+    expect(db.get).toHaveBeenCalledWith(
+      'account_identity_status',
+      'admin-token',
+      '?select=is_founder&user_id=eq.admin-1&limit=1',
+    );
+  });
+
+  it('writes global account state through the audited database RPC', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'founder-1' });
+    db.rpc.mockResolvedValue({ user_id: 'member-1', status: 'suspended' });
+    const result = await service.setAccountStatus('founder-token', '11111111-1111-4111-8111-111111111111', {
+      status: 'suspended',
+      reason: 'Repeated serious platform abuse',
+      suspended_until: '2027-02-01T12:00:00.000Z',
+    });
+    expect(db.rpc).toHaveBeenCalledWith('set_platform_account_status', 'founder-token', {
+      p_user_id: '11111111-1111-4111-8111-111111111111',
+      p_status: 'suspended',
+      p_reason: 'Repeated serious platform abuse',
+      p_suspended_until: '2027-02-01T12:00:00.000Z',
+    });
+    expect(result).toMatchObject({ status: 'suspended' });
+  });
+
+  it('rejects invalid global account status before calling the database', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'founder-1' });
+    await expect(service.setAccountStatus('founder-token', '11111111-1111-4111-8111-111111111111', {
+      status: 'banned',
+      reason: 'Invalid status test',
+    })).rejects.toThrow();
+    expect(db.rpc).not.toHaveBeenCalled();
   });
 
   it('does not call the permission RPC when global authorization fails', async () => {
