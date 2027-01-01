@@ -29,6 +29,8 @@ export default function AccountPage() {
   const [mfaQr, setMfaQr] = useState("");
   const [mfaSecret, setMfaSecret] = useState("");
   const [mfaCode, setMfaCode] = useState("");
+  const [privacyLoading, setPrivacyLoading] = useState(true);
+  const [privacyLoaded, setPrivacyLoaded] = useState(false);
   const [privacy, setPrivacy] = useState({
     profile_visibility: "friends", bio_visibility: "friends", country_visibility: "friends", timezone_visibility: "private",
     message_policy: "everyone", call_policy: "everyone", group_invite_policy: "everyone", follow_policy: "auto",
@@ -63,7 +65,15 @@ export default function AccountPage() {
       setLoading(false);
     });
     void loadMfa();
-    resaRequest<{ privacy?: typeof privacy }>("/v1/identity/profile").then((p) => { if (p.privacy) setPrivacy((x) => ({ ...x, ...p.privacy })); }).catch(() => undefined);
+    resaRequest<{ privacy?: typeof privacy }>("/v1/identity/profile")
+      .then((p) => {
+        if (p.privacy) setPrivacy((current) => ({ ...current, ...p.privacy }));
+        setPrivacyLoaded(true);
+      })
+      .catch((reason) => {
+        setError(reason instanceof Error ? reason.message : "Não foi possível carregar as preferências de privacidade. Atualize a página e tente novamente.");
+      })
+      .finally(() => setPrivacyLoading(false));
   }, []);
 
   async function updateEmail(event: FormEvent<HTMLFormElement>) {
@@ -90,6 +100,7 @@ export default function AccountPage() {
   }
 
   async function updatePrivacy() {
+    if (!privacyLoaded || privacyLoading || mfaBusy) return;
     setError(""); setMessage(""); setMfaBusy(true);
     try { await resaRequest("/v1/identity/profile", { method: "PATCH", body: JSON.stringify({ privacy }) }); setMessage("Preferências de privacidade atualizadas."); }
     catch (e) { setError(e instanceof Error ? e.message : "Não foi possível atualizar a privacidade."); }
@@ -261,7 +272,8 @@ export default function AccountPage() {
             {([["message_policy","Quem pode enviar mensagens"],["call_policy","Quem pode iniciar chamadas"],["group_invite_policy","Quem pode convidar para grupos"]] as const).map(([key,label]) => <label key={key} className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4"><span className="block text-sm font-semibold text-[var(--zion-dark)]">{label}</span><select value={privacy[key]} onChange={(e)=>setPrivacy(p=>({...p,[key]:e.target.value}))} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--zion-sky)]"><option value="everyone">Todos os membros</option><option value="followers">Apenas seguidores</option><option value="following">Pessoas que sigo</option><option value="none">Ninguém</option></select></label>)}
             <label className="rounded-xl border border-[var(--zion-border)] bg-[var(--zion-light)] p-4"><span className="block text-sm font-semibold text-[var(--zion-dark)]">Pedidos para seguir</span><select value={privacy.follow_policy} onChange={(e)=>setPrivacy(p=>({...p,follow_policy:e.target.value}))} className="mt-2 w-full rounded-lg border border-[var(--zion-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--zion-sky)]"><option value="auto">Aceitar automaticamente</option><option value="none">Não permitir novos seguidores</option></select></label>
           </div>
-          <button type="button" onClick={updatePrivacy} disabled={mfaBusy} className="mt-5 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{t("accountSavePrivacy")}</button>
+          <button type="button" onClick={updatePrivacy} disabled={privacyLoading || !privacyLoaded || mfaBusy} aria-busy={privacyLoading || mfaBusy} className="mt-5 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{privacyLoading ? "A carregar preferências…" : t("accountSavePrivacy")}</button>
+          {!privacyLoading && !privacyLoaded && <p role="alert" className="mt-3 text-sm text-red-700">As preferências não foram carregadas. Não é possível guardar os valores predefinidos como se fossem as tuas configurações. Atualiza a página para tentar novamente.</p>}
         </section>
 
         <section className="rounded-2xl border border-[var(--zion-border)] bg-white p-6 shadow-[var(--zion-shadow-sm)] sm:p-7">
