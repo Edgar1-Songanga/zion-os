@@ -3,6 +3,9 @@ create extension if not exists pgcrypto;
 -- Community-sourced translation corrections. Suggestions are never published
 -- automatically: trusted reviewers must approve them before they can become
 -- part of the shared translation memory or official catalogues.
+grant usage on schema auth, private to authenticated;
+grant execute on function private.is_verified_zion_global_admin() to authenticated;
+
 create table if not exists public.zion_translation_suggestions (
   id uuid primary key default gen_random_uuid(),
   source_locale text not null check (source_locale in (
@@ -149,8 +152,8 @@ begin
   if old.status = 'in_review'
      and old.reviewed_by = auth.uid()
      and new.reviewed_by = old.reviewed_by
-     and new.status in ('approved','rejected')
-     and new.reviewed_at is not null then
+     and new.status in ('approved','rejected') then
+    new.reviewed_at := now();
     return new;
   end if;
 
