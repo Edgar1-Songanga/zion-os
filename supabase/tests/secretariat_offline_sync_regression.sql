@@ -96,7 +96,10 @@ begin
   from public.zion_offline_operation_receipts
   where operation_id = '22222222-2222-4222-8222-222222222222';
   if length(v_fingerprint) <> 64 or v_fingerprint !~ '^[0-9a-f]{64}$' then
--- Authenticated users must not be able to forge or mutate idempotency receipts
+    raise exception 'Offline request fingerprint is not a SHA-256 hexadecimal digest';
+  end if;
+
+  -- Authenticated users must not be able to forge or mutate idempotency receipts
   -- through direct table DML. Only sync_church_member_offline may write them.
   begin
     insert into public.zion_offline_operation_receipts (
