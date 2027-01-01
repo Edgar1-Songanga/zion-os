@@ -1,5 +1,5 @@
 -- Serialize official governance decisions and minutes at the database boundary.
--- SECURITY INVOKER preserves the caller's JWT and all existing RLS policies.
+-- The RPCs use narrowly scoped SECURITY DEFINER with an empty search_path, explicit auth.uid()/permission checks, and revoked direct table writes.
 
 create or replace function public.record_governance_decision(
   p_motion_id uuid,
