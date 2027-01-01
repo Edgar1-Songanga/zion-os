@@ -17,10 +17,14 @@ insert into public.resa_conversation_members(conversation_id,user_id) values
 
 insert into public.resa_calls(id,conversation_id,initiator_id,kind,status) values
  ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','audio','ringing'),
- ('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','video','ringing');
+ ('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','video','ringing'),
+ ('20000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','audio','ringing'),
+ ('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','video','ringing');
 
 insert into public.resa_call_participants(call_id,user_id,status) values
- ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','joined');
+ ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','joined'),
+ ('20000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','ringing'),
+ ('20000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000002','ringing');
 
 -- Seed a signal addressed to a non-member so the SELECT policy can be checked.
 insert into public.resa_call_signals(call_id,sender_id,recipient_id,kind,payload) values
@@ -118,10 +122,13 @@ begin
 end
 $test$;
 
--- An unanswered ringing call can expire to missed and must remain terminal.
+-- Only the server may mark an unanswered ringing call as missed.
+reset role;
 update public.resa_calls
 set status='missed', ended_at=now()
 where id='20000000-0000-4000-8000-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 do $test$
 declare changed integer;
 begin
@@ -143,6 +150,53 @@ begin
   end;
 end
 $test$;
+
+-- A cancelled ringing call cannot forge an answer timestamp.
+do $test$
+begin
+  begin
+    update public.resa_calls set status='ended', ended_at=now(), answered_at=now()
+    where id='20000000-0000-4000-8000-000000000005';
+    raise exception 'Cancelled ringing call accepted answered_at';
+  exception when insufficient_privilege then null; end;
+end
+$test$;
+update public.resa_calls set status='ended', ended_at=now()
+where id='20000000-0000-4000-8000-000000000005';
+
+-- A recipient may join while ringing, answer, leave and end the call, but
+-- cannot rejoin after the call has reached a terminal state.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+update public.resa_call_participants set status='joined'
+where call_id='20000000-0000-4000-8000-000000000006'
+  and user_id='00000000-0000-4000-8000-000000000002';
+update public.resa_calls set status='active', answered_at=now()
+where id='20000000-0000-4000-8000-000000000006';
+do $test$
+begin
+  begin
+    update public.resa_calls set status='active', ended_at=now()
+    where id='20000000-0000-4000-8000-000000000006';
+    raise exception 'Active call accepted ended_at';
+  exception when insufficient_privilege then null; end;
+end
+$test$;
+update public.resa_calls set status='ended', ended_at=now()
+where id='20000000-0000-4000-8000-000000000006';
+update public.resa_call_participants set status='left'
+where call_id='20000000-0000-4000-8000-000000000006'
+  and user_id='00000000-0000-4000-8000-000000000002';
+do $test$
+begin
+  begin
+    update public.resa_call_participants set status='joined'
+    where call_id='20000000-0000-4000-8000-000000000006'
+      and user_id='00000000-0000-4000-8000-000000000002';
+    raise exception 'Participant rejoined a finished call';
+  exception when insufficient_privilege then null; end;
+end
+$test$;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 
 -- Server expiry runs once per minute and excludes calls predating activation.
 reset role;
