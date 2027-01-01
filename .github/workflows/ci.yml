@@ -400,5 +400,26 @@ jobs:
         if: always()
         run: docker rm -f zion-platform-account-status-postgres || true
 
+      - name: Start disposable PostgreSQL for translation suggestion review
+        run: |
+          docker run --rm -d --name zion-translation-review-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5444:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-translation-review-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify contributor privacy, reviewer assignment, immutable text and audit trail
+        run: |
+          set -euo pipefail
+          docker exec -i zion-translation-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/translation_suggestion_review_fixture.sql
+          docker exec -i zion-translation-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261231193000_zion_translation_learning_feedback.sql
+          docker exec -i zion-translation-review-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/translation_suggestion_review_regression.sql
+
+      - name: Stop translation review PostgreSQL
+        if: always()
+        run: docker rm -f zion-translation-review-postgres || true
+
       - name: Check whitespace
         run: git diff --check
