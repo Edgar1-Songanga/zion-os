@@ -30,6 +30,20 @@ BEGIN
   BEGIN
     PERFORM public.set_platform_account_status('a3000000-0000-4000-8000-000000000001','disabled','Attempt to disable founder account',NULL);
     RAISE EXCEPTION 'Founder account could be disabled';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+
+  IF has_table_privilege('authenticated','public.platform_account_status','INSERT')
+     OR has_table_privilege('authenticated','public.platform_account_status','UPDATE')
+     OR has_table_privilege('authenticated','public.platform_account_status','DELETE')
+     OR NOT has_table_privilege('authenticated','public.platform_account_status','SELECT') THEN
+    RAISE EXCEPTION 'Platform account status table grants are not read-only';
+  END IF;
+
+  PERFORM private.resa_assert_account_action(auth.uid(),'publishing');
+  BEGIN
+    INSERT INTO public.resa_account_sanctions(target_user_id,restriction_type,reason,created_by)
+    VALUES (auth.uid(),'account','Attempt to sanction founder account',auth.uid());
+    RAISE EXCEPTION 'Founder account received a RESA sanction';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 
   IF (SELECT count(*) FROM public.audit_logs WHERE action='platform.account.suspended') <> 2
