@@ -62,6 +62,27 @@ create trigger protect_platform_founder_marker
   before update of is_founder on public.account_identity_status
   for each row execute function private.prevent_founder_flag_mutation();
 
+-- Protect the founder identity from deletion, including auth.users cascades.
+create or replace function private.prevent_founder_identity_delete()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if old.is_founder then
+    raise exception 'The platform Super Admin founder identity cannot be deleted' using errcode = '42501';
+  end if;
+  return old;
+end;
+$function$;
+
+revoke all on function private.prevent_founder_flag_mutation() from public, anon, authenticated;
+revoke all on function private.prevent_founder_identity_delete() from public, anon, authenticated;
+drop trigger if exists protect_platform_founder_identity_delete on public.account_identity_status;
+create trigger protect_platform_founder_identity_delete
+  before delete on public.account_identity_status
+  for each row execute function private.prevent_founder_identity_delete();
+
 create table if not exists public.platform_account_status (
   user_id uuid primary key references auth.users(id) on delete cascade,
   status text not null check (status in ('active','suspended','disabled')),
@@ -299,7 +320,7 @@ stable
 security definer
 set search_path = ''
 as $function$
-  select p_user_id is null or exists (
+  select p_user_id is not null and exists (
     select 1
     from auth.users u
     left join public.account_identity_status i on i.user_id = u.id
@@ -413,7 +434,7 @@ begin
     return;
   end if;
 
-  if auth.uid() is null or private.is_platform_account_active(auth.uid()) then
+  if auth.uid() is not null and private.is_platform_account_active(auth.uid()) then
     return;
   end if;
 
