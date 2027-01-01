@@ -11,7 +11,7 @@ CREATE TABLE public.organizations (id uuid PRIMARY KEY);
 CREATE TABLE public.organization_memberships (
   organization_id uuid NOT NULL REFERENCES public.organizations(id),
   user_id uuid NOT NULL REFERENCES auth.users(id),
-  status text NOT NULL DEFAULT 'active',
+  status text NOT NULL DEFAULT 'ACTIVE',
   PRIMARY KEY (organization_id,user_id)
 );
 CREATE FUNCTION private.is_org_member(p_organization_id uuid)
@@ -21,7 +21,7 @@ SET search_path=pg_catalog,public,auth AS $$
     SELECT 1 FROM public.organization_memberships m
     WHERE m.organization_id=p_organization_id
       AND m.user_id=auth.uid()
-      AND m.status='active'
+      AND m.status='ACTIVE'
   )
 $$;
 GRANT USAGE ON SCHEMA auth,private TO authenticated;
