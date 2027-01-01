@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { OrganizationSelector, type ZionOrganization } from "@/components/organization/OrganizationSelector";
 
 type RoleOption = { id: string; key: string; name: string };
+type UserCandidate = { id: string; display_name: string; full_name?: string | null };
 type Membership = {
   id: string;
   user_id: string;
@@ -26,6 +27,12 @@ export default function RoleAccessManager() {
   const [roles, setRoles] = useState<RoleOption[]>([]);
   const [canAssign, setCanAssign] = useState(false);
   const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
+  const [userCandidates, setUserCandidates] = useState<UserCandidate[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [newMemberRoleId, setNewMemberRoleId] = useState("");
+  const [searchingUsers, setSearchingUsers] = useState(false);
+  const [addingMember, setAddingMember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -51,8 +58,10 @@ export default function RoleAccessManager() {
 
       if (roleResult.error) throw roleResult.error;
       if (actorResult.error && !isVerifiedGlobalAdmin) throw actorResult.error;
-      setRoles((roleResult.data ?? []) as RoleOption[]);
+      const loadedRoles = (roleResult.data ?? []) as RoleOption[];
+      setRoles(loadedRoles);
       setMemberships(memberResult ?? []);
+      setNewMemberRoleId((current) => current || loadedRoles.find((role) => role.key === "member")?.id || loadedRoles[0]?.id || "");
 
       const isOrganizationOwner = (actorResult.data ?? []).some((row: any) => {
         const nested = Array.isArray(row.roles) ? row.roles[0] : row.roles;
@@ -73,6 +82,54 @@ export default function RoleAccessManager() {
   useEffect(() => {
     if (organizationId) void load(organizationId);
   }, [organizationId, load]);
+
+  async function searchPlatformUsers() {
+    const term = userSearch.trim();
+    if (!term || term.length < 2 || searchingUsers) return;
+    setSearchingUsers(true);
+    setError("");
+    try {
+      const result = await resaRequest<{ users: UserCandidate[] }>(
+        "/v1/admin/users?limit=20&search=" + encodeURIComponent(term),
+      );
+      const existing = new Set(memberships.map((item) => item.user_id));
+      const candidates = (result.users ?? []).filter((item) => !existing.has(item.id));
+      setUserCandidates(candidates);
+      setSelectedUserId(candidates[0]?.id ?? "");
+      if (!candidates.length) setNotice("Não foram encontrados utilizadores disponíveis para adicionar nesta organização.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível pesquisar utilizadores da plataforma.");
+      setUserCandidates([]);
+      setSelectedUserId("");
+    } finally {
+      setSearchingUsers(false);
+    }
+  }
+
+  async function addMember() {
+    if (!organizationId || !selectedUserId || !newMemberRoleId || addingMember) return;
+    setAddingMember(true);
+    setError("");
+    setNotice("");
+    try {
+      await resaRequest(
+        "/v1/organizations/" + encodeURIComponent(organizationId) + "/memberships",
+        {
+          method: "POST",
+          body: JSON.stringify({ user_id: selectedUserId, role_id: newMemberRoleId, status: "ACTIVE" }),
+        },
+      );
+      setUserCandidates((current) => current.filter((item) => item.id !== selectedUserId));
+      setSelectedUserId("");
+      setUserSearch("");
+      await load(organizationId);
+      setNotice("Utilizador adicionado à organização com a função seleccionada. A operação foi registada na auditoria.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível adicionar o utilizador à organização.");
+    } finally {
+      setAddingMember(false);
+    }
+  }
 
   async function changeRole(item: Membership, roleId: string) {
     if (!organizationId || !roleId || savingId || item.status.toUpperCase() !== "ACTIVE") return;
@@ -104,6 +161,28 @@ export default function RoleAccessManager() {
         <OrganizationSelector value={organizationId} onChange={(id, selected) => { setOrganization(selected); setOrganizationId(id); }} />
       </div>
       {organization && <p className="mt-3 text-xs text-slate-500">Organização: <strong className="text-slate-700">{organization.name}</strong></p>}
+      {isGlobalAdmin && organizationId && (
+        <div className="mt-5 rounded-2xl border border-[#C8A24A]/25 bg-[#FCFAF4] p-4 sm:p-5">
+          <h3 className="text-sm font-semibold text-[#17233B]">Adicionar pessoa e atribuir função</h3>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Pesquise uma conta já registada na plataforma, escolha a função e adicione-a à organização. Não é necessário que a pessoa já seja membro.</p>
+          <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(180px,0.7fr)_auto]">
+            <div className="flex gap-2">
+              <input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void searchPlatformUsers(); } }} placeholder="Nome da pessoa" className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#C8A24A]" />
+              <button type="button" onClick={() => void searchPlatformUsers()} disabled={searchingUsers || userSearch.trim().length < 2} className="rounded-xl bg-[#17233B] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{searchingUsers ? "A pesquisar…" : "Pesquisar"}</button>
+            </div>
+            <select value={selectedUserId} onChange={(event) => setSelectedUserId(event.target.value)} disabled={!userCandidates.length} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 disabled:opacity-50">
+              {userCandidates.length ? userCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.display_name || candidate.full_name || candidate.id}</option>) : <option value="">Seleccione uma conta</option>}
+            </select>
+            <div className="flex gap-2">
+              <select value={newMemberRoleId} onChange={(event) => setNewMemberRoleId(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800">
+                {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
+              </select>
+              <button type="button" onClick={() => void addMember()} disabled={addingMember || !selectedUserId || !newMemberRoleId} className="rounded-xl bg-[#B18B3D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50">{addingMember ? "A adicionar…" : "Adicionar"}</button>
+            </div>
+          </div>
+          {userCandidates.length > 0 && <p className="mt-2 text-[11px] text-slate-500">{userCandidates.length} conta(s) disponível(is) para adicionar.</p>}
+        </div>
+      )}
       {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
       {!canAssign && organizationId && !loading && (
