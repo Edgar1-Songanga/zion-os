@@ -2,6 +2,7 @@
 alter table public.governance_votes enable row level security;
 
 drop policy if exists gov_votes_select on public.governance_votes;
+drop policy if exists gov_votes_select_member on public.governance_votes;
 create policy gov_votes_select on public.governance_votes
 for select to authenticated
 using (
@@ -10,6 +11,9 @@ using (
     from public.governance_motions m
     join public.governance_meetings gm on gm.id = m.meeting_id
     join public.governance_councils c on c.id = gm.council_id
+    join public.governance_council_members cm
+      on cm.id = governance_votes.council_member_id
+     and cm.council_id = c.id
     where m.id = governance_votes.motion_id
       and private.is_org_member(c.organization_id)
   )
