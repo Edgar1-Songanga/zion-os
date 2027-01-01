@@ -28,7 +28,7 @@ describe("SpiritualAiService", () => {
       });
       expect(result.content).toContain("A resposta anterior estava incorrecta");
       expect(result.content).toContain("1 de janeiro de 2027");
-      expect(result.content).toContain("não foi obtida numa fonte fiável");
+      expect(result.content).toContain("Não foi obtida numa fonte fiável");
       expect(ai.generate).not.toHaveBeenCalled();
     } finally {
       jest.useRealTimers();
@@ -41,7 +41,7 @@ describe("SpiritualAiService", () => {
       const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
       await service.enhance({ prompt: "Explica a esperança cristã." });
       const context = ai.generate.mock.calls[0][0].systemContext;
-      expect(context).toContain("Current local date in Angola (Africa/Luanda): sexta-feira, 1 de janeiro de 2027");
+      expect(context).toContain("Current local date in Angola (Africa/Luanda): Sexta-feira, 1 de janeiro de 2027");
       expect(context).toContain("Never guess from model training data");
     } finally {
       jest.useRealTimers();
