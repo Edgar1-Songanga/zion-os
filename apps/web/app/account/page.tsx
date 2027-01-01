@@ -39,6 +39,7 @@ export default function AccountPage() {
 
   const loadMfa = async () => {
     setMfaLoading(true);
+    setError("");
     try {
       const supabase = createClient();
       const { data, error: factorError } = await supabase.auth.mfa.listFactors();
@@ -202,8 +203,13 @@ export default function AccountPage() {
         setError(enrollError.message);
         return;
       }
-      setMfaQr(data.totp?.qr_code ?? "");
-      setMfaSecret(data.totp?.secret ?? "");
+      if (!data.totp?.qr_code || !data.totp?.secret) {
+        await supabase.auth.mfa.unenroll({ factorId: data.id });
+        setError("O serviço de autenticação não devolveu os dados completos do autenticador. A configuração incompleta foi cancelada; tente novamente.");
+        return;
+      }
+      setMfaQr(data.totp.qr_code);
+      setMfaSecret(data.totp.secret);
       setMfaFactor({ id: data.id, friendly_name: data.friendly_name, status: "unverified" });
       setMfaCode("");
     } catch {
@@ -331,8 +337,13 @@ export default function AccountPage() {
               <div><p className="font-semibold text-emerald-700">2FA ativo</p><p className="mt-1 text-sm text-[var(--zion-muted)]">Fator autenticador verificado nesta conta.</p></div>
               <button type="button" onClick={disableMfa} disabled={mfaBusy} className="rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50">{mfaBusy ? "A processar…" : "Desativar 2FA"}</button>
             </div>
+          ) : mfaLoadError ? (
+            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-sm text-red-700">Não foi possível confirmar o estado atual do autenticador. Por segurança, a configuração 2FA permanece bloqueada até a consulta ser concluída.</p>
+              <button type="button" onClick={() => void loadMfa()} disabled={mfaLoading || mfaBusy} className="mt-3 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Tentar novamente</button>
+            </div>
           ) : !mfaQr ? (
-            <div className="mt-5"><p className="text-sm text-slate-600">Ainda não existe um autenticador 2FA verificado.</p><button type="button" onClick={beginMfaEnrollment} disabled={mfaBusy || mfaLoading || mfaLoadError || Boolean(mfaFactor)} className="mt-4 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{mfaBusy ? "A preparar…" : "Ativar 2FA"}</button></div>
+            <div className="mt-5"><p className="text-sm text-slate-600">Ainda não existe um autenticador 2FA verificado.</p><button type="button" onClick={beginMfaEnrollment} disabled={mfaBusy || mfaLoading || Boolean(mfaFactor)} className="mt-4 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{mfaBusy ? "A preparar…" : "Ativar 2FA"}</button></div>
           ) : (
             <div className="mt-5 grid gap-6 md:grid-cols-[180px_1fr]">
               <div className="rounded-xl border border-[var(--zion-border)] bg-white p-3"><img src={mfaQr} alt="QR Code para configurar o autenticador" className="h-auto w-full" /></div>
