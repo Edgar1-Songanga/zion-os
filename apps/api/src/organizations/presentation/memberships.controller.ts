@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Param, Patch, Post, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, UnauthorizedException } from '@nestjs/common';
 import { MembershipsService } from '../application/memberships.service';
 
 @Controller('v1/organizations/:organizationId/memberships')
@@ -33,6 +33,15 @@ export class MembershipsController {
     @Body() body: { role_id?: string; status?: string },
   ) {
     return this.memberships.update(this.token(authorization), organizationId, membershipId, body);
+  }
+
+  @Delete(':membershipId')
+  remove(
+    @Headers('authorization') authorization: string | undefined,
+    @Param('organizationId') organizationId: string,
+    @Param('membershipId') membershipId: string,
+  ) {
+    return this.memberships.remove(this.token(authorization), organizationId, membershipId);
   }
 
   @Get('unit-assignments')
