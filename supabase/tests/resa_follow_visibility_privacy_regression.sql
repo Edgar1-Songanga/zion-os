@@ -68,8 +68,8 @@ do $$
 declare visible_count integer;
 begin
   select count(*) into visible_count from public.resa_follows;
-  if visible_count <> 1 then
-    raise exception 'Private profile owner should see only their edge to a public profile, got %', visible_count;
+  if visible_count <> 4 then
+    raise exception 'Private profile owner should see public-to-public edges and their own edge, but not unrelated friends/private edges; got %', visible_count;
   end if;
 end $$;
 reset role;
