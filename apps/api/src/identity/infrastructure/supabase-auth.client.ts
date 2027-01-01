@@ -51,11 +51,9 @@ export async function getSupabaseUser(accessToken: string): Promise<SupabaseAuth
     suspended_until?: string | null;
   };
 
-  if (
-    accountState.is_founder === true
-    && user.app_metadata?.zion_global_role === 'global_admin'
-    && user.app_metadata?.zion_verified === true
-  ) return user;
+  // The founder marker is server-managed in the database and is the final
+  // protection boundary for the platform Super Admin, independent of JWT freshness.
+  if (accountState.is_founder === true) return user;
 
   if (accountState.status === 'disabled') return null;
   if (accountState.status === 'suspended' && (!accountState.suspended_until || Date.parse(accountState.suspended_until) > Date.now())) {
