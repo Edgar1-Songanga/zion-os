@@ -193,3 +193,25 @@ As funções de autorização e cálculo verificadas não existem: `private.guar
 A reconciliação já tem prova suficiente para afirmar que as migrações acima não são duplicados e contêm controlos de segurança/funcionalidade realmente ausentes. Não é seguro afirmar que todas as 42 estão classificadas individualmente: as migrações fundacionais e algumas convergências históricas ainda exigem comparação integral de SQL, dados, constraints, índices e grants.
 
 Nenhuma migração foi aplicada e nenhum dado foi modificado. A execução continua bloqueada pelo workflow exclusivo Frame até a fila completa estar classificada e validada.
+
+
+## Verificação do impacto global da migração de estado de conta
+
+A consulta ao catálogo confirmou **138 tabelas públicas com RLS activo**. A migração `20270101030000_global_platform_account_status.sql` instala uma política restritiva `platform_account_active_gate` em todas as tabelas públicas com RLS, além de Storage e Realtime, e configura `authenticator.pgrst.db_pre_request`.
+
+No estado actual, a role `authenticator` não tem `pgrst.db_pre_request` configurado em `rolconfig`; portanto, a migração não está a substituir um hook previamente configurado. A alteração introduz um novo ponto global de controlo de acesso e tem de ser validada com:
+- pedidos PostgREST autenticados e anónimos;
+- RPCs SECURITY DEFINER, incluindo o bypass estritamente limitado a `platform_account_access_state`;
+- Storage upload/download/list;
+- Realtime broadcast/presence;
+- chamadas de serviço com `service_role`;
+- sessão do Super Admin fundador;
+- conta activa, suspensa sem prazo, suspensa com prazo expirado e desactivada.
+
+**Risco operacional:** a migração altera o comportamento de acesso transversal em 138 tabelas de uma só vez. Deve ser executada apenas depois de uma suite de regressão que prove que o Super Admin permanece imune a bloqueios, que utilizadores activos não perdem acesso e que contas suspensas/desactivadas não conseguem contornar o bloqueio através de RPCs SECURITY DEFINER. A API deve manter fail-closed quando não consegue confirmar o estado, mas o endpoint de consulta de estado precisa continuar acessível para que a sessão possa ser explicada e recuperada.
+
+A migração `20261231160000_require_birth_date_for_new_memberships.sql` também foi revista: mantém `birth_date` nullable na tabela para preservar transferências históricas e impõe a regra no trigger de inserção. A tabela tem 1 registo e 0 datas de nascimento nulas nesta fotografia, mas isso não justifica tornar a coluna globalmente NOT NULL.
+
+## Guardrail de execução
+
+A migração de estado global de conta, a migração de identidade global e as migrações de payroll são alterações de alto impacto. A ordem não pode ser inferida apenas pelo timestamp: cada dependência tem de estar satisfeita e cada bloco tem de ter testes específicos. Não foi executado `apply_migration`, SQL DDL, `migration repair` ou deployment nesta auditoria.
