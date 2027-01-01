@@ -1,11 +1,11 @@
 import { LocalizedText } from "@/components/i18n/LocalizedText";
 type MetricSet = {
-  total_users: number;
-  new_users_30d: number;
-  active_organizations: number;
-  active_memberships: number;
-  usage_events_30d: number;
-  pending_verifications: number;
+  total_users: number | null;
+  new_users_30d: number | null;
+  active_organizations: number | null;
+  active_memberships: number | null;
+  usage_events_30d: number | null;
+  pending_verifications: number | null;
 };
 
 type Overview = {
@@ -23,10 +23,15 @@ type Overview = {
     created_at: string;
   }>;
   telemetry: { online_presence: string; subscriptions: string; note: string };
+  unavailable_sections: string[];
 };
 
-function number(value?: number) {
+function number(value?: number | null) {
   return new Intl.NumberFormat("pt-AO").format(value ?? 0);
+}
+
+function metricValue(value: number | null | undefined) {
+  return value === null || value === undefined ? '—' : number(value);
 }
 
 function date(value: string) {
@@ -82,7 +87,7 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
             <span>{new Intl.DateTimeFormat("pt-AO", { day: "2-digit", month: "short" }).format(new Date(data[data.length - 1].date))}</span>
           </div>
         </div>
-      ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500"><LocalizedText text="Ainda não existem registos suficientes para apresentar a evolução." contentType="ui" /></p>}
+       ) : <p className="mt-8 rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">{/* distinguish unavailable from a genuine empty period */}<LocalizedText text="Ainda não existem registos suficientes para apresentar a evolução." contentType="ui" /></p>}
     </section>
   );
 }
@@ -90,15 +95,15 @@ function RegistrationChart({ data }: { data: Overview["registrations_by_day"] })
 export default function PlatformControlCentre({ overview, error }: { overview: Overview | null; error: string | null }) {
   const metrics = overview?.metrics;
   return (
-    <main className="zion-theme-content min-h-full bg-[#080D18] px-4 py-6 text-white sm:px-7 lg:px-9">
+    <main className="zion-theme-content min-h-full min-w-0 overflow-x-hidden bg-[#080D18] px-3 py-4 text-white sm:px-7 sm:py-6 lg:px-9">
       <div className="mx-auto max-w-[1500px] space-y-6">
-        <header className="zion-theme-hero relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.22),transparent_32%),linear-gradient(120deg,#111C30,#0A1020_62%,#151A26)] p-6 shadow-[0_28px_80px_rgba(0,0,0,.28)] sm:p-9">
+        <header className="zion-theme-hero relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_85%_0%,rgba(203,169,91,.22),transparent_32%),linear-gradient(120deg,#111C30,#0A1020_62%,#151A26)] p-5 shadow-[0_28px_80px_rgba(0,0,0,.28)] sm:rounded-[28px] sm:p-9">
           <div className="absolute -right-16 -top-28 h-80 w-80 rounded-full border border-amber-200/10" />
           <div className="absolute -right-4 -top-16 h-56 w-56 rounded-full border border-amber-200/15" />
-          <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div className="relative flex min-w-0 flex-col items-start justify-between gap-4 lg:flex-row lg:items-end lg:gap-6">
             <div className="max-w-3xl">
               <p className="text-[10px] font-bold uppercase tracking-[.28em] text-amber-200">ZION OS · PLATFORM OPERATIONS</p>
-              <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">Control Centre</h1>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:mt-4 sm:text-5xl">Control Centre</h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base"><LocalizedText text="Centro de comando da plataforma. Acompanhe utilizadores, instituições, actividade e operações administrativas num único espaço." contentType="ui" /></p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -116,12 +121,12 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
 
         {error ? <div role="alert" className="rounded-2xl border border-amber-300/20 bg-amber-300/[.07] p-4 text-sm leading-6 text-amber-100">{error}</div> : null}
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <MetricCard label="Perfis registados" value={metrics ? number(metrics.total_users) : "—"} note={metrics ? "+" + number(metrics.new_users_30d) + " novos perfis nos últimos 30 dias" : "A aguardar ligação aos dados"} accent />
-          <MetricCard label="Instituições activas" value={metrics ? number(metrics.active_organizations) : "—"} note="Organizações não arquivadas" />
-          <MetricCard label="Membros institucionais" value={metrics ? number(metrics.active_memberships) : "—"} note="Adesões com estado activo" />
-          <MetricCard label="Eventos de utilização" value={metrics ? number(metrics.usage_events_30d) : "—"} note="Eventos registados nos últimos 30 dias" />
-          <MetricCard label="Verificações pendentes" value={metrics ? number(metrics.pending_verifications) : "—"} note="Pedidos à espera de revisão" accent />
+        {overview?.unavailable_sections.length ? <div role="status" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-4 py-3 text-sm leading-6 text-amber-100">Algumas fontes de dados não responderam. Os indicadores afectados aparecem como indisponíveis, nunca como zero. A equipa técnica recebeu o identificador de cada consulta falhada.</div> : null}\n\n        <section className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <MetricCard label="Perfis registados" value={metricValue(metrics?.total_users)} note={metrics?.new_users_30d != null ? "+" + number(metrics.new_users_30d) + " novos perfis nos últimos 30 dias" : "Dados de crescimento indisponíveis"} accent />
+          <MetricCard label="Instituições activas" value={metricValue(metrics?.active_organizations)} note={metrics?.active_organizations == null ? "Consulta indisponível" : "Organizações não arquivadas"} />
+          <MetricCard label="Membros institucionais" value={metricValue(metrics?.active_memberships)} note={metrics?.active_memberships == null ? "Consulta indisponível" : "Adesões com estado activo"} />
+          <MetricCard label="Eventos de utilização" value={metricValue(metrics?.usage_events_30d)} note={metrics?.usage_events_30d == null ? "Consulta indisponível" : "Eventos registados nos últimos 30 dias"} />
+          <MetricCard label="Verificações pendentes" value={metricValue(metrics?.pending_verifications)} note={metrics?.pending_verifications == null ? "Consulta indisponível" : "Pedidos à espera de revisão"} accent />
           <MetricCard label="Presença em tempo real" value="Não instrumentada" note="Não apresentar utilizadores online sem telemetria de sessões." />
           <MetricCard label="Subscrições" value="Não configurado" note="O modelo de planos e subscrições ainda não existe na base de dados." />
         </section>
@@ -162,7 +167,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
                     <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{user.display_name}</p><p className="mt-1 font-mono text-[10px] text-slate-500">{shortId(user.id)}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(user.created_at)}</time>
                   </div>
-                )) : <p className="py-6 text-sm text-slate-500"><LocalizedText text="Ainda não existem contas registadas." contentType="ui" /></p>}
+                )) : <p className="py-6 text-sm text-slate-500">{overview.unavailable_sections.includes("profiles.recent_registrations") ? "Não foi possível carregar os registos recentes." : <LocalizedText text="Ainda não existem contas registadas." contentType="ui" />}</p>}
               </div>
             </section>
             <section className="rounded-2xl border border-white/10 bg-white/[.045] p-5 backdrop-blur-xl sm:p-6">
@@ -173,7 +178,7 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
                     <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-100">{event.action.replace(/_/g, " ")}</p><p className="mt-1 text-[10px] text-slate-500">{event.resource_type || <LocalizedText text="Operação" contentType="ui" />} · {event.actor_user_id ? (event.actor_display_name || shortId(event.actor_user_id)) : <LocalizedText text="Sistema" contentType="ui" />}</p></div>
                     <time className="shrink-0 text-xs text-slate-500">{date(event.created_at)}</time>
                   </div>
-                )) : <p className="py-6 text-sm text-slate-500"><LocalizedText text="Ainda não existem operações no registo de auditoria." contentType="ui" /></p>}
+                )) : <p className="py-6 text-sm text-slate-500">{overview.unavailable_sections.includes("audit_logs.recent_activity") ? "Não foi possível carregar o registo de auditoria." : <LocalizedText text="Ainda não existem operações no registo de auditoria." contentType="ui" />}</p>}
               </div>
             </section>
           </div>
