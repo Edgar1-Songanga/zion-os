@@ -89,6 +89,18 @@ export class MembershipsService {
     return membership;
   }
 
+  async remove(accessToken: string, organizationId: string, membershipId: string) {
+    await this.identity.getCurrentUser(accessToken);
+    await this.requireMembership(accessToken, organizationId, membershipId);
+    const removed = await this.db.delete<OrganizationMembership[]>(
+      'organization_memberships',
+      accessToken,
+      `?id=eq.${encodeURIComponent(membershipId)}&organization_id=eq.${encodeURIComponent(organizationId)}`,
+    );
+    if (!removed[0]) throw new NotFoundException('Membership not found');
+    return { success: true, membership_id: removed[0].id };
+  }
+
   async listOrganizationUnitAssignments(accessToken: string, organizationId: string) {
     await this.identity.getCurrentUser(accessToken);
     const memberships = await this.db.get<OrganizationMembership[]>(
