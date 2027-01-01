@@ -69,9 +69,9 @@ function isCurrentDateQuestion(prompt: string): boolean {
 }
 
 function isDateSourceFollowUp(prompt: string, context?: string): boolean {
-  const value = prompt.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim();
-  const asksForSource = /\\b(onde (foste|foi) buscar|onde (foste|foi) tirar|qual (e|eh) a fonte|de onde (vem|veio)|como sabes|como sabe|onde encontraste|onde encontraram)\\b/.test(value);
-  const priorDateAnswer = /ASSISTANT:[^\\n]*(hoje|dia|data|202[0-9]|19[0-9]{2})/i.test(context ?? "");
+  const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+  const asksForSource = /\b(onde (foste|foi) buscar|onde (foste|foi) tirar|qual (e|eh) a fonte|de onde (vem|veio)|como sabes|como sabe|onde encontraste|onde encontraram)\b/.test(value);
+  const priorDateAnswer = /ASSISTANT:[^\n]*(hoje|dia|data|202[0-9]|19[0-9]{2})/i.test(context ?? "");
   return asksForSource && priorDateAnswer && Boolean(context?.includes("RECENT CONVERSATION HISTORY"));
 }
 function formatAngolaCurrentDate(now: Date): string {
