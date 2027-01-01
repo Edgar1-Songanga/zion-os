@@ -48,6 +48,14 @@ begin
     raise exception 'Global Super Admin could not discover an organization without membership';
   end if;
 
+  update public.organizations
+  set name = 'Global Admin Updated Organization'
+  where id = '7f000000-0000-4000-8000-000000000001';
+  get diagnostics v_deleted = row_count;
+  if v_deleted <> 1 then
+    raise exception 'Global Super Admin could not update an organization without membership';
+  end if;
+
   insert into public.organizations (id, name, slug, organization_type, parent_id, created_by)
   values (v_created, 'Global Admin Mission', 'global-admin-mission-regression', 'MISSION', null, auth.uid());
 
