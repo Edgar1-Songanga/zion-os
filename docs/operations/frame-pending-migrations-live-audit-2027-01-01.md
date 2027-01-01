@@ -254,3 +254,31 @@ A migração `20261007120000_normalize_profile_locale.sql` já tem o default `pt
 ## Limite de execução mantido
 
 A migração de privacidade foi criada como nova alteração incremental, em vez de editar uma migração histórica já restaurada. Não se alterou o ledger, nem se aplicou DDL directamente em produção. O Frame plan/dry-run deve agora incluir esta nova versão e a fila completa tem de ser revista antes de executar.
+
+
+## Reconciliação adicional dos snapshots históricos — 2027-01-01
+
+Foi feita comparação directa das definições SQL de quatro migrações pendentes com o catálogo real de produção. Os SQL originais foram preservados em `supabase/migration-archive/` e as migrações activas foram neutralizadas com `SELECT 1`, sem alterar o ledger remoto nem a base de dados.
+
+| Migração | Evidência em produção | Decisão |
+|---|---|---|
+| `20260930_foundation_core.sql` | As tabelas centrais de identidade, organização, memberships e governance já existem. As políticas `audit_insert_actor` e `unit_memberships_*_admin` já existem; a política de memberships actual foi consolidada por regras posteriores de autoridade global. | Snapshot de fundação neutralizado; evita colisões de políticas e não reaplica uma fundação antiga. SQL integral preservado no arquivo. |
+| `20260930_meeting_realtime_authorization.sql` | As quatro políticas Broadcast/Presence já existem em `realtime.messages`, com validação de participante aceite/presente, sala aberta e não bloqueada. | Migração neutralizada; evita erro de política duplicada. SQL integral preservado no arquivo. |
+| `20261001_production_rls_performance_hardening.sql` | Os quatro índices de governance referidos já existem. A política actual de conteúdos valida audiência, bloqueios e moderação; a de live usa `private.resa_has_live_access(id)`. As políticas antigas deste ficheiro usariam apenas `visibility='public'`/proprietário e seriam permissivas adicionais por OR de RLS. | Migração neutralizada integralmente; evita regressão de privacidade e não perde os índices já instalados. SQL integral preservado no arquivo. |
+| `20261005_resa_production_convergence.sql` | Trigger de perfil, trigger de notificação e publicação Realtime já existem. A RPC actual `resa_search_profiles` valida visibilidade por perfil, mutes e query bounds. As políticas actuais de membros de conversação usam helper de membership e regras de criação/gestão posteriores. O SQL antigo reintroduziria auto-inscrição/auto-actualização e uma pesquisa de perfis menos restritiva. | Migração neutralizada integralmente; evita regressão de autorização e privacidade. SQL integral preservado no arquivo. |
+| `20261002_ministry_administration.sql` | As cinco tabelas existem, têm as colunas da fundação e RLS activo. As políticas de leitura deste ficheiro coincidem com as regras de leitura actualmente instaladas; as regras de escrita actuais são mais completas e permanecem intactas. Índices-base existem. | Mantida como migração idempotente; pode reassertar as políticas de leitura sem substituir as políticas de escrita avançadas. |
+
+### Verificação específica de RESA
+
+A função instalada `public.resa_search_profiles(text, integer)` já exige consulta com limites, aplica `private.resa_profile_visibility_allowed`, oculta resultados de perfis privados, respeita silenciamentos e só pesquisa e-mail quando a visibilidade é pública. O snapshot de 5 de Outubro substituía esta implementação por uma versão anterior que não continha estas salvaguardas.
+
+As políticas instaladas de `resa_contents` e `resa_live_sessions` também são mais restritivas que as políticas históricas propostas em 1 de Outubro. Em PostgreSQL RLS, políticas permissivas aplicáveis são combinadas por OR; acrescentar uma política antiga mais ampla não seria inofensivo mesmo mantendo a política moderna.
+
+### Limites desta alteração
+
+- Apenas ficheiros do repositório foram alterados.
+- Os quatro SQL originais foram preservados integralmente no arquivo histórico.
+- Nenhum SQL foi aplicado à base de dados de produção.
+- Nenhum registo do ledger remoto foi criado, removido ou reparado.
+- O workflow Frame continua a ser o único canal de execução de migrações.
+- A fila restante continua a exigir revisão individual; esta passagem não declara as restantes migrações como seguras.
