@@ -67,7 +67,10 @@ export default function AccountPage() {
     void loadMfa();
     resaRequest<{ privacy?: typeof privacy }>("/v1/identity/profile")
       .then((p) => {
-        if (p.privacy) setPrivacy((current) => ({ ...current, ...p.privacy }));
+        if (!p.privacy || typeof p.privacy !== "object") {
+          throw new Error("O servidor não devolveu as preferências de privacidade da conta.");
+        }
+        setPrivacy((current) => ({ ...current, ...p.privacy }));
         setPrivacyLoaded(true);
       })
       .catch((reason) => {
