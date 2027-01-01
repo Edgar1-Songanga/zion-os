@@ -18,6 +18,7 @@ export default async function PlatformUsersPage({ searchParams }: PageProps) {
   const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\/+$/, "");
   let users = null;
   let totalCount = 0;
+  let canManageAccountStatus = false;
   let error: string | null = null;
 
   if (!session?.access_token) {
@@ -38,11 +39,12 @@ export default async function PlatformUsersPage({ searchParams }: PageProps) {
         const payload = await response.json();
         users = payload.users ?? [];
         totalCount = Number(payload.total_count ?? users.length);
+        canManageAccountStatus = payload.can_manage_platform_accounts === true;
       }
     } catch {
       error = "Não foi possível estabelecer ligação ao backend do ZION.";
     }
   }
 
-  return <PlatformUsersManager users={users} error={error} totalCount={totalCount} page={page} pageSize={pageSize} />;
+  return <PlatformUsersManager users={users} error={error} totalCount={totalCount} page={page} pageSize={pageSize} canManageAccountStatus={canManageAccountStatus} />;
 }
