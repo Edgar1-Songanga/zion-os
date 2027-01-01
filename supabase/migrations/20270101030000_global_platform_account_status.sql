@@ -197,6 +197,14 @@ create policy platform_account_active_gate
   using (private.is_platform_account_active((select auth.uid())))
   with check (private.is_platform_account_active((select auth.uid())));
 
+-- Realtime private broadcast/presence authorization uses its own RLS table.
+drop policy if exists platform_account_active_gate on realtime.messages;
+create policy platform_account_active_gate
+  on realtime.messages as restrictive
+  for all to authenticated
+  using (private.is_platform_account_active((select auth.uid())))
+  with check (private.is_platform_account_active((select auth.uid())));
+
 -- PostgREST pre-request enforcement also blocks authenticated RPC calls,
 -- which can otherwise execute SECURITY DEFINER functions outside table RLS.
 create or replace function public.platform_account_request_guard()
