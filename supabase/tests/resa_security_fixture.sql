@@ -2,6 +2,10 @@
 
 create schema if not exists auth;
 create schema if not exists private;
+create or replace function private.resa_is_blocked_by_or_blocking(p_user_id uuid)
+returns boolean language sql stable
+as $ select false $;
+
 create schema if not exists extensions;
 create schema if not exists cron;
 create schema if not exists storage;
