@@ -455,6 +455,8 @@ $function$;
 revoke all on function public.platform_account_request_guard() from public;
 grant execute on function public.platform_account_request_guard() to anon, authenticated, service_role;
 
+-- db_pre_request applies to PostgREST Data API only. Storage objects and
+-- Realtime messages are gated independently by restrictive RLS policies above.
 alter role authenticator set pgrst.db_pre_request = 'public.platform_account_request_guard';
 notify pgrst, 'reload config';
 
