@@ -42,6 +42,26 @@ end;
 $function$;
 revoke all on function private.resa_community_owner_membership_guard() from public, anon, authenticated;
 
+create or replace function private.resa_community_owner_membership_delete_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, pg_temp
+as $function$
+begin
+  if exists (
+    select 1 from public.resa_communities c
+    where c.id = old.community_id and c.created_by = old.user_id
+  ) then
+    raise exception using
+      errcode = '23514',
+      message = 'The community creator ownership cannot be deleted';
+  end if;
+  return old;
+end;
+$function$;
+revoke all on function private.resa_community_owner_membership_delete_guard() from public, anon, authenticated;
+
 create or replace function private.resa_community_creator_immutable()
 returns trigger language plpgsql
 set search_path = pg_catalog, pg_temp
@@ -74,6 +94,11 @@ drop trigger if exists trg_resa_community_owner_membership_guard on public.resa_
 create trigger trg_resa_community_owner_membership_guard
 before insert or update on public.resa_community_members
 for each row execute function private.resa_community_owner_membership_guard();
+
+drop trigger if exists trg_resa_community_owner_membership_delete_guard on public.resa_community_members;
+create trigger trg_resa_community_owner_membership_delete_guard
+before delete on public.resa_community_members
+for each row execute function private.resa_community_owner_membership_delete_guard();
 
 drop trigger if exists trg_resa_community_creator_immutable on public.resa_communities;
 create trigger trg_resa_community_creator_immutable
