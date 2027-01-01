@@ -38,6 +38,34 @@ export interface CreateFrameApprovalInput {
   migration_versions: string[];
 }
 
+/**
+ * Supabase migration manifests may contain multiple legacy YYYYMMDD files
+ * sharing the same eight-digit version. Timestamped YYYYMMDDHHMMSS versions
+ * must remain unique. The list is kept in non-decreasing manifest order.
+ */
+function isValidFrameMigrationVersions(value: unknown): value is string[] {
+  if (!Array.isArray(value)) return false;
+
+  const seenTimestampVersions = new Set<string>();
+  let previousVersion = '';
+
+  for (const version of value) {
+    if (typeof version !== 'string' || !/^\\d{8}(?:\\d{6})?$/.test(version)) {
+      return false;
+    }
+    if (version < previousVersion) return false;
+
+    if (version.length === 14) {
+      if (seenTimestampVersions.has(version)) return false;
+      seenTimestampVersions.add(version);
+    }
+
+    previousVersion = version;
+  }
+
+  return true;
+}
+
 @Injectable()
 export class AuditService {
   constructor(
@@ -61,9 +89,7 @@ export class AuditService {
       !Array.isArray(input.migration_versions) ||
       input.migration_versions.length < 1 ||
       input.migration_versions.length > 500 ||
-      !input.migration_versions.every((version) => typeof version === 'string' && /^\d{8}(?:\d{6})?$/.test(version)) ||
-      new Set(input.migration_versions).size !== input.migration_versions.length ||
-      input.migration_versions.some((version, index, all) => index > 0 && version <= all[index - 1])
+      !isValidFrameMigrationVersions(input.migration_versions)
     ) {
       throw new BadRequestException('Invalid Frame approval payload');
     }
