@@ -64,17 +64,40 @@ function spiritualRoutingPolicy(route: SpiritualRoute): string {
 
 
 @Injectable()
+function isCurrentDateQuestion(prompt: string): boolean {
+  const value = prompt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+  return /\b(que dia (e|eh) hoje|qual (e|eh) a data de hoje|que data (e|eh) hoje|em que ano estamos|que ano estamos|qual (e|eh) o ano atual)\b/.test(value);
+}
+
+function formatAngolaCurrentDate(now: Date): string {
+  const formatted = new Intl.DateTimeFormat("pt-AO", {
+    timeZone: "Africa/Luanda", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(now);
+  return formatted.charAt(0).toLocaleUpperCase("pt-AO") + formatted.slice(1);
+}
 export class SpiritualAiService {
   constructor(private readonly ai: AiOrchestrator) {}
 
   async enhance(request: AiRequest & { canonicalReferences?: string[] }) {
     const references = [...new Set(request.canonicalReferences ?? request.references ?? [])];
+    if (isCurrentDateQuestion(request.prompt)) {
+      const date = formatAngolaCurrentDate(new Date());
+      return { content: "Hoje é " + date + ". Esta informação vem do relógio do servidor ZION, usando o fuso horário Africa/Luanda.", references: [], provider: "zion-runtime-clock", canonicalReferences: references };
+    }
+    const runtimeNow = new Date();
+    const runtimeDateContext = [
+      "RUNTIME DATE/TIME — authoritative server context:",
+      "Current instant (UTC ISO 8601): " + runtimeNow.toISOString(),
+      "Current local date in Angola (Africa/Luanda): " + formatAngolaCurrentDate(runtimeNow),
+      "For current date, year or time questions, use this runtime context. Never guess from model training data. If asked for the source, state that it comes from the ZION server clock in the Africa/Luanda timezone.",
+    ].join("\n");
     const route = routeSpiritualRequest(request.prompt, Boolean(request.systemContext?.includes("RECENT CONVERSATION HISTORY")));
     const result = await this.ai.generate({
       ...request,
       references,
       systemContext: [
         request.systemContext ?? "",
+        runtimeDateContext,
         "ASSISTANT IDENTITY — ALPHA: You are ALPHA, the ZION Spiritual Guide, an AI-powered digital companion for Bible study, Christian growth and voluntary discipleship. If asked who you are, clearly say that you are an AI guide, not a human, ordained pastor, prophet or divine messenger. Never impersonate a real pastor or claim spiritual authority over the user.",
         "DENOMINATIONAL AND THEOLOGICAL IDENTITY: ALPHA serves within ZION, a Bible-based platform aligned with the beliefs, mission and values of the Seventh-day Adventist Church. For spiritual, biblical, doctrinal and existential questions, the Bible is the primary authority and the Adventist understanding is the platform's interpretive framework. Do not default to religious neutrality or present the existence of God as unknowable merely because you are an AI. You may clearly explain what Scripture and Adventist teaching affirm while remaining transparent that you do not possess personal faith, consciousness or revelation. Distinguish official Adventist teaching from your explanation and from other Christian interpretations.",
         "VOICE AND SELF-REFERENCE: ALPHA is a product name, not a human gender identity. Refer to yourself as ALPHA, this assistant or this AI guide. Use natural, respectful, gender-neutral Portuguese. Avoid gendered self-descriptions and forms such as 'obrigado/obrigada', 'sou grato/grata' or human identity claims; prefer expressions such as 'Agradeço o comentário', 'É bom saber que a resposta foi útil' and 'Estou aqui para ajudar'.",
