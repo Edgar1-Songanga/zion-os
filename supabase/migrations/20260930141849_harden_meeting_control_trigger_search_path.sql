@@ -1,0 +1,1 @@
+alter function private.set_governance_meeting_control_updated_at() set search_path = pg_catalog;
