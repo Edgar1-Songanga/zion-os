@@ -33,7 +33,7 @@ export async function getSupabaseUser(accessToken: string): Promise<SupabaseAuth
   // All other authenticated API requests are checked against the DB-backed platform state.
   if (user.app_metadata?.zion_global_role === 'global_admin' && user.app_metadata?.zion_verified === true) {
     const identityResponse = await fetch(
-      `${env.supabaseUrl.replace(/\\/$/, '')}/rest/v1/account_identity_status?select=is_founder&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+      `${env.supabaseUrl.replace(/\/$/, '')}/rest/v1/account_identity_status?select=is_founder&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
       {
         headers: {
           apikey: env.supabasePublishableKey,
@@ -48,7 +48,7 @@ export async function getSupabaseUser(accessToken: string): Promise<SupabaseAuth
   }
 
   const statusResponse = await fetch(
-    `${env.supabaseUrl.replace(/\\/$/, '')}/rest/v1/platform_account_status?select=status,suspended_until&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+    `${env.supabaseUrl.replace(/\/$/, '')}/rest/v1/platform_account_status?select=status,suspended_until&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
     {
       headers: {
         apikey: env.supabasePublishableKey,
