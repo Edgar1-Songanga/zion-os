@@ -22,9 +22,11 @@ insert into public.resa_calls(id,conversation_id,initiator_id,kind,status) value
  ('20000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','audio','ringing'),
  ('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','video','ringing');
 
+-- The initiator is an active participant from call creation; the recipient must join explicitly.
 insert into public.resa_call_participants(call_id,user_id,status,joined_at) values
- -- The initiator is an active participant from call creation; the recipient must join explicitly.
- ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','joined',clock_timestamp()),
+ ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','joined',clock_timestamp());
+
+insert into public.resa_call_participants(call_id,user_id,status) values
  ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','ringing'),
  ('20000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','ringing'),
  ('20000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000002','ringing');
