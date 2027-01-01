@@ -17,6 +17,23 @@ describe("SpiritualAiService", () => {
     }
   });
 
+  it("admits and corrects a stale date answer when the user asks for its source", async () => {
+    jest.useFakeTimers().setSystemTime(new Date("2027-01-01T12:00:00.000Z"));
+    try {
+      const ai = makeAi();
+      const service = new SpiritualAiService(ai as unknown as AiOrchestrator);
+      const result = await service.enhance({
+        prompt: "Onde foste tirar essa informação?",
+        systemContext: "RECENT CONVERSATION HISTORY:\\nUSER: Que dia é hoje?\\nASSISTANT: Hoje é dia 22 de maio de 2024.",
+      });
+      expect(result.content).toContain("A resposta anterior estava incorrecta");
+      expect(result.content).toContain("1 de janeiro de 2027");
+      expect(result.content).toContain("não foi obtida numa fonte fiável");
+      expect(ai.generate).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   it("supplies authoritative Angola runtime date context to non-date AI requests", async () => {
     jest.useFakeTimers().setSystemTime(new Date("2027-01-01T12:00:00.000Z"));
     try {
