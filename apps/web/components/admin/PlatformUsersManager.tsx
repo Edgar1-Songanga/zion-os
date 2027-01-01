@@ -9,6 +9,7 @@ import Link from "next/link";
 type PlatformUser = {
   id: string;
   display_name: string;
+  full_name: string | null;
   created_at: string;
   verification_status: string;
   verification_type: string | null;
@@ -27,10 +28,6 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-AO", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-function shortId(value: string) {
-  return value.slice(0, 8) + "…" + value.slice(-4);
-}
-
 export default function PlatformUsersManager({ users, error, totalCount, page, pageSize }: { users: PlatformUser[] | null; error: string | null; totalCount: number; page: number; pageSize: number }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -38,7 +35,7 @@ export default function PlatformUsersManager({ users, error, totalCount, page, p
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return (users ?? []).filter((user) => {
-      const matchesText = !term || user.display_name.toLocaleLowerCase().includes(term) || user.id.toLowerCase().includes(term);
+      const matchesText = !term || user.display_name.toLocaleLowerCase().includes(term) || (user.full_name ?? "").toLocaleLowerCase().includes(term);
       const matchesStatus = status === "all" || user.verification_status === status;
       return matchesText && matchesStatus;
     });
@@ -81,7 +78,7 @@ export default function PlatformUsersManager({ users, error, totalCount, page, p
               <tbody>
                 {filtered.map((user) => (
                   <tr key={user.id} className="border-b border-white/[.06] last:border-0 hover:bg-white/[.025]">
-                    <td className="px-3 py-4"><p className="text-sm font-semibold text-slate-100">{user.display_name}</p><p className="mt-1 font-mono text-[10px] text-slate-500">{shortId(user.id)}</p>{user.is_founder ? <span className="mt-2 inline-flex rounded-full border border-amber-200/20 bg-amber-200/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-100"><LocalizedText text="Fundador" contentType="ui" /></span> : null}</td>
+                    <td className="px-3 py-4"><p className="text-sm font-semibold text-slate-100">{user.full_name || user.display_name}</p>{user.full_name ? <p className="mt-1 text-[11px] text-slate-400">@{user.display_name}</p> : <p className="mt-1 text-[10px] text-amber-200/70">Nome completo não indicado · @{user.display_name}</p>}{user.is_founder ? <span className="mt-2 inline-flex rounded-full border border-amber-200/20 bg-amber-200/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-100"><LocalizedText text="Fundador" contentType="ui" /></span> : null}</td>
                     <td className="px-3 py-4"><span className="inline-flex rounded-full border border-white/10 bg-white/[.05] px-2.5 py-1 text-[10px] font-semibold text-slate-300"><LocalizedText text={statusLabels[user.verification_status] ?? user.verification_status} contentType="ui" /></span>{user.verification_type ? <p className="mt-1 text-[10px] text-slate-500">{user.verification_type}</p> : null}</td>
                     <td className="px-3 py-4 text-xs text-slate-400">{formatDate(user.created_at)}</td>
                     <td className="px-3 py-4"><div className="flex justify-end gap-2"><Link href={"/admin/moderation/account-sanctions?userId=" + encodeURIComponent(user.id)} className="rounded-lg border border-rose-300/20 bg-rose-300/[.06] px-3 py-2 text-[10px] font-semibold text-rose-100 hover:bg-rose-300/10">Restringir conta</Link><Link href="/admin/verification" className="rounded-lg border border-amber-200/20 bg-amber-200/[.06] px-3 py-2 text-[10px] font-semibold text-amber-100 hover:bg-amber-200/10">Verificação</Link></div></td>
