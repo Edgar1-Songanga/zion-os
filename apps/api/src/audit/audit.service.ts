@@ -50,7 +50,7 @@ function isValidFrameMigrationVersions(value: unknown): value is string[] {
   let previousVersion = '';
 
   for (const version of value) {
-    if (typeof version !== 'string' || !/^\\d{8}(?:\\d{6})?$/.test(version)) {
+    if (typeof version !== 'string' || !/^\d{8}(?:\d{6})?$/.test(version)) {
       return false;
     }
     if (version < previousVersion) return false;
