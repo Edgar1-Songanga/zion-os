@@ -212,16 +212,16 @@ export class PlatformAdminService {
     if (!uuid.test(userId)) throw new BadRequestException('Identificador de conta inválido.');
     const status = input.status;
     if (!['active','suspended','disabled'].includes(String(status))) {
-      throw new (await import('@nestjs/common')).BadRequestException('Estado global de conta inválido.');
+      throw new BadRequestException('Estado global de conta inválido.');
     }
     const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
     if (reason.length < 10 || reason.length > 2000) {
-      throw new (await import('@nestjs/common')).BadRequestException('A fundamentação deve ter entre 10 e 2000 caracteres.');
+      throw new BadRequestException('A fundamentação deve ter entre 10 e 2000 caracteres.');
     }
     let suspendedUntil: string | null = null;
     if (input.suspended_until !== undefined && input.suspended_until !== null && input.suspended_until !== '') {
       if (status !== 'suspended' || typeof input.suspended_until !== 'string' || Number.isNaN(Date.parse(input.suspended_until)) || Date.parse(input.suspended_until) <= Date.now()) {
-        throw new (await import('@nestjs/common')).BadRequestException('A data de fim só pode ser definida para uma suspensão futura.');
+        throw new BadRequestException('A data de fim só pode ser definida para uma suspensão futura.');
       }
       suspendedUntil = new Date(input.suspended_until).toISOString();
     }
@@ -231,7 +231,7 @@ export class PlatformAdminService {
       p_reason: reason,
       p_suspended_until: suspendedUntil,
     });
-    if (!result?.user_id) throw new (await import('@nestjs/common')).BadRequestException('O estado global da conta não foi actualizado.');
+    if (!result?.user_id) throw new BadRequestException('O estado global da conta não foi actualizado.');
     return result;
   }
 
