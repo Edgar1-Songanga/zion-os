@@ -114,14 +114,14 @@ export default function PlatformControlCentre({ overview, error }: { overview: O
           </div>
           <div className="relative mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-[.14em] text-slate-500">
             <span><LocalizedText text="Ambiente de controlo global" contentType="ui" /></span>
-            <span>{overview ? <LocalizedText text="Ligado à base de dados" contentType="ui" /> : <LocalizedText text="Ligação de dados indisponível" contentType="ui" />}</span>
+            <span>{overview?.source === "live_database" ? <LocalizedText text="Ligado à base de dados" contentType="ui" /> : overview?.source === "partial_database" ? "Ligação parcial à base de dados" : <LocalizedText text="Ligação de dados indisponível" contentType="ui" />}</span>
             {overview?.generated_at ? <span><LocalizedText text="Actualizado" contentType="ui" /> {date(overview.generated_at)}</span> : null}
           </div>
         </header>
 
         {error ? <div role="alert" className="rounded-2xl border border-amber-300/20 bg-amber-300/[.07] p-4 text-sm leading-6 text-amber-100">{error}</div> : null}
 
-        {overview?.unavailable_sections.length ? <div role="status" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-4 py-3 text-sm leading-6 text-amber-100">Algumas fontes de dados não responderam. Os indicadores afectados aparecem como indisponíveis, nunca como zero. A equipa técnica recebeu o identificador de cada consulta falhada.</div> : null}
+        {overview?.unavailable_sections.length ? <div role="status" className="rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-4 py-3 text-sm leading-6 text-amber-100">Algumas fontes de dados não responderam. Os indicadores afectados aparecem como indisponíveis, nunca como zero. A falha foi registada nos logs técnicos do backend.</div> : null}
 
         <section className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <MetricCard label="Perfis registados" value={metricValue(metrics?.total_users)} note={metrics?.new_users_30d != null ? "+" + number(metrics.new_users_30d) + " novos perfis nos últimos 30 dias" : "Dados de crescimento indisponíveis"} accent />
