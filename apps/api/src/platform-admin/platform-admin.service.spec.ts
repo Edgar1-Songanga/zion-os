@@ -81,6 +81,7 @@ describe('PlatformAdminService', () => {
     expect(result.users[0]).toMatchObject({
       id: 'user-1',
       display_name: 'Member One',
+      full_name: null,
       verification_status: 'verified',
       verification_type: 'pastor',
       is_founder: false,
