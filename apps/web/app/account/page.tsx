@@ -26,6 +26,7 @@ export default function AccountPage() {
   const [mfaLoading, setMfaLoading] = useState(true);
   const [mfaBusy, setMfaBusy] = useState(false);
   const [mfaFactor, setMfaFactor] = useState<TotpFactor | null>(null);
+  const [mfaLoadError, setMfaLoadError] = useState(false);
   const [mfaQr, setMfaQr] = useState("");
   const [mfaSecret, setMfaSecret] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -42,12 +43,15 @@ export default function AccountPage() {
       const supabase = createClient();
       const { data, error: factorError } = await supabase.auth.mfa.listFactors();
       if (factorError) {
+        setMfaLoadError(true);
         setError(factorError.message);
         return;
       }
+      setMfaLoadError(false);
       const verified = (data.totp ?? []).find((factor) => factor.status === "verified") as TotpFactor | undefined;
       setMfaFactor(verified ?? null);
     } catch {
+      setMfaLoadError(true);
       setError("Não foi possível verificar a autenticação de dois fatores. Verifique a ligação e tente novamente.");
     } finally {
       setMfaLoading(false);
@@ -173,9 +177,23 @@ export default function AccountPage() {
   }
 
   async function beginMfaEnrollment() {
+    if (mfaLoading || mfaLoadError || mfaBusy || mfaFactor) return;
     setError(""); setMessage(""); setMfaBusy(true);
     try {
       const supabase = createClient();
+      const { data: existing, error: listError } = await supabase.auth.mfa.listFactors();
+      if (listError) {
+        setError("Não foi possível verificar os fatores existentes. Nenhum novo autenticador foi criado.");
+        return;
+      }
+      const staleFactors = (existing.all ?? []).filter((factor) => factor.factor_type === "totp" && factor.status === "unverified");
+      for (const factor of staleFactors) {
+        const { error: cleanupError } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        if (cleanupError) {
+          setError("Existe uma configuração 2FA incompleta que não pôde ser limpa. Tente novamente antes de criar outro autenticador.");
+          return;
+        }
+      }
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({
         factorType: "totp",
         friendlyName: "ZION OS Authenticator",
@@ -314,7 +332,7 @@ export default function AccountPage() {
               <button type="button" onClick={disableMfa} disabled={mfaBusy} className="rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50">{mfaBusy ? "A processar…" : "Desativar 2FA"}</button>
             </div>
           ) : !mfaQr ? (
-            <div className="mt-5"><p className="text-sm text-slate-600">Ainda não existe um autenticador 2FA verificado.</p><button type="button" onClick={beginMfaEnrollment} disabled={mfaBusy} className="mt-4 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{mfaBusy ? "A preparar…" : "Ativar 2FA"}</button></div>
+            <div className="mt-5"><p className="text-sm text-slate-600">Ainda não existe um autenticador 2FA verificado.</p><button type="button" onClick={beginMfaEnrollment} disabled={mfaBusy || mfaLoading || mfaLoadError || Boolean(mfaFactor)} className="mt-4 rounded-xl bg-[var(--zion-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--zion-primary-deep)] disabled:opacity-50">{mfaBusy ? "A preparar…" : "Ativar 2FA"}</button></div>
           ) : (
             <div className="mt-5 grid gap-6 md:grid-cols-[180px_1fr]">
               <div className="rounded-xl border border-[var(--zion-border)] bg-white p-3"><img src={mfaQr} alt="QR Code para configurar o autenticador" className="h-auto w-full" /></div>
