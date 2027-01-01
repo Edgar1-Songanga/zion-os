@@ -44,6 +44,14 @@ update public.resa_contents
 set organization_id = '94000000-0000-4000-8000-000000000001'
 where id = '93000000-0000-4000-8000-000000000005';
 
+insert into public.resa_comments(id,content_id,author_id,body,status) values
+ ('95000000-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','Public comment','active'),
+ ('95000000-0000-4000-8000-000000000002','93000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000001','Followers comment','active'),
+ ('95000000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000001','Community comment','active'),
+ ('95000000-0000-4000-8000-000000000004','93000000-0000-4000-8000-000000000004','91000000-0000-4000-8000-000000000001','Private comment','active'),
+ ('95000000-0000-4000-8000-000000000005','93000000-0000-4000-8000-000000000005','91000000-0000-4000-8000-000000000001','Organization comment','active');
+
+
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000002',false);
 set role authenticated;
 do $test$
@@ -63,6 +71,12 @@ begin
   if (select count(*) from public.resa_contents where id='93000000-0000-4000-8000-000000000005') <> 0 then
     raise exception 'Non-member could read organization content';
   end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000002') <> 1 then
+    raise exception 'Follower could not read comments on followers-only content';
+  end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000003') <> 0 then
+    raise exception 'Follower could read comments on community-only content';
+  end if;
 end;
 $test$;
 reset role;
@@ -79,6 +93,12 @@ begin
   end if;
   if (select count(*) from public.resa_contents where id='93000000-0000-4000-8000-000000000005') <> 0 then
     raise exception 'Community member could read organization content';
+  end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000003') <> 1 then
+    raise exception 'Community member could not read comments on community content';
+  end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000002') <> 0 then
+    raise exception 'Community member could read comments on followers-only content';
   end if;
 end;
 $test$;
@@ -99,6 +119,12 @@ begin
   end if;
   if (select count(*) from public.resa_contents where id='93000000-0000-4000-8000-000000000005') <> 0 then
     raise exception 'Stranger could read organization content';
+  end if;
+  if (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000002') <> 0
+     or (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000003') <> 0
+     or (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000004') <> 0
+     or (select count(*) from public.resa_comments where id='95000000-0000-4000-8000-000000000005') <> 0 then
+    raise exception 'Stranger could read comments outside the public audience';
   end if;
 end;
 $test$;
