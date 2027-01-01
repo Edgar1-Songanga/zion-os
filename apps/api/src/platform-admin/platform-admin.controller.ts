@@ -21,6 +21,11 @@ export class PlatformAdminController {
     return this.admin.users(this.token(authorization), limit);
   }
 
+  @Get('access-control')
+  accessControl(@Headers('authorization') authorization?: string) {
+    return this.admin.accessControl(this.token(authorization));
+  }
+
   @Get('organizations')
   organizations(@Headers('authorization') authorization?: string) {
     return this.admin.organizations(this.token(authorization));
