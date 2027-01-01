@@ -188,6 +188,74 @@ on public.organization_memberships
 for delete to authenticated
 using (private.can_delete_org_membership(organization_id, id));
 
+-- Serialize owner removal/transfer per organization. RLS checks remain the first
+-- authorization boundary; this trigger closes the concurrent last-owner race by
+-- locking the organization row and rechecking the owner invariant at write time.
+create or replace function private.guard_last_active_organization_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $function$
+declare
+  v_old_is_active_owner boolean;
+  v_new_is_active_owner boolean := false;
+  v_has_other_active_owner boolean;
+begin
+  select (r.key = 'organization_owner' and old.status = 'ACTIVE')
+    into v_old_is_active_owner
+  from public.roles r
+  where r.id = old.role_id;
+
+  if not coalesce(v_old_is_active_owner, false) then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+
+  -- A row lock serializes membership owner changes for the same institution.
+  perform 1
+  from public.organizations o
+  where o.id = old.organization_id
+  for update;
+
+  if tg_op = 'UPDATE' then
+    select (r.key = 'organization_owner' and new.status = 'ACTIVE')
+      into v_new_is_active_owner
+    from public.roles r
+    where r.id = new.role_id;
+  end if;
+
+  if coalesce(v_new_is_active_owner, false) then
+    return new;
+  end if;
+
+  select exists (
+    select 1
+    from public.organization_memberships m
+    join public.roles r on r.id = m.role_id
+    where m.organization_id = old.organization_id
+      and m.id <> old.id
+      and m.status = 'ACTIVE'
+      and r.key = 'organization_owner'
+  ) into v_has_other_active_owner;
+
+  if not coalesce(v_has_other_active_owner, false) then
+    raise exception 'The organization must retain at least one active owner'
+      using errcode = '42501';
+  end if;
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists organization_memberships_last_owner_guard on public.organization_memberships;
+create trigger organization_memberships_last_owner_guard
+before update or delete on public.organization_memberships
+for each row execute function private.guard_last_active_organization_owner();
+
+revoke all on function private.guard_last_active_organization_owner() from public, anon;
+
 -- Every membership mutation receives an immutable audit event, including actions
 -- performed by a global administrator who has no local organization membership.
 create or replace function private.audit_organization_membership_change()
