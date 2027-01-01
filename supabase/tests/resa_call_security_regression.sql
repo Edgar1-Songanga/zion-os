@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
 begin;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 
 insert into auth.users(id,email) values
  ('00000000-0000-4000-8000-000000000001','caller@example.test'),
