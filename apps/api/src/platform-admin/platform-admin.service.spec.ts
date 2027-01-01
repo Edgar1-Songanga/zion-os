@@ -8,6 +8,7 @@ describe('PlatformAdminService', () => {
   const db = {
     count: jest.fn(),
     get: jest.fn(),
+    getRange: jest.fn(),
     rpc: jest.fn(),
   };
   let service: PlatformAdminService;
@@ -49,23 +50,34 @@ describe('PlatformAdminService', () => {
 
   it('returns user profiles with server-managed verification status', async () => {
     identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
-    db.get
-      .mockResolvedValueOnce([{
+    db.getRange.mockResolvedValueOnce({
+      data: [{
         id: 'user-1',
         display_name: 'Member One',
         first_name: null,
         last_name: null,
         created_at: '2026-12-01T10:00:00.000Z',
-      }])
-      .mockResolvedValueOnce([{
-        user_id: 'user-1',
-        verification_status: 'verified',
-        verification_type: 'pastor',
-        is_founder: false,
-      }]);
+      }],
+      total: 201,
+    });
+    db.get.mockResolvedValueOnce([{
+      user_id: 'user-1',
+      verification_status: 'verified',
+      verification_type: 'pastor',
+      is_founder: false,
+    }]);
 
     const result = await service.users('admin-token', '20');
     expect(result.total_returned).toBe(1);
+    expect(result.total_count).toBe(201);
+    expect(result.has_more).toBe(true);
+    expect(db.getRange).toHaveBeenCalledWith(
+      'profiles',
+      'admin-token',
+      '?select=id,display_name,first_name,last_name,created_at&order=created_at.desc,id.asc',
+      0,
+      20,
+    );
     expect(result.users[0]).toMatchObject({
       id: 'user-1',
       display_name: 'Member One',
