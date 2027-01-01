@@ -56,6 +56,13 @@ begin
   if v_deleted <> 1 then
     raise exception 'Global Super Admin could not delete an organization';
   end if;
+
+  delete from public.organization_memberships
+  where id = '7f000000-0000-4000-8000-000000000008';
+  get diagnostics v_deleted = row_count;
+  if v_deleted <> 1 then
+    raise exception 'Global Super Admin could not remove the last active organization owner';
+  end if;
 end;
 $test$;
 
@@ -87,6 +94,13 @@ begin
   if v_visible <> 0 then
     raise exception 'Ordinary account discovered an organization without membership';
   end if;
+  begin
+    delete from public.organization_memberships
+    where id = '7f000000-0000-4000-8000-000000000009';
+    raise exception 'Ordinary account removed the last active organization owner';
+  exception when insufficient_privilege then
+    null;
+  end;
   begin
     insert into public.organizations (id, name, slug, organization_type, parent_id, created_by)
     values ('7f000000-0000-4000-8000-000000000005', 'Unauthorized Mission', 'unauthorized-mission-regression', 'MISSION', null, auth.uid());
