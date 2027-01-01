@@ -41,6 +41,26 @@ export class SupabaseRestClient {
     });
   }
 
+  async getRange<T>(table: string, accessToken: string, query: string, offset: number, limit: number): Promise<{ data: T; total: number }> {
+    const start = Math.max(0, Math.floor(offset));
+    const size = Math.min(Math.max(1, Math.floor(limit)), 200);
+    const response = await fetch(env.supabaseUrl + '/rest/v1/' + table + query, {
+      method: 'GET',
+      headers: this.headers(accessToken, {
+        Prefer: 'count=exact',
+        Range: start + '-' + (start + size - 1),
+      }),
+      cache: 'no-store',
+    });
+    const data = await this.parse<T>(response, 'GET ' + table + ' range');
+    const contentRange = response.headers.get('content-range') ?? '';
+    const totalValue = contentRange.split('/').pop();
+    if (!totalValue || totalValue === '*' || !/^\\d+$/.test(totalValue)) {
+      throw new ServiceUnavailableException('A base de dados não devolveu a contagem exacta dos perfis.');
+    }
+    return { data, total: Number(totalValue) };
+  }
+
   async count(table: string, accessToken: string, filters = '', countColumn = 'id'): Promise<number> {
     if (!/^[a-z_][a-z0-9_]*$/i.test(countColumn)) throw new BadRequestException('Invalid count column');
     const url = env.supabaseUrl + '/rest/v1/' + table + '?select=' + countColumn + filters + '&limit=1';
