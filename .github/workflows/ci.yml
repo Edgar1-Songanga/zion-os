@@ -199,6 +199,27 @@ jobs:
         if: always()
         run: docker rm -f zion-membership-authority-postgres || true
 
+      - name: Start disposable PostgreSQL for global Super Admin full organization authority
+        run: |
+          docker run --rm -d --name zion-global-admin-authority-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5440:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-global-admin-authority-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify global Super Admin full organization, HR and payroll authority
+        run: |
+          set -euo pipefail
+          docker exec -i zion-global-admin-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/global_super_admin_full_organization_authority_fixture.sql
+          docker exec -i zion-global-admin-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20270101150000_global_super_admin_full_organization_authority.sql
+          docker exec -i zion-global-admin-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/global_super_admin_full_organization_authority_regression.sql
+
+      - name: Stop global Super Admin authority PostgreSQL
+        if: always()
+        run: docker rm -f zion-global-admin-authority-postgres || true
+
       - name: Start disposable PostgreSQL for RESA community ownership
         run: |
           docker run --rm -d --name zion-resa-community-owner-postgres \
