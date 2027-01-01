@@ -11,10 +11,10 @@ end $$;
 create table auth.users (id uuid primary key);
 create or replace function auth.uid()
 returns uuid language sql stable
-as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+as $auth_uid$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $auth_uid$;
 create or replace function private.has_org_permission(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $$ select target_org is not null and permission_key = 'church.members.manage' and coalesce(current_setting('test.offline_permission', true), 'true') = 'true' $$;
+as $org_permission$ select target_org is not null and permission_key = 'church.members.manage' and coalesce(current_setting('test.offline_permission', true), 'true') = 'true' $org_permission$;
 
 create table public.organizations (id uuid primary key, name text not null);
 create table public.church_member_records (
