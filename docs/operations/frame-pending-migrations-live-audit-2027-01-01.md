@@ -2,7 +2,7 @@
 
 Projeto Supabase: `wwdchvadowqakvrxcnkz`  
 Branch auditada: `main`  
-HEAD verificado: `d1a572e9c54e7b633ef64552f8d60db06239b061`
+Commit de referência das alterações SQL: `86ded3a51b2347a65a35eac6966fa6149cc078d3`
 
 ## Estado confirmado
 
@@ -304,3 +304,24 @@ A policy actual de `spiritual_adventist_canonical_content` permite SELECT a todo
 ### Preservação histórica
 
 Os SQL originais das migrações neutralizadas nesta passagem foram preservados em `supabase/migration-archive/`. As migrações activas executam apenas `SELECT 1`, permitindo ao Frame registar a versão histórica sem reaplicar permissões obsoletas. Não houve alteração de schema nem de dados de produção.
+
+
+## Reconciliação de mensagens, ministérios e privilégios — 2027-01-01
+
+| Migração | Evidência em produção | Decisão |
+|---|---|---|
+| `20261008210000_resa_messaging_calling_convergence.sql` | A política actual de inserção em membros de conversação só permite adicionar terceiros quando o actor é o criador. A versão antiga também aceitava `user_id = auth.uid()`, permitindo auto-inscrição arbitrária em conversas. A policy de criação de ministérios actual exige permissão e `created_by = auth.uid()`; a versão antiga retirava a validação de autoria. As cinco tabelas já estão na publicação Realtime. | SQL integral arquivado; migração neutralizada. |
+| `20261009100000_reconcile_ministry_administration.sql` | As policies actuais de ministérios preservam autoria e distinguem gestores, líderes verificados e membros activos. O SQL histórico adicionava policies permissivas de auto-inscrição e submissão de relatórios, que seriam combinadas por OR com as actuais. Programas e relatórios estão vazios; faltavam constraints de comprimento e intervalo de datas. | SQL original arquivado. Migração activa substituída por três constraints de dados, adicionadas `NOT VALID` e validadas, sem alterar policies, grants ou memberships. |
+| `20261009110000_bootstrap_org_ownership_departments.sql` | A role `organization_owner` existe; a organização existente já tem membership do criador e unidades Finanças/Recursos Humanos. A migração usa `NOT EXISTS` e `ON CONFLICT DO NOTHING`. | Mantida: seed idempotente, sem lacunas nem duplicação na fotografia actual. |
+| `20261011100000_ministry_profile_management.sql` | As cinco colunas de perfil ministerial ainda não existem. | Mantida: migração aditiva necessária; a constraint valida que `focus_areas` é um array JSON. |
+| `20261012173000_bible_review_schedule_sync.sql` | Tabela, colunas, constraints, índice e as três policies de proprietário já existem. RLS está activo. O grant actual ainda incluía DELETE para authenticated, embora não exista policy DELETE. | Mantida e endurecida com `REVOKE DELETE ... FROM authenticated`; anon continua sem privilégios. |
+| `20261015223000_harden_public_default_privileges.sql` | Default ACLs de postgres no schema public já excluem anon para tabelas, funções e sequences; authenticated não recebe TRUNCATE, REFERENCES ou TRIGGER por defeito. | Mantida como reassert idempotente de default privileges. |
+
+### Testes adicionados
+
+- `historical_migration_safety.test.cjs`: confirma que os sete snapshots neutralizados continuam sem DDL e que o SQL original permanece arquivado.
+- `ministry_integrity_reconciliation_fixture.sql` e `ministry_integrity_reconciliation_regression.sql`: testam constraints, rejeição de nomes/títulos inválidos, intervalo de datas e preservação de policy; a migração é aplicada duas vezes para testar idempotência.
+- `bible_review_schedule_grant_fixture.sql` e `bible_review_schedule_grant_regression.sql`: testam grants de authenticated/anon, RLS e ausência de DELETE.
+- O workflow ZION CI foi ampliado para executar estes testes em PostgreSQL 16 descartável.
+
+**Atenção:** o Frame dry-run mais recente, no commit `86ded3a51b2347a65a35eac6966fa6149cc078d3`, terminou com sucesso e não executou migrações. O workflow confirmou a fila completa como dry-run; execução continua separada, manual e protegida.
