@@ -28,38 +28,41 @@ create table public.organization_memberships(
 
 create or replace function auth.uid()
 returns uuid language sql stable
-as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+as $function$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $function$;
 create or replace function auth.jwt()
 returns jsonb language sql stable
-as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
+as $function$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $function$;
 
 create or replace function private.is_verified_zion_global_admin()
 returns boolean language sql stable
 set search_path = pg_catalog, auth
-as $$
+as $function$
   select auth.uid() is not null
     and coalesce(auth.jwt() -> 'app_metadata' ->> 'zion_global_role', '') = 'global_admin'
     and coalesce(auth.jwt() -> 'app_metadata' ->> 'zion_verified', '') = 'true';
-$$;
+$function$;
 create or replace function private.is_org_member(target_org uuid)
 returns boolean language sql stable
-as $$ select false $$;
+as $function$ select false $function$;
 create or replace function private.has_org_permission(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $$ select false $$;
+as $function$ select false $function$;
 create or replace function private.has_org_permission_in_hierarchy(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $$ select false $$;
+as $function$ select false $function$;
 create or replace function private.has_hr_permission_in_hierarchy(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $ select false $;
+as $function$ select false $function$;
+create or replace function private.can_assign_org_role(target_org uuid, target_role_id uuid)
+returns boolean language sql stable
+as $function$ select false $function$;
 
 -- Production's original last-owner guard is installed before the migration
 -- under test replaces it with the global Super Admin override.
 create or replace function private.guard_last_active_organization_owner()
 returns trigger language plpgsql security definer
 set search_path = pg_catalog, public, private
-as $
+as $function$
 declare
   v_is_owner boolean;
   v_has_other_owner boolean;
@@ -83,7 +86,7 @@ begin
   if tg_op='DELETE' then return old; end if;
   return new;
 end;
-$;
+$function$;
 
 grant usage on schema auth, private, public to authenticated;
 grant execute on function auth.uid(), auth.jwt(), private.is_verified_zion_global_admin(), private.is_org_member(uuid) to authenticated;
@@ -111,7 +114,6 @@ values (
   null,
   null
 );
-
 insert into public.organizations (id, name, slug, organization_type, parent_id, created_by)
 values (
   '7f000000-0000-4000-8000-000000000006',
