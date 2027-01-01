@@ -45,14 +45,16 @@ export default function PlatformUsersManager({ users, error, totalCount, page, p
   const [statusError, setStatusError] = useState<string|null>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [accountStatusFilter, setAccountStatusFilter] = useState("all");
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return (users ?? []).filter((user) => {
       const matchesText = !term || user.display_name.toLocaleLowerCase().includes(term) || (user.full_name ?? "").toLocaleLowerCase().includes(term);
       const matchesStatus = status === "all" || user.verification_status === status;
-      return matchesText && matchesStatus;
+      const matchesAccountStatus = accountStatusFilter === "all" || user.platform_status === accountStatusFilter;
+      return matchesText && matchesStatus && matchesAccountStatus;
     });
-  }, [users, search, status]);
+  }, [users, search, status, accountStatusFilter]);
 
   async function savePlatformStatus(userId: string) {
     if (draftReason.trim().length < 10) {
@@ -122,6 +124,12 @@ export default function PlatformUsersManager({ users, error, totalCount, page, p
                 <option value="verified">Verificados</option>
                 <option value="rejected">Rejeitados</option>
                 <option value="suspended">Suspensos</option>
+              </select>
+              <select value={accountStatusFilter} onChange={(event) => setAccountStatusFilter(event.target.value)} aria-label="Filtrar estado global da conta" className="rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-sm text-slate-200">
+                <option value="all">Todas as contas</option>
+                <option value="active">Activas globalmente</option>
+                <option value="suspended">Suspensas globalmente</option>
+                <option value="disabled">Desactivadas globalmente</option>
               </select>
             </div>
           </div>
