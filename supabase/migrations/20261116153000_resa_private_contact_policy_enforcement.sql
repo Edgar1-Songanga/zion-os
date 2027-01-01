@@ -22,7 +22,7 @@ begin
     return false;
   end if;
 
-  if p_policy_field not in ('message_policy','call_policy','group_invite_policy','follow_policy') then
+  if p_policy_field is null or p_policy_field not in ('message_policy','call_policy','group_invite_policy','follow_policy') then
     return false;
   end if;
 
