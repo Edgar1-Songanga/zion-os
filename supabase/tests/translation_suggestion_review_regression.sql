@@ -30,12 +30,16 @@ END
 $test$;
 
 RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','a6000000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claims','{"sub":"a6000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
+SET LOCAL ROLE authenticated;
+INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,source_text,suggested_translation,created_by)
+VALUES ('pt-AO','kmb','Thank you','Wakolapo','a6000000-0000-4000-8000-000000000003');
+
+RESET ROLE;
 SELECT set_config('request.jwt.claim.sub','a6000000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"a6000000-0000-4000-8000-000000000002","role":"authenticated","app_metadata":{"zion_global_role":"global_admin","zion_verified":true}}',true);
 SET LOCAL ROLE authenticated;
-
-INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,source_text,suggested_translation,created_by)
-VALUES ('pt-AO','kmb','Thank you','Wakolapo','a6000000-0000-4000-8000-000000000003');
 
 DO $test$
 DECLARE v_id uuid;
@@ -53,9 +57,18 @@ BEGIN
 
   BEGIN
     UPDATE public.zion_translation_suggestions
-    SET status='approved',reviewed_by=auth.uid(),reviewed_at=now()
+    SET source_text='Tampered source'
     WHERE id=v_id;
-    RAISE EXCEPTION 'Reviewer changed source status without completing assigned review';
+    RAISE EXCEPTION 'Reviewer changed submitted source text';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+
+  INSERT INTO public.zion_translation_suggestions(source_locale,target_locale,source_text,suggested_translation,created_by)
+  VALUES ('pt-AO','umb','Own proposal','Own proposal translation',auth.uid());
+  BEGIN
+    UPDATE public.zion_translation_suggestions
+    SET status='in_review',reviewed_by=auth.uid()
+    WHERE created_by=auth.uid();
+    RAISE EXCEPTION 'Reviewer was able to review their own suggestion';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END
 $test$;
