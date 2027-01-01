@@ -30,7 +30,8 @@ $function$;
 create or replace function private.can_update_org_membership(
   target_org uuid,
   target_membership uuid,
-  target_role_id uuid
+  target_role_id uuid,
+  target_status text
 )
 returns boolean
 language sql stable security definer
@@ -48,7 +49,7 @@ as $function$
           and current_membership.organization_id = target_org
           and (
             current_role.key <> 'organization_owner'
-            or next_role.key = 'organization_owner'
+            or (next_role.key = 'organization_owner' and target_status = 'ACTIVE')
             or exists (
               select 1
               from public.organization_memberships other_owner
@@ -178,7 +179,7 @@ using (
     )
   )
 )
-with check (private.can_update_org_membership(organization_id, id, role_id));
+with check (private.can_update_org_membership(organization_id, id, role_id, status));
 
 drop policy if exists memberships_delete_admin on public.organization_memberships;
 create policy memberships_delete_admin
@@ -244,9 +245,9 @@ after insert or update or delete on public.organization_memberships
 for each row execute function private.audit_organization_membership_change();
 
 revoke all on function private.can_assign_org_role(uuid, uuid) from public, anon;
-revoke all on function private.can_update_org_membership(uuid, uuid, uuid) from public, anon;
+revoke all on function private.can_update_org_membership(uuid, uuid, uuid, text) from public, anon;
 revoke all on function private.can_delete_org_membership(uuid, uuid) from public, anon;
 revoke all on function private.audit_organization_membership_change() from public, anon;
 grant execute on function private.can_assign_org_role(uuid, uuid) to authenticated;
-grant execute on function private.can_update_org_membership(uuid, uuid, uuid) to authenticated;
+grant execute on function private.can_update_org_membership(uuid, uuid, uuid, text) to authenticated;
 grant execute on function private.can_delete_org_membership(uuid, uuid) to authenticated;
