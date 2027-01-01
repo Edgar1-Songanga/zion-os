@@ -18,7 +18,7 @@ export default async function Admin() {
     error = "A ligação à API do ZION não está configurada.";
   } else {
     try {
-      const response = await fetch(apiUrl + "/api/v1/admin/overview", {
+      const response = await fetch(apiUrl + "/v1/admin/overview", {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store",
       });
