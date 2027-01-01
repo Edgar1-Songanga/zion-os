@@ -1,6 +1,67 @@
 -- Global platform account state, deliberately separate from RESA sanctions and church memberships.
 begin;
 
+-- The founder marker is the immutable Super Admin protection boundary.
+create or replace function private.is_zion_platform_founder(p_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1 from public.account_identity_status
+    where user_id = p_user_id and is_founder = true
+  );
+$function$;
+
+revoke all on function private.is_zion_platform_founder(uuid) from public, anon;
+grant execute on function private.is_zion_platform_founder(uuid) to authenticated, service_role;
+
+create unique index if not exists account_identity_status_single_founder_idx
+  on public.account_identity_status(is_founder)
+  where is_founder = true;
+
+drop policy if exists account_identity_status_admin_insert on public.account_identity_status;
+create policy account_identity_status_admin_insert
+  on public.account_identity_status
+  for insert to authenticated
+  with check (
+    private.is_verified_zion_global_admin()
+    and (is_founder = false or private.is_zion_platform_founder((select auth.uid())))
+  );
+
+drop policy if exists account_identity_status_admin_update on public.account_identity_status;
+create policy account_identity_status_admin_update
+  on public.account_identity_status
+  for update to authenticated
+  using (
+    private.is_verified_zion_global_admin()
+    and (not is_founder or private.is_zion_platform_founder((select auth.uid())))
+  )
+  with check (
+    private.is_verified_zion_global_admin()
+    and (not is_founder or private.is_zion_platform_founder((select auth.uid())))
+  );
+
+create or replace function private.prevent_founder_flag_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if new.is_founder is distinct from old.is_founder then
+    raise exception 'The platform Super Admin founder marker is immutable' using errcode = '42501';
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists protect_platform_founder_marker on public.account_identity_status;
+create trigger protect_platform_founder_marker
+  before update of is_founder on public.account_identity_status
+  for each row execute function private.prevent_founder_flag_mutation();
+
 create table if not exists public.platform_account_status (
   user_id uuid primary key references auth.users(id) on delete cascade,
   status text not null check (status in ('active','suspended','disabled')),
