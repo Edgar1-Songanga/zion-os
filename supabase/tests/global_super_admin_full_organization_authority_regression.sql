@@ -57,6 +57,21 @@ begin
     raise exception 'Global Super Admin could not delete an organization';
   end if;
 
+  if not private.can_delete_org_membership(
+    '7f000000-0000-4000-8000-000000000001',
+    '7f000000-0000-4000-8000-000000000008'
+  ) then
+    raise exception 'Global Super Admin was blocked from deleting the last organization owner';
+  end if;
+  if not private.can_update_org_membership(
+    '7f000000-0000-4000-8000-000000000001',
+    '7f000000-0000-4000-8000-000000000008',
+    '7f000000-0000-4000-8000-000000000007',
+    'INACTIVE'
+  ) then
+    raise exception 'Global Super Admin was blocked from changing the last owner membership';
+  end if;
+
   delete from public.organization_memberships
   where id = '7f000000-0000-4000-8000-000000000008';
   get diagnostics v_deleted = row_count;
@@ -93,6 +108,20 @@ begin
   where id = '7f000000-0000-4000-8000-000000000001';
   if v_visible <> 0 then
     raise exception 'Ordinary account discovered an organization without membership';
+  end if;
+  if private.can_delete_org_membership(
+    '7f000000-0000-4000-8000-000000000006',
+    '7f000000-0000-4000-8000-000000000009'
+  ) then
+    raise exception 'Ordinary account bypassed the last-owner deletion guard';
+  end if;
+  if private.can_update_org_membership(
+    '7f000000-0000-4000-8000-000000000006',
+    '7f000000-0000-4000-8000-000000000009',
+    '7f000000-0000-4000-8000-000000000007',
+    'INACTIVE'
+  ) then
+    raise exception 'Ordinary account bypassed the last-owner update guard';
   end if;
   begin
     delete from public.organization_memberships
