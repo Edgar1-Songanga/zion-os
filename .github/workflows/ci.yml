@@ -421,5 +421,26 @@ jobs:
         if: always()
         run: docker rm -f zion-translation-review-postgres || true
 
+      - name: Start disposable PostgreSQL for spiritual canonical content rights
+        run: |
+          docker run --rm -d --name zion-spiritual-canonical-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5445:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-spiritual-canonical-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify published status and content rights before canonical reads
+        run: |
+          set -euo pipefail
+          docker exec -i zion-spiritual-canonical-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/spiritual_canonical_content_fixture.sql
+          docker exec -i zion-spiritual-canonical-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261006190000_spiritual_canonical_content.sql
+          docker exec -i zion-spiritual-canonical-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/spiritual_canonical_content_regression.sql
+
+      - name: Stop spiritual canonical PostgreSQL
+        if: always()
+        run: docker rm -f zion-spiritual-canonical-postgres || true
+
       - name: Check whitespace
         run: git diff --check
