@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+create extension if not exists pgcrypto;
 create schema if not exists auth;
 create schema if not exists private;
 create role authenticated nologin;
@@ -47,6 +48,7 @@ grant execute on function auth.uid(), auth.jwt(), private.is_verified_zion_globa
 grant select,insert,update,delete on public.organization_memberships to authenticated;
 grant select on public.roles, public.organizations to authenticated;
 alter table public.organization_memberships enable row level security;
+create policy membership_test_select on public.organization_memberships for select to authenticated using (true);
 alter table public.audit_logs enable row level security;
 insert into auth.users values
  ('10000000-0000-4000-8000-000000000001','global@example.test'),
