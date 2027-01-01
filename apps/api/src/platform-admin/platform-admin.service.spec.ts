@@ -75,4 +75,30 @@ describe('PlatformAdminService', () => {
     });
   });
 
+  it('does not call the permission RPC when global authorization fails', async () => {
+    identity.requireGlobalAdmin.mockRejectedValue(new ForbiddenException());
+    await expect(service.setRolePermission('member-token', 'role-id', 'permission-id', true))
+      .rejects.toBeInstanceOf(ForbiddenException);
+    expect(db.rpc).not.toHaveBeenCalled();
+  });
+
+  it('uses the audited transactional RPC for global permission changes', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
+    db.rpc.mockResolvedValue({
+      role_id: 'role-id',
+      permission_id: 'permission-id',
+      enabled: true,
+      changed: true,
+      scope: 'global',
+    });
+
+    const result = await service.setRolePermission('admin-token', 'role-id', 'permission-id', true);
+    expect(db.rpc).toHaveBeenCalledWith('set_global_role_permission', 'admin-token', {
+      p_role_id: 'role-id',
+      p_permission_id: 'permission-id',
+      p_enabled: true,
+    });
+    expect(result).toMatchObject({ changed: true, scope: 'global' });
+  });
+
 });
