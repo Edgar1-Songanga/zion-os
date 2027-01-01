@@ -29,39 +29,36 @@ export async function getSupabaseUser(accessToken: string): Promise<SupabaseAuth
   if (!response.ok) return null;
   const user = (await response.json()) as SupabaseAuthUser;
 
-  // The founder Super Admin is protected from global account restrictions.
-  // All other authenticated API requests are checked against the DB-backed platform state.
-  if (user.app_metadata?.zion_global_role === 'global_admin' && user.app_metadata?.zion_verified === true) {
-    const identityResponse = await fetch(
-      `${env.supabaseUrl.replace(/\/$/, '')}/rest/v1/account_identity_status?select=is_founder&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
-      {
-        headers: {
-          apikey: env.supabasePublishableKey,
-          Authorization: `Bearer ${accessToken}`,
-        },
-        cache: 'no-store',
-      },
-    );
-    if (!identityResponse.ok) throw new Error('Unable to verify platform administrator protection status');
-    const identityRows = await identityResponse.json() as Array<{ is_founder?: boolean }>;
-    if (identityRows[0]?.is_founder === true) return user;
-  }
-
+  // This self-only RPC is explicitly exempted by the database pre-request guard.
+  // It is the sole authenticated Data API route available to a globally restricted account.
   const statusResponse = await fetch(
-    `${env.supabaseUrl.replace(/\/$/, '')}/rest/v1/platform_account_status?select=status,suspended_until&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+    `${env.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/platform_account_access_state`,
     {
+      method: 'POST',
       headers: {
         apikey: env.supabasePublishableKey,
         Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
       },
+      body: '{}',
       cache: 'no-store',
     },
   );
   if (!statusResponse.ok) throw new Error('Unable to verify global platform account status');
-  const statusRows = await statusResponse.json() as Array<{ status: 'active'|'suspended'|'disabled'; suspended_until: string | null }>;
-  const accountStatus = statusRows[0];
-  if (accountStatus?.status === 'disabled') return null;
-  if (accountStatus?.status === 'suspended' && (!accountStatus.suspended_until || Date.parse(accountStatus.suspended_until) > Date.now())) {
+  const accountState = await statusResponse.json() as {
+    is_founder?: boolean;
+    status?: 'active'|'suspended'|'disabled';
+    suspended_until?: string | null;
+  };
+
+  if (
+    accountState.is_founder === true
+    && user.app_metadata?.zion_global_role === 'global_admin'
+    && user.app_metadata?.zion_verified === true
+  ) return user;
+
+  if (accountState.status === 'disabled') return null;
+  if (accountState.status === 'suspended' && (!accountState.suspended_until || Date.parse(accountState.suspended_until) > Date.now())) {
     return null;
   }
 
