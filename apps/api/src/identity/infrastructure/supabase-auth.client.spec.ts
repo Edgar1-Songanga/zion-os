@@ -54,6 +54,14 @@ describe('Supabase platform account status enforcement', () => {
     await expect(getSupabaseUser('founder-token')).resolves.toEqual(founder);
   });
 
+  it('treats a database-level account restriction as an unauthorized session', async () => {
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'member-5', app_metadata: {} }) })
+      .mockResolvedValueOnce({ ok: false, status: 403 }) as any;
+
+    await expect(getSupabaseUser('restricted-token')).resolves.toBeNull();
+  });
+
   it('fails closed if the database cannot verify the account state', async () => {
     global.fetch = jest.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'member-4', app_metadata: {} }) })
