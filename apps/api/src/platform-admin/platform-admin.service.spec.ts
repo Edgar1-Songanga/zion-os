@@ -48,6 +48,28 @@ describe('PlatformAdminService', () => {
     expect(result.telemetry.online_presence).toBe('not_instrumented');
   });
 
+  it('preserves available overview metrics when an individual data source fails', async () => {
+    identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
+    db.count
+      .mockResolvedValueOnce(6)
+      .mockRejectedValueOnce(new Error('verification source unavailable'))
+      .mockResolvedValueOnce(2)
+      .mockResolvedValueOnce(3)
+      .mockResolvedValueOnce(0)
+      .mockResolvedValueOnce(1);
+    db.get
+      .mockResolvedValueOnce([{ created_at: new Date().toISOString() }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    const result = await service.overview('admin-token');
+    expect(result.source).toBe('partial_database');
+    expect(result.metrics.total_users).toBe(6);
+    expect(result.metrics.new_users_30d).toBeNull();
+    expect(result.unavailable_sections).toContain('profiles.new_users_30d');
+    expect(result.metrics.active_organizations).toBe(2);
+  });
+
   it('returns user profiles with server-managed verification status', async () => {
     identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
     db.getRange.mockResolvedValueOnce({
