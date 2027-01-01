@@ -49,17 +49,7 @@ export class PlatformAdminService {
     const now = new Date();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const fourteenDaysAgo = new Date(now.getTime() - 13 * 24 * 60 * 60 * 1000);
-    const [
-      totalUsers,
-      newUsers30d,
-      activeOrganizations,
-      activeMemberships,
-      usageEvents30d,
-      pendingVerifications,
-      registrations,
-      recentRegistrations,
-      recentActivity,
-    ] = await Promise.all([
+    const results = await Promise.allSettled([
       this.db.count('profiles', token),
       this.db.count('profiles', token, '&created_at=gte.' + encodeURIComponent(thirtyDaysAgo)),
       this.db.count('organizations', token, '&is_active=eq.true&archived_at=is.null'),
@@ -82,20 +72,41 @@ export class PlatformAdminService {
         '?select=id,actor_user_id,action,resource_type,resource_id,metadata,created_at&order=created_at.desc&limit=8',
       ),
     ]);
-
+    const unavailable: string[] = [];
+    const read = <T>(result: PromiseSettledResult<T>, operation: string, fallback: T): T => {
+      if (result.status === 'fulfilled') return result.value;
+      unavailable.push(operation);
+      const failure = result.reason as { getStatus?: () => number; constructor?: { name?: string } };
+      let status: number | undefined;
+      try { status = typeof failure?.getStatus === 'function' ? failure.getStatus() : undefined; } catch { status = undefined; }
+      console.error(JSON.stringify({ event: 'zion_admin_overview_partial_failure', operation, status: Number.isInteger(status) ? status : undefined, error_type: failure?.constructor?.name ?? 'UnknownError' }));
+      return fallback;
+    };
+    const totalUsers = read(results[0], 'profiles.total_count', null);
+    const newUsers30d = read(results[1], 'profiles.new_users_30d', null);
+    const activeOrganizations = read(results[2], 'organizations.active_count', null);
+    const activeMemberships = read(results[3], 'organization_memberships.active_count', null);
+    const usageEvents30d = read(results[4], 'zion_analytics_events.events_30d', null);
+    const pendingVerifications = read(results[5], 'account_verification_requests.pending_count', null);
+    const registrations = read(results[6], 'profiles.registration_series', [] as Array<{ created_at: string }>);
+    const recentRegistrations = read(results[7], 'profiles.recent_registrations', [] as ProfileRow[]);
+    const recentActivity = read(results[8], 'audit_logs.recent_activity', [] as AuditRow[]);
     const actorIds = Array.from(new Set(recentActivity.map((event) => event.actor_user_id).filter((id): id is string => Boolean(id))));
-    const actorProfiles = actorIds.length
-      ? await this.db.get<Array<Pick<ProfileRow, 'id' | 'display_name' | 'first_name' | 'last_name'>>>(
-          'profiles',
-          token,
-          '?select=id,display_name,first_name,last_name&id=in.(' + actorIds.join(',') + ')',
-        )
-      : [];
-    const actorNames = new Map(actorProfiles.map((profile) => [
-      profile.id,
-      profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || null,
-    ]));
-
+    let actorProfiles: Array<Pick<ProfileRow, 'id' | 'display_name' | 'first_name' | 'last_name'>> = [];
+    if (actorIds.length) {
+      try {
+        actorProfiles = await this.db.get<Array<Pick<ProfileRow, 'id' | 'display_name' | 'first_name' | 'last_name'>>>(
+          'profiles', token, '?select=id,display_name,first_name,last_name&id=in.(' + actorIds.join(',') + ')',
+        );
+      } catch (error) {
+        unavailable.push('profiles.audit_actor_names');
+        const failure = error as { getStatus?: () => number; constructor?: { name?: string } };
+        let status: number | undefined;
+        try { status = typeof failure?.getStatus === 'function' ? failure.getStatus() : undefined; } catch { status = undefined; }
+        console.error(JSON.stringify({ event: 'zion_admin_overview_partial_failure', operation: 'profiles.audit_actor_names', status: Number.isInteger(status) ? status : undefined, error_type: failure?.constructor?.name ?? 'UnknownError' }));
+      }
+    }
+    const actorNames = new Map(actorProfiles.map((profile) => [profile.id, profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || null]));
     const byDay = new Map<string, number>();
     for (let offset = 0; offset < 14; offset += 1) {
       const day = new Date(fourteenDaysAgo);
@@ -106,33 +117,15 @@ export class PlatformAdminService {
       const key = this.dateKey(row.created_at);
       if (byDay.has(key)) byDay.set(key, (byDay.get(key) ?? 0) + 1);
     }
-
     return {
       generated_at: now.toISOString(),
-      source: 'live_database',
-      metrics: {
-        total_users: totalUsers,
-        new_users_30d: newUsers30d,
-        active_organizations: activeOrganizations,
-        active_memberships: activeMemberships,
-        usage_events_30d: usageEvents30d,
-        pending_verifications: pendingVerifications,
-      },
-      registrations_by_day: Array.from(byDay, ([date, count]) => ({ date, count })),
-      recent_registrations: recentRegistrations.map((row) => ({
-        id: row.id,
-        display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
-        created_at: row.created_at,
-      })),
-      recent_activity: recentActivity.map((event) => ({
-        ...event,
-        actor_display_name: event.actor_user_id ? actorNames.get(event.actor_user_id) ?? null : null,
-      })),
-      telemetry: {
-        online_presence: 'not_instrumented',
-        subscriptions: 'not_configured',
-        note: 'O painel não apresenta utilizadores online nem subscrições até existirem fontes de dados próprias para essas métricas.',
-      },
+      source: unavailable.length ? 'partial_database' : 'live_database',
+      unavailable_sections: unavailable,
+      metrics: { total_users: totalUsers, new_users_30d: newUsers30d, active_organizations: activeOrganizations, active_memberships: activeMemberships, usage_events_30d: usageEvents30d, pending_verifications: pendingVerifications },
+      registrations_by_day: unavailable.includes('profiles.registration_series') ? [] : Array.from(byDay, ([date, count]) => ({ date, count })),
+      recent_registrations: recentRegistrations.map((row) => ({ id: row.id, display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome', created_at: row.created_at })),
+      recent_activity: recentActivity.map((event) => ({ ...event, actor_display_name: event.actor_user_id ? actorNames.get(event.actor_user_id) ?? null : null })),
+      telemetry: { online_presence: 'not_instrumented', subscriptions: 'not_configured', note: 'O painel não apresenta utilizadores online nem subscrições até existirem fontes de dados próprias para essas métricas.' },
     };
   }
 
