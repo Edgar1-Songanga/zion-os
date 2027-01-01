@@ -199,6 +199,15 @@ export class PlatformAdminService {
     };
   }
 
+  async setRolePermission(token: string, roleId: string, permissionId: string, enabled: boolean) {
+    await this.authorize(token);
+    return this.db.rpc<Record<string, unknown>>('set_global_role_permission', token, {
+      p_role_id: roleId,
+      p_permission_id: permissionId,
+      p_enabled: enabled,
+    });
+  }
+
   async organizations(token: string) {
     await this.authorize(token);
     return this.db.get<Array<Record<string, unknown>>>(
