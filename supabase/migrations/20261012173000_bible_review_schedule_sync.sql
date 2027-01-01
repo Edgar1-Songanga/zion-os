@@ -36,4 +36,5 @@ create policy spiritual_bible_review_schedule_owner_update
   with check ((select auth.uid()) = user_id);
 
 revoke all on public.spiritual_bible_review_schedule from anon;
+revoke delete on public.spiritual_bible_review_schedule from authenticated;
 grant select, insert, update on public.spiritual_bible_review_schedule to authenticated;
