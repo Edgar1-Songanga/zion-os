@@ -14,6 +14,7 @@ declare
   v_role_key text;
   v_permission_key text;
   v_changed boolean := false;
+  v_rows bigint := 0;
   v_action text;
 begin
   if auth.uid() is null or not private.is_verified_zion_global_admin() then
@@ -45,12 +46,14 @@ begin
     insert into public.role_permissions(role_id, permission_id)
     values (p_role_id, p_permission_id)
     on conflict (role_id, permission_id) do nothing;
-    get diagnostics v_changed = row_count;
+    get diagnostics v_rows = row_count;
+    v_changed := v_rows > 0;
     v_action := 'access_control.permission_granted';
   else
     delete from public.role_permissions
     where role_id = p_role_id and permission_id = p_permission_id;
-    get diagnostics v_changed = row_count;
+    get diagnostics v_rows = row_count;
+    v_changed := v_rows > 0;
     v_action := 'access_control.permission_revoked';
   end if;
 
