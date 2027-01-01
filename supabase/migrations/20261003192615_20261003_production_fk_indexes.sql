@@ -1,0 +1,10 @@
+create index if not exists resa_communities_created_by_idx on public.resa_communities(created_by);
+create index if not exists resa_conversations_created_by_idx on public.resa_conversations(created_by);
+create index if not exists resa_events_community_id_idx on public.resa_events(community_id);
+create index if not exists resa_events_organization_id_idx on public.resa_events(organization_id);
+create index if not exists resa_feed_feedback_content_id_idx on public.resa_feed_feedback(content_id);
+create index if not exists resa_moderation_reports_content_id_idx on public.resa_moderation_reports(content_id);
+create index if not exists resa_moderation_reports_message_id_idx on public.resa_moderation_reports(message_id);
+create index if not exists resa_moderation_reports_reviewed_by_idx on public.resa_moderation_reports(reviewed_by);
+create index if not exists zion_domain_events_actor_user_id_idx on public.zion_domain_events(actor_user_id);
+create index if not exists zion_search_documents_organization_id_idx on public.zion_search_documents(organization_id);
