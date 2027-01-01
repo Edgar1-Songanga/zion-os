@@ -9,6 +9,27 @@ values ('50000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-00000000
 update public.organization_memberships
 set role_id='30000000-0000-4000-8000-000000000003'
 where id='50000000-0000-4000-8000-000000000002';
+-- Even the Super Admin cannot accidentally leave the institution without an active owner.
+do $test$
+declare
+  v_rows integer;
+begin
+  begin
+    update public.organization_memberships
+    set status='INACTIVE'
+    where id='50000000-0000-4000-8000-000000000004';
+    raise exception 'Super Admin deactivated the only active owner';
+  exception when insufficient_privilege then null;
+  end;
+
+  delete from public.organization_memberships
+  where id='50000000-0000-4000-8000-000000000004';
+  get diagnostics v_rows = row_count;
+  if v_rows <> 0 then
+    raise exception 'Super Admin deleted the only active owner';
+  end if;
+end;
+$test$;
 -- Global administrator can delete a non-owner membership.
 delete from public.organization_memberships
 where id='50000000-0000-4000-8000-000000000003';
