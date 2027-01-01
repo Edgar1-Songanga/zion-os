@@ -4,14 +4,14 @@ select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001'
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","app_metadata":{"zion_global_role":"global_admin","zion_verified":true}}',false);
 set role authenticated;
 insert into public.organization_memberships(id,organization_id,user_id,role_id,status)
-values ('50000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000001','ACTIVE');
+values ('50000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','ACTIVE');
 -- Once a replacement owner exists, Super Admin can demote the former owner.
 update public.organization_memberships
 set role_id='30000000-0000-4000-8000-000000000003'
 where id='50000000-0000-4000-8000-000000000002';
 -- Global administrator can delete a non-owner membership.
 delete from public.organization_memberships
-where id='50000000-0000-4000-8000-000000000001';
+where id='50000000-0000-4000-8000-000000000004';
 reset role;
 do $test$
 begin
@@ -21,7 +21,7 @@ begin
   if not exists (
     select 1 from public.organization_memberships m
     join public.roles r on r.id=m.role_id
-    where m.id='50000000-0000-4000-8000-000000000003'
+    where m.id='50000000-0000-4000-8000-000000000004'
       and r.key='organization_owner'
   ) then raise exception 'Replacement owner was not assigned'; end if;
 end;
