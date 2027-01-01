@@ -195,7 +195,7 @@ export class PlatformAdminService {
       })),
       permissions,
       assignment_count: rolePermissions.length,
-      management_mode: 'read_only',
+      management_mode: 'global_admin_transactional',
     };
   }
 
