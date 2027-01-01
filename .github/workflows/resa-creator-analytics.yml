@@ -39,7 +39,7 @@ jobs:
       - name: Prepare isolated RESA schema
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/resa_security_fixture.sql
       - name: Apply daily feed impression persistence
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261109170000_resa_feed_impression_memory.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migration-archive/20261109170000_resa_feed_impression_memory.sql
       - name: Apply privacy-safe creator analytics
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261110200000_resa_creator_analytics.sql
       - name: Verify owner isolation, public-only metrics, threshold suppression and date bounds
