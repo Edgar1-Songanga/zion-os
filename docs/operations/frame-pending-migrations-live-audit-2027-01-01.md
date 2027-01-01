@@ -215,3 +215,42 @@ A migração `20261231160000_require_birth_date_for_new_memberships.sql` também
 ## Guardrail de execução
 
 A migração de estado global de conta, a migração de identidade global e as migrações de payroll são alterações de alto impacto. A ordem não pode ser inferida apenas pelo timestamp: cada dependência tem de estar satisfeita e cada bloco tem de ter testes específicos. Não foi executado `apply_migration`, SQL DDL, `migration repair` ou deployment nesta auditoria.
+
+
+## Correcção implementada no repositório — privacidade do grafo de follows
+
+A política activa em produção foi confirmada exactamente como `USING (true)` para `authenticated`. Isto permitia ler todas as relações de seguimento, independentemente da privacidade dos perfis.
+
+Foi criada a migração adicional:
+
+`20270101040000_resa_follow_visibility_privacy_hardening.sql`
+
+A correcção:
+- remove a política de leitura ampla `resa_follows_authenticated_read`;
+- substitui a leitura por uma função privada de autorização que confirma o utilizador autenticado;
+- permite ao utilizador consultar as suas próprias relações;
+- permite leitura entre terceiros apenas quando ambos os perfis são públicos ou quando o visualizador tem relação recíproca (amizade mútua) com ambos os participantes;
+- mantém os perfis privados ocultos a terceiros;
+- restringe EXECUTE da função auxiliar a `authenticated`, sem expor uma RPC pública.
+
+Foram adicionados:
+- `supabase/tests/resa_follow_visibility_privacy_fixture.sql`
+- `supabase/tests/resa_follow_visibility_privacy_regression.sql`
+- execução automatizada no job Repository integrity do ZION CI.
+
+Commit da migração: `a043ed957a639544880ab860a0f3fd2acafa086d`  
+Commit da integração CI: `e693af6e01f15f7806645b21323c43f99785469c`
+
+**Estado da correcção:** código e regressões adicionados ao `main`; CI e Frame estão em execução/aguardam execução no momento desta actualização. A migração ainda não foi aplicada à base de dados de produção. O Frame é o único canal autorizado para aplicar esta migração depois da revisão completa da fila.
+
+## Nota sobre as 42 migrações históricas
+
+A migração `20260930_foundation_core.sql` contém vários `CREATE POLICY` sem `DROP POLICY IF EXISTS`, apesar de a fundação já estar parcialmente instalada. Não deve ser executada cegamente contra produção: pode falhar por políticas duplicadas e deixar a execução parcialmente concluída se não estiver transaccional. O ficheiro é uma snapshot de fundação, não uma migração incremental segura para reaplicação.
+
+A migração `20261001_production_rls_performance_hardening.sql` recria políticas RESA e de notificações. A base de dados contém algumas políticas correspondentes, mas não todas; e a existência de `resa_follows_authenticated_read` torna insuficiente executar o ficheiro sem a migração de privacidade acima. A nova migração correctiva foi adicionada depois da fila histórica para fechar essa exposição.
+
+A migração `20261007120000_normalize_profile_locale.sql` já tem o default `pt-AO` em produção. A operação de UPDATE de dados legados só deve ser considerada redundante depois de verificar se ainda existem linhas com locale `pt`; não deve ser usada como motivo para alterar novamente o default.
+
+## Limite de execução mantido
+
+A migração de privacidade foi criada como nova alteração incremental, em vez de editar uma migração histórica já restaurada. Não se alterou o ledger, nem se aplicou DDL directamente em produção. O Frame plan/dry-run deve agora incluir esta nova versão e a fila completa tem de ser revista antes de executar.
