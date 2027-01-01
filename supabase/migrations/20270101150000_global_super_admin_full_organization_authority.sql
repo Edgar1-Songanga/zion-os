@@ -90,6 +90,72 @@ $function$;
 comment on function private.has_hr_permission_in_hierarchy(uuid, text) is
   'Allows verified ZION global Super Admin to administer HR and payroll at every organization level; ordinary access remains scoped to eligible organizational levels and inherited role permissions.';
 
+-- The global Super Admin may repair ownership even when an organization has
+-- only one active owner. Ordinary administrators must retain the last owner.
+create or replace function private.guard_last_active_organization_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+declare
+  v_old_is_active_owner boolean;
+  v_new_is_active_owner boolean := false;
+  v_has_other_active_owner boolean;
+begin
+  if private.is_verified_zion_global_admin() then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+
+  select (r.key = 'organization_owner' and old.status = 'ACTIVE')
+    into v_old_is_active_owner
+  from public.roles r
+  where r.id = old.role_id;
+
+  if not coalesce(v_old_is_active_owner, false) then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+
+  perform 1
+  from public.organizations o
+  where o.id = old.organization_id
+  for update;
+
+  if tg_op = 'UPDATE' then
+    select (r.key = 'organization_owner' and new.status = 'ACTIVE')
+      into v_new_is_active_owner
+    from public.roles r
+    where r.id = new.role_id;
+  end if;
+
+  if coalesce(v_new_is_active_owner, false) then
+    return new;
+  end if;
+
+  select exists (
+    select 1
+    from public.organization_memberships m
+    join public.roles r on r.id = m.role_id
+    where m.organization_id = old.organization_id
+      and m.id <> old.id
+      and m.status = 'ACTIVE'
+      and r.key = 'organization_owner'
+  ) into v_has_other_active_owner;
+
+  if not coalesce(v_has_other_active_owner, false) then
+    raise exception 'The organization must retain at least one active owner'
+      using errcode = '42501';
+  end if;
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_last_active_organization_owner() from public, anon, authenticated;
+
 -- The global Super Admin can discover and administer every organization.
 drop policy if exists organizations_select_member on public.organizations;
 create policy organizations_select_member
