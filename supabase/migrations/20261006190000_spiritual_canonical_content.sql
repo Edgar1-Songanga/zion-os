@@ -21,7 +21,8 @@ alter table public.spiritual_sabbath_school_lessons enable row level security;
 
 drop policy if exists "spiritual_sabbath_school_lessons_read_authenticated" on public.spiritual_sabbath_school_lessons;
 create policy "spiritual_sabbath_school_lessons_read_authenticated"
-on public.spiritual_sabbath_school_lessons for select to authenticated using (true);
+on public.spiritual_sabbath_school_lessons for select to authenticated
+using (rights = 'public_reference' or private.is_verified_zion_global_admin());
 
 create table if not exists public.spiritual_adventist_canonical_content (
   id uuid primary key default gen_random_uuid(),
@@ -46,7 +47,8 @@ alter table public.spiritual_adventist_canonical_content enable row level securi
 
 drop policy if exists "spiritual_adventist_canonical_content_read_authenticated" on public.spiritual_adventist_canonical_content;
 create policy "spiritual_adventist_canonical_content_read_authenticated"
-on public.spiritual_adventist_canonical_content for select to authenticated using (true);
+on public.spiritual_adventist_canonical_content for select to authenticated
+using ((status = 'published' and rights = 'public_reference') or private.is_verified_zion_global_admin());
 
 create index if not exists spiritual_sabbath_school_lessons_lookup_idx
   on public.spiritual_sabbath_school_lessons (year desc, quarter, lesson_number, language);
