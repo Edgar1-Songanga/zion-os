@@ -49,6 +49,6 @@ test('ministry profile migration is additive, idempotent and does not alter auth
   for (const column of ['cover_image_url', 'focus_areas', 'age_range', 'official_url', 'source_label']) {
     assert.match(sql, new RegExp('add\\s+column\\s+if\\s+not\\s+exists\\s+' + column, 'i'), column + ' must be added idempotently');
   }
-  assert.match(sql, /jsonb_typeof\\(focus_areas\\)\\s*=\\s*'array'/i);
+  assert.match(sql, /jsonb_typeof\s*\(\s*focus_areas\s*\)\s*=\s*'array'/i);
   assert.doesNotMatch(sql, /drop\\s+policy|create\\s+policy|grant\\s+|revoke\\s+/i);
 });
