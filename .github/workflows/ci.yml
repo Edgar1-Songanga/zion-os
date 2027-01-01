@@ -266,5 +266,29 @@ jobs:
         if: always()
         run: docker rm -f zion-bible-review-grants-postgres || true
 
+      - name: Start disposable PostgreSQL for RESA mention, comment and creator analytics
+        run: |
+          docker run --rm -d --name zion-resa-interaction-integrity-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5438:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-resa-interaction-integrity-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify RESA mention ownership, comment thread integrity and creator analytics
+        run: |
+          set -euo pipefail
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_mention_comment_integrity_fixture.sql
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110180000_resa_mention_ownership_guard.sql
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110193000_resa_comment_thread_integrity.sql
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261110200000_resa_creator_analytics.sql
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_mention_comment_integrity_regression.sql
+          docker exec -i zion-resa-interaction-integrity-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/resa_creator_analytics_regression.sql
+
+      - name: Stop RESA interaction integrity PostgreSQL
+        if: always()
+        run: docker rm -f zion-resa-interaction-integrity-postgres || true
+
       - name: Check whitespace
         run: git diff --check
