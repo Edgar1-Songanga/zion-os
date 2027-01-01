@@ -125,6 +125,25 @@ begin
     )
   );
 
+  insert into public.notifications(user_id,type,title,body,channel,priority,data)
+  values (
+    p_user_id,
+    'platform.account.status',
+    case
+      when p_status = 'suspended' then 'Acesso à plataforma suspenso'
+      when p_status = 'disabled' then 'Conta desactivada na plataforma'
+      else 'Acesso à plataforma restabelecido'
+    end,
+    case
+      when p_status = 'suspended' then 'O acesso ao ZION OS e ao RESA foi suspenso. Fundamentação: ' || btrim(p_reason)
+      when p_status = 'disabled' then 'O acesso ao ZION OS e ao RESA foi desactivado. Fundamentação: ' || btrim(p_reason)
+      else 'O acesso ao ZION OS e ao RESA foi restabelecido. Fundamentação: ' || btrim(p_reason)
+    end,
+    'in_app',
+    'high',
+    jsonb_build_object('status',p_status,'suspended_until',p_suspended_until,'scope','global')
+  );
+
   return jsonb_build_object(
     'user_id', v_new.user_id,
     'status', v_new.status,
