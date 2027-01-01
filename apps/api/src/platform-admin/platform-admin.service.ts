@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { IdentityService } from '../identity/application/identity.service';
 import { SupabaseRestClient } from '../common/supabase/supabase-rest.client';
 
@@ -11,6 +11,7 @@ type ProfileRow = {
 };
 
 type IdentityStatusRow = { user_id: string; verification_status: string; verification_type: string | null; is_founder: boolean };
+type PlatformAccountStatusRow = { user_id: string; status: 'active'|'suspended'|'disabled'; reason: string; suspended_until: string | null; changed_by: string; updated_at: string };
 
 type AuditRow = {
   id: string;
@@ -136,7 +137,7 @@ export class PlatformAdminService {
   }
 
   async users(token: string, limit?: string, offset?: string, search?: string) {
-    await this.authorize(token);
+    const actor = await this.authorize(token);
     const size = this.limit(limit, 50, 200);
     const term = typeof search === 'string' ? search.normalize('NFKC').trim().replace(/[,*()%_\\]/g, ' ').replace(/\s+/g, ' ').slice(0, 80).trim() : '';
     if (search && term.length < 2) return { total_returned: 0, total_count: 0, offset: 0, limit: size, has_more: false, users: [] };
@@ -152,33 +153,86 @@ export class PlatformAdminService {
     );
     const rows = page.data;
     const userIds = rows.map((row) => row.id);
-    const identityRows = userIds.length
-      ? await this.db.get<IdentityStatusRow[]>(
-          'account_identity_status',
-          token,
-          '?select=user_id,verification_status,verification_type,is_founder&user_id=in.(' + userIds.join(',') + ')',
-        )
-      : [];
+    const [identityRows, accountStatusRows, actorIdentityRows] = await Promise.all([
+      userIds.length
+        ? this.db.get<IdentityStatusRow[]>(
+            'account_identity_status',
+            token,
+            '?select=user_id,verification_status,verification_type,is_founder&user_id=in.(' + userIds.join(',') + ')',
+          )
+        : Promise.resolve([] as IdentityStatusRow[]),
+      userIds.length
+        ? this.db.get<PlatformAccountStatusRow[]>(
+            'platform_account_status',
+            token,
+            '?select=user_id,status,reason,suspended_until,changed_by,updated_at&user_id=in.(' + userIds.join(',') + ')',
+          )
+        : Promise.resolve([] as PlatformAccountStatusRow[]),
+      this.db.get<Array<{ is_founder: boolean }>>(
+        'account_identity_status',
+        token,
+        '?select=is_founder&user_id=eq.' + actor.id + '&limit=1',
+      ),
+    ]);
     const identityByUser = new Map(identityRows.map((row) => [row.user_id, row]));
+    const accountStatusByUser = new Map(accountStatusRows.map((row) => [row.user_id, row]));
     return {
       total_returned: rows.length,
       total_count: page.total,
       offset: start,
       limit: size,
       has_more: start + rows.length < page.total,
+      can_manage_platform_accounts: actorIdentityRows[0]?.is_founder === true,
       users: rows.map((row) => {
-        const status = identityByUser.get(row.id);
+        const identity = identityByUser.get(row.id);
+        const account = accountStatusByUser.get(row.id);
+        const effectiveStatus = account?.status === 'suspended' && account.suspended_until && Date.parse(account.suspended_until) <= Date.now()
+          ? 'active'
+          : account?.status ?? 'active';
         return {
           id: row.id,
           display_name: row.display_name || [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Utilizador sem nome',
           full_name: [row.first_name, row.last_name].filter(Boolean).join(' ') || null,
           created_at: row.created_at,
-          verification_status: status?.verification_status ?? 'not_verified',
-          verification_type: status?.verification_type ?? null,
-          is_founder: status?.is_founder ?? false,
+          verification_status: identity?.verification_status ?? 'not_verified',
+          verification_type: identity?.verification_type ?? null,
+          is_founder: identity?.is_founder ?? false,
+          platform_status: effectiveStatus,
+          platform_status_reason: account?.reason ?? null,
+          platform_suspended_until: account?.suspended_until ?? null,
+          platform_status_updated_at: account?.updated_at ?? null,
         };
       }),
     };
+  }
+
+  async setAccountStatus(token: string, userId: string, input: { status?: unknown; reason?: unknown; suspended_until?: unknown }) {
+    await this.authorize(token);
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuid.test(userId)) throw new BadRequestException('Identificador de conta inválido.');
+    const status = input.status;
+    if (!['active','suspended','disabled'].includes(String(status))) {
+      throw new (await import('@nestjs/common')).BadRequestException('Estado global de conta inválido.');
+    }
+    const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+    if (reason.length < 10 || reason.length > 2000) {
+      throw new (await import('@nestjs/common')).BadRequestException('A fundamentação deve ter entre 10 e 2000 caracteres.');
+    }
+    let suspendedUntil: string | null = null;
+    if (input.suspended_until !== undefined && input.suspended_until !== null && input.suspended_until !== '') {
+      if (status !== 'suspended' || typeof input.suspended_until !== 'string' || Number.isNaN(Date.parse(input.suspended_until)) || Date.parse(input.suspended_until) <= Date.now()) {
+        throw new (await import('@nestjs/common')).BadRequestException('A data de fim só pode ser definida para uma suspensão futura.');
+      }
+      suspendedUntil = new Date(input.suspended_until).toISOString();
+    }
+    const result = await this.db.rpc<Record<string, unknown>>('set_platform_account_status', token, {
+      p_user_id: userId,
+      p_status: status,
+      p_reason: reason,
+      p_suspended_until: suspendedUntil,
+    });
+    if (!result?.user_id) throw new (await import('@nestjs/common')).BadRequestException('O estado global da conta não foi actualizado.');
+    return result;
   }
 
   async accessControl(token: string) {
