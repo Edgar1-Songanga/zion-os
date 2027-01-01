@@ -25,12 +25,13 @@ export default function RoleAccessManager() {
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
   const [canAssign, setCanAssign] = useState(false);
+  const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const isHigherOrganization = ["MISSION", "UNION", "DIVISION", "GENERAL_CONFERENCE"].includes(organization?.organization_type ?? "");
-  const assignableRoles = roles.filter((role) => isHigherOrganization || !["hr_manager", "payroll_manager"].includes(role.key));
+  const assignableRoles = roles.filter((role) => isGlobalAdmin || isHigherOrganization || !["hr_manager", "payroll_manager"].includes(role.key));
 
   const load = useCallback(async (id: string) => {
     if (!id) return;
@@ -57,11 +58,13 @@ export default function RoleAccessManager() {
         const nested = Array.isArray(row.roles) ? row.roles[0] : row.roles;
         return nested?.key === "organization_owner";
       });
+      setIsGlobalAdmin(isVerifiedGlobalAdmin);
       setCanAssign(isVerifiedGlobalAdmin || isOrganizationOwner);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Não foi possível carregar as permissões da organização.");
       setMemberships([]);
       setCanAssign(false);
+      setIsGlobalAdmin(false);
     } finally {
       setLoading(false);
     }
@@ -127,11 +130,11 @@ export default function RoleAccessManager() {
                     <select
                       aria-label={"Função de " + item.user_id}
                       value={item.role_id}
-                      disabled={savingId === item.id || item.status.toUpperCase() !== "ACTIVE" || isOwnerRole}
+                      disabled={savingId === item.id || item.status.toUpperCase() !== "ACTIVE" || (isOwnerRole && !isGlobalAdmin)}
                       onChange={(event) => void changeRole(item, event.target.value)}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#C8A24A] disabled:bg-slate-100 disabled:text-slate-500"
                     >
-                      {assignableRoles.map((role) => <option key={role.id} value={role.id} disabled={role.key === "organization_owner"}>{role.name}</option>)}
+                      {assignableRoles.map((role) => <option key={role.id} value={role.id} disabled={role.key === "organization_owner" && !isGlobalAdmin}>{role.name}</option>)}
                     </select>
                   ) : (
                     <p className="text-sm text-slate-600">{roleName(item.roles, roles.find((role) => role.id === item.role_id)?.name)}</p>
@@ -143,7 +146,7 @@ export default function RoleAccessManager() {
           </div>
         )}
       </div>
-      <p className="mt-4 text-xs leading-5 text-slate-400">O perfil de proprietário da organização não pode ser atribuído através desta lista. As alterações de função são verificadas por políticas RLS e registadas no histórico de auditoria.</p>
+      <p className="mt-4 text-xs leading-5 text-slate-400">A atribuição e substituição do proprietário fica disponível ao Super Admin Global, sujeita à salvaguarda de manter pelo menos um proprietário activo. Todas as alterações são verificadas por políticas RLS e registadas no histórico de auditoria.</p>
     </section>
   );
 }
