@@ -50,6 +50,47 @@ describe('AuditService Frame events', () => {
     }));
   });
 
+  it('allows repeated eight-digit legacy versions but preserves unique timestamped versions', async () => {
+    post.mockResolvedValue([]);
+    const versions = ['20260930', '20260930', '20261001033750'];
+
+    await service.createFrameApproval('admin-token', {
+      plan_sha256: 'a'.repeat(64),
+      commit_sha: 'b'.repeat(40),
+      project_ref: 'w'.repeat(20),
+      target: 'production',
+      migration_versions: versions,
+    });
+
+    expect(post).toHaveBeenCalledWith('audit_logs', 'admin-token', expect.objectContaining({
+      metadata: expect.objectContaining({
+        migration_count: 3,
+        migration_versions: versions,
+      }),
+    }));
+  });
+
+  it('rejects duplicate timestamped versions and descending manifest order', async () => {
+    const base = {
+      plan_sha256: 'a'.repeat(64),
+      commit_sha: 'b'.repeat(40),
+      project_ref: 'w'.repeat(20),
+      target: 'production' as const,
+    };
+
+    await expect(service.createFrameApproval('admin-token', {
+      ...base,
+      migration_versions: ['20261001033750', '20261001033750'],
+    })).rejects.toBeInstanceOf(BadRequestException);
+
+    await expect(service.createFrameApproval('admin-token', {
+      ...base,
+      migration_versions: ['20261002071556', '20261001033750'],
+    })).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it('rejects malformed approval bindings and does not write an approval', async () => {
     await expect(service.createFrameApproval('admin-token', {
       plan_sha256: 'not-a-hash',
