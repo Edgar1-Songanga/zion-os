@@ -52,11 +52,47 @@ returns boolean language sql stable
 as $$ select false $$;
 create or replace function private.has_hr_permission_in_hierarchy(target_org uuid, permission_key text)
 returns boolean language sql stable
-as $$ select false $$;
+as $ select false $;
+
+-- Production's original last-owner guard is installed before the migration
+-- under test replaces it with the global Super Admin override.
+create or replace function private.guard_last_active_organization_owner()
+returns trigger language plpgsql security definer
+set search_path = pg_catalog, public, private
+as $
+declare
+  v_is_owner boolean;
+  v_has_other_owner boolean;
+begin
+  select r.key = 'organization_owner' and old.status = 'ACTIVE'
+    into v_is_owner from public.roles r where r.id = old.role_id;
+  if not coalesce(v_is_owner,false) then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
+  select exists (
+    select 1 from public.organization_memberships m
+    join public.roles r on r.id=m.role_id
+    where m.organization_id=old.organization_id
+      and m.id<>old.id and m.status='ACTIVE'
+      and r.key='organization_owner'
+  ) into v_has_other_owner;
+  if not v_has_other_owner then
+    raise exception 'The organization must retain at least one active owner' using errcode='42501';
+  end if;
+  if tg_op='DELETE' then return old; end if;
+  return new;
+end;
+$;
 
 grant usage on schema auth, private, public to authenticated;
 grant execute on function auth.uid(), auth.jwt(), private.is_verified_zion_global_admin(), private.is_org_member(uuid) to authenticated;
 grant select, insert, update, delete on public.organizations to authenticated;
+grant select, insert, update, delete on public.organization_memberships to authenticated;
+create trigger organization_memberships_last_owner_guard
+before delete or update on public.organization_memberships
+for each row execute function private.guard_last_active_organization_owner();
+
 alter table public.organizations enable row level security;
 
 create policy organizations_select_member
@@ -75,3 +111,19 @@ values (
   null,
   null
 );
+
+insert into public.organizations (id, name, slug, organization_type, parent_id, created_by)
+values (
+  '7f000000-0000-4000-8000-000000000006',
+  'Ordinary Owner Guard Regression',
+  'ordinary-owner-guard-regression',
+  'LOCAL_CHURCH',
+  null,
+  null
+);
+insert into public.roles (id,key)
+values ('7f000000-0000-4000-8000-000000000007','organization_owner');
+insert into public.organization_memberships (id,organization_id,user_id,role_id,status)
+values
+  ('7f000000-0000-4000-8000-000000000008','7f000000-0000-4000-8000-000000000001','7f000000-0000-4000-8000-000000000002','7f000000-0000-4000-8000-000000000007','ACTIVE'),
+  ('7f000000-0000-4000-8000-000000000009','7f000000-0000-4000-8000-000000000006','7f000000-0000-4000-8000-000000000003','7f000000-0000-4000-8000-000000000007','ACTIVE');
