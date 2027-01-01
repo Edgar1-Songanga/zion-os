@@ -18,7 +18,7 @@ export default async function PlatformPermissionsPage() {
   await requireGlobalAdmin("/admin/permissions");
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
-  const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\\/+$/, "");
+  const apiUrl = process.env.NEXT_PUBLIC_ZION_API_URL?.replace(/\/+$/, "");
   let roles: Role[] | null = null;
   let permissions: Permission[] = [];
   let assignmentCount = 0;
