@@ -192,7 +192,7 @@ jobs:
         run: |
           set -euo pipefail
           docker exec -i zion-membership-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/global_super_admin_membership_authority_fixture.sql
-          docker exec -i zion-membership-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20270101010000_global_super_admin_membership_authority.sql
+          docker exec -i zion-membership-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migration-archive/20270101010000_global_super_admin_membership_authority.sql
           docker exec -i zion-membership-authority-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/global_super_admin_membership_authority_regression.sql
 
       - name: Stop global membership authority PostgreSQL
