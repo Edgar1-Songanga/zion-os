@@ -379,5 +379,26 @@ jobs:
         if: always()
         run: docker rm -f zion-institutional-intelligence-postgres || true
 
+      - name: Start disposable PostgreSQL for global platform account status
+        run: |
+          docker run --rm -d --name zion-platform-account-status-postgres \
+            -e POSTGRES_PASSWORD=postgres -p 5443:5432 postgres:16
+          for attempt in $(seq 1 30); do
+            if docker exec zion-platform-account-status-postgres pg_isready -U postgres; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify founder protection, global suspension, Storage, Realtime and fail-closed PostgREST gate
+        run: |
+          set -euo pipefail
+          docker exec -i zion-platform-account-status-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/platform_account_status_fixture.sql
+          docker exec -i zion-platform-account-status-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrations/20270101030000_global_platform_account_status.sql
+          docker exec -i zion-platform-account-status-postgres psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/platform_account_status_regression.sql
+
+      - name: Stop platform account status PostgreSQL
+        if: always()
+        run: docker rm -f zion-platform-account-status-postgres || true
+
       - name: Check whitespace
         run: git diff --check
