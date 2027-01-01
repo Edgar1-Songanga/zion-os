@@ -29,7 +29,7 @@ create table if not exists public.zion_offline_operation_receipts (
   entity_id uuid not null,
   module_key text not null,
   action text not null check (action in ('create', 'update')),
-  request_fingerprint text not null check (request_fingerprint ~ '^[0-9a-f]{64}
+  request_fingerprint text not null check (request_fingerprint ~ '^[0-9a-f]{64}$'),
   result jsonb,
   created_at timestamptz not null default now(),
   constraint zion_offline_operation_receipts_actor_org_operation_uq
