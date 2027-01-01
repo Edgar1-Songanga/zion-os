@@ -98,6 +98,7 @@ describe('PlatformAdminService', () => {
   it('searches account candidates by profile name without exposing auth identifiers as search terms', async () => {
     identity.requireGlobalAdmin.mockResolvedValue({ id: 'admin-1' });
     db.getRange.mockResolvedValueOnce({ data: [], total: 0 });
+    db.get.mockResolvedValueOnce([]);
     const result = await service.users('admin-token', '10', '0', 'Maria Silva');
     expect(db.getRange).toHaveBeenCalledWith(
       'profiles',
