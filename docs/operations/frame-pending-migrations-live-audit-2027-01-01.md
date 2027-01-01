@@ -135,3 +135,61 @@ Uma segunda consulta ao catálogo de funções confirmou ausência das seguintes
 Também se confirmou a existência de `private.resa_is_community_moderator()`, `public.resa_search_profiles(...)` e `public.search_zion_documents(...)`, o que reforça que algumas migrações históricas já foram aplicadas ou substituídas por versões equivalentes. A presença de uma função, contudo, não valida automaticamente a sua definição, grants ou search_path.
 
 **Implicação:** várias migrações pendentes não são redundantes. Existem funcionalidades de segurança e operação realmente ausentes. A lista de funções ausentes deve ser reconciliada com os triggers e grants antes de qualquer plano de execução.
+
+
+## Comparação de definições e triggers — RESA / auditoria
+
+A comparação directa das definições em produção com as migrações pendentes eliminou algumas ambiguidades:
+
+### RESA comentários
+
+A função instalada `private.resa_guard_content_interaction()` valida autor autenticado, visibilidade, moderação e bloqueios, mas **não valida a integridade do comentário-pai**. A migração `20261110193000_resa_comment_thread_integrity.sql` acrescenta a validação de que a resposta pertence à mesma publicação e de que o comentário-pai continua activo. Esta migração é uma correcção necessária, não um duplicado.
+
+A política actual `resa_comments_insert` apenas confirma `author_id = auth.uid()`. A migração de audiência `20261116140000_resa_comment_audience_rls.sql` precisa de ser mantida no plano porque a política actual não comprova, por si só, que o actor pode ver a publicação. O trigger actual faz parte da defesa em profundidade, mas não substitui a política RLS.
+
+### RESA menções
+
+A política actual `resa_mentions_insert` apenas confirma `mentioned_by = auth.uid()`. Não exige que o autor seja o autor da publicação, nem confirma estado activo da publicação, existência do perfil mencionado ou bloqueio entre contas. Não existe trigger de ownership de menções. A migração `20261110180000_resa_mention_ownership_guard.sql` contém uma defesa necessária e deve permanecer pendente até aplicada e testada.
+
+### RESA follows
+
+A política actual `resa_follows_authenticated_read` usa `USING (true)`, permitindo que qualquer utilizador autenticado leia todas as relações de seguimento. A política de inserção chama `private.resa_contact_allowed`, mas não existe o trigger de guarda de privacidade. A migração `20261110210000_resa_follow_privacy_database_guard.sql` acrescenta validação ao nível da base de dados e é necessária. A política de leitura ampla deve ser avaliada separadamente com o contrato de privacidade do produto antes de qualquer alteração: não a substituí automaticamente para não quebrar contagens públicas legítimas ou a experiência de seguidores.
+
+### Auditoria append-only
+
+Não existe o trigger `audit_logs_append_only_guard` nem a função `public.prevent_audit_log_mutation()`. A migração `20261110170000_frame_audit_append_only.sql` é necessária para bloquear UPDATE/DELETE de auditoria. Antes de executar, deve ser testado o efeito sobre rotinas de retenção/administrativas; a regra de produção deve preservar o carácter append-only e qualquer excepção de manutenção deve ser explicitamente privilegiada e auditada, nunca aberta às roles da aplicação.
+
+### Transferências de membros
+
+O trigger `church_member_transfer_apply` já existe, mas a coluna `church_member_records.person_identity_id` e a tabela `zion_person_identities` não existem. Logo, a lógica de transferência actualmente instalada não representa ainda a identidade global única prevista pelo novo modelo. A migração `20261110160000_global_member_identity_transfer_integrity.sql` continua necessária. Deve ser executada antes da descoberta de candidatos e da exigência de data de nascimento.
+
+### Payroll
+
+As funções de autorização e cálculo verificadas não existem: `private.guard_payroll_run_approval()`, `public.approve_payroll_run(...)` e `public.calculate_payroll_run(...)`. As migrações `20261112120000_payroll_approval_authorization.sql` e `20261112150000_atomic_payroll_calculation.sql` são alterações reais em falta. O cálculo deve ser testado com casos de múltiplos contratos, empregados sem contrato, fórmulas não suportadas, moeda divergente, duplicação de empregados e totais inconsistentes antes de qualquer execução em produção.
+
+## Classificação confirmada nesta passagem
+
+| Migração | Decisão baseada em evidência |
+|---|---|
+| `20261110160000_global_member_identity_transfer_integrity.sql` | Necessária; tabela/coluna globais ausentes. |
+| `20261110170000_frame_audit_append_only.sql` | Necessária; trigger e função ausentes. |
+| `20261110180000_resa_mention_ownership_guard.sql` | Necessária; trigger ausente e RLS de inserção insuficiente. |
+| `20261110193000_resa_comment_thread_integrity.sql` | Necessária; função instalada não valida o comentário-pai. |
+| `20261110200000_resa_creator_analytics.sql` | Necessária; função privada/pública de analytics não encontrada. |
+| `20261110210000_resa_follow_privacy_database_guard.sql` | Necessária; trigger de privacidade ausente. |
+| `20261112120000_payroll_approval_authorization.sql` | Necessária; guard e RPC de aprovação ausentes. |
+| `20261112150000_atomic_payroll_calculation.sql` | Necessária; RPC de cálculo ausente. |
+| `20261112200000_secretariat_offline_sync.sql` | Necessária; recibos e RPC de sincronização ausentes. |
+| `20261112230000_secretariat_offline_receipt_write_boundary.sql` | Dependente; só pode ser executada após a migração anterior. |
+| `20261113130000_zion_identity_candidate_discovery.sql` | Necessária; tabela de auditoria e RPC ausentes; depende da identidade global. |
+| `20261116140000_resa_comment_audience_rls.sql` | Necessária; política actual de inserção não verifica a audiência. |
+| `20261231160000_require_birth_date_for_new_memberships.sql` | Necessária após identidade global; manter nullable para histórico e validar novos registos no trigger. |
+| `20270101030000_global_platform_account_status.sql` | Necessária; tabela/RPCs de estado global ausentes. |
+
+**Nota sobre follows:** a política de leitura ampla `USING (true)` foi identificada como uma questão de privacidade, mas não foi alterada nesta passagem porque a política de produto para exibição pública de contagens/listas deve ser distinguida da exposição integral de relações. A próxima correcção deve restringir a leitura de listas de seguidores/seguindo por consentimento e visibilidade, preservando contagens agregadas públicas quando permitido.
+
+## Estado de conclusão
+
+A reconciliação já tem prova suficiente para afirmar que as migrações acima não são duplicados e contêm controlos de segurança/funcionalidade realmente ausentes. Não é seguro afirmar que todas as 42 estão classificadas individualmente: as migrações fundacionais e algumas convergências históricas ainda exigem comparação integral de SQL, dados, constraints, índices e grants.
+
+Nenhuma migração foi aplicada e nenhum dado foi modificado. A execução continua bloqueada pelo workflow exclusivo Frame até a fila completa estar classificada e validada.
