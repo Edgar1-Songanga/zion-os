@@ -23,7 +23,8 @@ test('superseded historical migrations remain archived and cannot reintroduce ol
     const current = active(name);
     const original = archived(name);
     assert.match(current, /select\s+1\s*;/i, name + ' must remain a harmless recorded no-op');
-    assert.ok(!/create\s+policy|create\s+or\s+replace\s+function|alter\s+publication|alter\s+table/i.test(current), name + ' must not mutate the schema');
+    const executable = current.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/create\s+policy|create\s+or\s+replace\s+function|alter\s+publication|alter\s+table/i.test(executable), name + ' must not mutate the schema');
     assert.ok(original.length > current.length, name + ' original SQL must remain preserved');
   }
 });
