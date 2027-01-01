@@ -43,12 +43,12 @@ as $function$
       and exists (
         select 1
         from public.organization_memberships current_membership
-        join public.roles current_role on current_role.id = current_membership.role_id
+        join public.roles current_membership_role on current_membership_role.id = current_membership.role_id
         join public.roles next_role on next_role.id = target_role_id
         where current_membership.id = target_membership
           and current_membership.organization_id = target_org
           and (
-            current_role.key <> 'organization_owner'
+            current_membership_role.key <> 'organization_owner'
             or (next_role.key = 'organization_owner' and target_status = 'ACTIVE')
             or exists (
               select 1
@@ -68,10 +68,10 @@ as $function$
       and exists (
         select 1
         from public.organization_memberships current_membership
-        join public.roles current_role on current_role.id = current_membership.role_id
+        join public.roles current_membership_role on current_membership_role.id = current_membership.role_id
         where current_membership.id = target_membership
           and current_membership.organization_id = target_org
-          and current_role.key <> 'organization_owner'
+          and current_membership_role.key <> 'organization_owner'
       )
       and (
         private.can_assign_org_role(target_org, target_role_id)
