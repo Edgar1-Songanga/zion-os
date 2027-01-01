@@ -19,6 +19,10 @@ insert into public.governance_council_members values
 insert into public.governance_meeting_participants values
 ('91000000-0000-4000-8000-000000000201','91000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000101','91000000-0000-4000-8000-000000000999','HOST','PRESENT'),
 ('91000000-0000-4000-8000-000000000202','91000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000102','91000000-0000-4000-8000-000000000998','PARTICIPANT','DECLINED');
+-- Simulate a legacy/service-written row whose voter belongs to a different council.
+-- RLS must not expose it through the motion's organization.
+insert into public.governance_votes (motion_id,council_member_id,choice)
+values ('91000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000103','YES');
 set role authenticated;
 select set_config('request.jwt.claim.sub','91000000-0000-4000-8000-000000000999',false);
 
@@ -39,6 +43,9 @@ begin
 
   insert into public.governance_votes (motion_id,council_member_id,choice)
   values ('91000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000101','YES');
+  if (select count(*) from public.governance_votes where motion_id = '91000000-0000-4000-8000-000000000003') <> 1 then
+    raise exception 'Cross-council vote row was visible through governance vote RLS';
+  end if;
 
   -- An insufficient quorum must never produce an approved decision.
   select outcome, quorum_met into v_outcome, v_quorum
