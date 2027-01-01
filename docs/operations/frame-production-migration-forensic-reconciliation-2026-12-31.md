@@ -1,3 +1,36 @@
+# Atualização final — 2027-01-01
+
+**Estado da reconciliação do ledger: concluída.** Esta actualização substitui os números provisórios da investigação inicial abaixo.
+
+- Ledger remoto: **174 versões**.
+- Ficheiros locais activos: **216**.
+- Versões remotas sem ficheiro local correspondente: **0**.
+- As **119 migrações** que faltavam na fotografia inicial foram recuperadas a partir de `supabase_migrations.schema_migrations.statements`, preservando o SQL original e a versão remota.
+- As **93 variantes locais** com nomes lógicos coincidentes mas versões divergentes foram preservadas em `supabase/migration-archive/`; os ficheiros activos foram substituídos pelas versões originais exactas do ledger.
+- As outras **26 migrações** sem candidato local foram restauradas directamente do SQL original guardado no ledger.
+- O Frame — dry-run de produção terminou com **success**, sem aplicar SQL. A CLI deixou de reportar versões remotas ausentes.
+- O dry-run identificou **42 migrações locais pendentes**. Estas continuam por rever e não foram executadas.
+- Não houve alteração ao ledger remoto, nem aplicação de DDL ou migrações na base de dados de produção.
+
+## Verificações
+
+| Verificação | Resultado |
+|---|---|
+| Frame — dry-run de produção (run 91) | Aprovado |
+| ZION CI — API, Web e integridade (run 3150) | Aprovado |
+| RESA security regressions | Aprovado |
+| Institutional hierarchy regression | Aprovado |
+
+**Commit de reconciliação:** `193d0f30c97d63aae238a180943079bbc07d2ab8`
+
+**Commit mais recente com correcções dos caminhos dos testes:** `7ea99ba5081a1f0bc36204147c5e7ba500b530b8`
+
+**Próxima barreira:** revisão das 42 migrações pendentes, com verificação de objectos, políticas, triggers, funções e dados existentes antes de qualquer execução. O mecanismo de aprovação exclusiva do Frame permanece obrigatório.
+
+> O relatório original abaixo documenta a fotografia inicial de 2026-12-31 e é mantido apenas como registo histórico; os seus totais provisórios foram substituídos por esta actualização.
+
+---
+
 # Frame — Relatório forense da divergência de migrações
 
 **Data da leitura:** 2026-12-31  
