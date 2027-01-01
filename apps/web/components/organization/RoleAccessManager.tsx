@@ -33,6 +33,7 @@ export default function RoleAccessManager() {
   const [newMemberRoleId, setNewMemberRoleId] = useState("");
   const [searchingUsers, setSearchingUsers] = useState(false);
   const [addingMember, setAddingMember] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -43,6 +44,8 @@ export default function RoleAccessManager() {
   const load = useCallback(async (id: string) => {
     if (!id) return;
     setLoading(true);
+    setUserCandidates([]);
+    setSelectedUserId("");
     setError("");
     setNotice("");
     try {
@@ -131,6 +134,26 @@ export default function RoleAccessManager() {
     }
   }
 
+  async function removeMember(item: Membership) {
+    if (!organizationId || removingId) return;
+    if (!window.confirm("Remover esta pessoa da organização? A conta ZION/RESA continuará activa, mas perderá a pertença a esta organização.")) return;
+    setRemovingId(item.id);
+    setError("");
+    setNotice("");
+    try {
+      await resaRequest(
+        "/v1/organizations/" + encodeURIComponent(organizationId) + "/memberships/" + encodeURIComponent(item.id),
+        { method: "DELETE" },
+      );
+      await load(organizationId);
+      setNotice("A pessoa foi removida da organização. A operação ficou registada na auditoria.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Não foi possível remover a pessoa. Verifique se a organização mantém um proprietário activo.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
   async function changeRole(item: Membership, roleId: string) {
     if (!organizationId || !roleId || savingId || item.status.toUpperCase() !== "ACTIVE") return;
     setSavingId(item.id);
@@ -200,6 +223,11 @@ export default function RoleAccessManager() {
             {memberships.map((item) => {
               const currentRole = Array.isArray(item.roles) ? item.roles[0] : item.roles;
               const isOwnerRole = currentRole?.key === "organization_owner" || roles.find((role) => role.id === item.role_id)?.key === "organization_owner";
+              const activeOwnerCount = memberships.filter((candidate) => {
+                const candidateRole = Array.isArray(candidate.roles) ? candidate.roles[0] : candidate.roles;
+                return candidate.status.toUpperCase() === "ACTIVE" && (candidateRole?.key === "organization_owner" || roles.find((role) => role.id === candidate.role_id)?.key === "organization_owner");
+              }).length;
+              const cannotRemoveLastOwner = isOwnerRole && item.status.toUpperCase() === "ACTIVE" && activeOwnerCount <= 1;
               return (
               <div key={item.id} className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(180px,0.8fr)_auto] sm:items-center">
                 <p className="truncate font-mono text-xs text-slate-700" title={item.user_id}>{item.user_id}</p>
@@ -219,7 +247,10 @@ export default function RoleAccessManager() {
                     <p className="text-sm text-slate-600">{roleName(item.roles, roles.find((role) => role.id === item.role_id)?.name)}</p>
                   )}
                 </div>
-                <span className={item.status.toUpperCase() === "ACTIVE" ? "w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800" : "w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"}>{item.status}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={item.status.toUpperCase() === "ACTIVE" ? "w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800" : "w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"}>{item.status}</span>
+                  {canAssign && <button type="button" onClick={() => void removeMember(item)} disabled={removingId === item.id || cannotRemoveLastOwner} title={cannotRemoveLastOwner ? "A organização precisa de pelo menos um proprietário activo." : "Remover da organização"} className="rounded-lg border border-rose-200 px-3 py-1.5 text-[11px] font-semibold text-rose-700 disabled:cursor-not-allowed disabled:opacity-40">{removingId === item.id ? "A remover…" : "Remover"}</button>}
+                </div>
               </div>
             );})}
           </div>
