@@ -310,6 +310,7 @@ drop trigger if exists protect_founder_resa_account_sanction on public.resa_acco
 create trigger protect_founder_resa_account_sanction
   before insert or update of target_user_id on public.resa_account_sanctions
   for each row execute function private.prevent_founder_resa_account_sanction();
+revoke all on function private.prevent_founder_resa_account_sanction() from public, anon, authenticated;
 
 -- One database predicate protects every authenticated table and Storage object,
 -- including direct Supabase clients that do not pass through the NestJS API.
