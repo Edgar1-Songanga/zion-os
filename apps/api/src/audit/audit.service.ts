@@ -48,20 +48,16 @@ function isValidFrameMigrationVersions(value: unknown): value is string[] {
   if (!Array.isArray(value)) return false;
 
   const seenTimestampVersions = new Set<string>();
-  let previousVersion = '';
 
   for (const version of value) {
-    if (typeof version !== 'string' || !/^\d{8}(?:\d{6})?$/.test(version)) {
+    if (typeof version !== 'string' || !/^\\d{8}(?:\\d{6})?$/.test(version)) {
       return false;
     }
-    if (version < previousVersion) return false;
 
     if (version.length === 14) {
       if (seenTimestampVersions.has(version)) return false;
       seenTimestampVersions.add(version);
     }
-
-    previousVersion = version;
   }
 
   return true;
