@@ -23,7 +23,7 @@ insert into public.resa_calls(id,conversation_id,initiator_id,kind,status) value
  ('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','video','ringing');
 
 insert into public.resa_call_participants(call_id,user_id,status) values
- ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','joined'),
+ ('20000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','ringing'),
  ('20000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','ringing'),
  ('20000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000002','ringing');
 
@@ -36,6 +36,10 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001'
 
 -- Only the joined recipient may answer a ringing call; the initiator cannot answer it.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+update public.resa_call_participants
+set status='joined'
+where call_id='20000000-0000-4000-8000-000000000001'
+  and user_id='00000000-0000-4000-8000-000000000002';
 update public.resa_calls
 set status='active', answered_at=now()
 where id='20000000-0000-4000-8000-000000000001';
