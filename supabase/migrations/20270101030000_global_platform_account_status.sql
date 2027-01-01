@@ -331,7 +331,7 @@ begin
   loop
     execute format('drop policy if exists platform_account_active_gate on %I.%I', v_table.nspname, v_table.relname);
     execute format(
-      'create policy platform_account_active_gate on %I.%I as restrictive for all to authenticated using (private.is_platform_account_active((select auth.uid()))) with check (private.is_platform_account_active((select auth.uid())))',
+      'create policy platform_account_active_gate on %I.%I as restrictive for all to authenticated using ((select private.is_platform_account_active((select auth.uid())))) with check ((select private.is_platform_account_active((select auth.uid()))))',
       v_table.nspname, v_table.relname
     );
   end loop;
@@ -343,16 +343,16 @@ drop policy if exists platform_account_active_gate on storage.objects;
 create policy platform_account_active_gate
   on storage.objects as restrictive
   for all to authenticated
-  using (private.is_platform_account_active((select auth.uid())))
-  with check (private.is_platform_account_active((select auth.uid())));
+  using ((select private.is_platform_account_active((select auth.uid()))))
+  with check ((select private.is_platform_account_active((select auth.uid()))));
 
 -- Realtime private broadcast/presence authorization uses its own RLS table.
 drop policy if exists platform_account_active_gate on realtime.messages;
 create policy platform_account_active_gate
   on realtime.messages as restrictive
   for all to authenticated
-  using (private.is_platform_account_active((select auth.uid())))
-  with check (private.is_platform_account_active((select auth.uid())));
+  using ((select private.is_platform_account_active((select auth.uid()))))
+  with check ((select private.is_platform_account_active((select auth.uid()))));
 
 -- A narrowly scoped self-service RPC lets the API identify a blocked session
 -- without opening any other Data API route to a suspended account.
