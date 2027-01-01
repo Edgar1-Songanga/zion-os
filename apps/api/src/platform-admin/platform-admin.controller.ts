@@ -17,8 +17,12 @@ export class PlatformAdminController {
   }
 
   @Get('users')
-  users(@Headers('authorization') authorization: string | undefined, @Query('limit') limit?: string) {
-    return this.admin.users(this.token(authorization), limit);
+  users(
+    @Headers('authorization') authorization: string | undefined,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.admin.users(this.token(authorization), limit, offset);
   }
 
   @Get('access-control')
